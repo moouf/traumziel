@@ -1,0 +1,13 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>frame</title>
+<style>html,body{margin:0;background:#333;overflow:hidden}#f{border:0;transform-origin:0 0;background:#fff}</style></head>
+<body><iframe id="f"></iframe>
+<script>
+const p = new URLSearchParams(location.search);
+const W = +p.get('w') || 1366, H = +p.get('h') || 768, src = p.get('src') || '../index.html';
+const f = document.getElementById('f');
+f.style.width = W + 'px'; f.style.height = H + 'px';
+const s = Math.min(innerWidth / W, innerHeight / H);
+f.style.transform = 'scale(' + s + ')';
+f.src = src;
+</script></body></html>
