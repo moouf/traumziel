@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
 
-const sha = (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
+// رقم الـ commit من Cloudflare Pages أو Vercel (أيهم شغال)
+const sha = (process.env.CF_PAGES_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
 const d = new Date();
 const stamp = `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`;
 const version = sha ? `${stamp}-${sha}` : `${stamp}-${d.getTime().toString(36)}`;
@@ -16,7 +17,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(path.join(out, 'icons'), { recursive: true });
 
 const withVersion = ['index.html', 'sw.js'];
-const plain = ['manifest.webmanifest', 'cloud.js', 'firebase-config.js', 'privacy.html'];
+const plain = ['manifest.webmanifest', 'cloud.js', 'firebase-config.js', 'privacy.html', '_headers'];
 
 for (const f of withVersion) {
   const src = fs.readFileSync(path.join(root, f), 'utf8');

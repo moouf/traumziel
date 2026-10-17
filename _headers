@@ -1,0 +1,11 @@
+# إعدادات الكاش لـ Cloudflare Pages
+# sw.js و index.html لازم يتشيك عليهم كل مرة عشان التحديثات توصل للمستخدمين على طول
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

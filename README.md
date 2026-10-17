@@ -13,7 +13,8 @@
 | `sw.js` | الشغل من غير نت + رسالة "فيه نسخة جديدة" |
 | `manifest.webmanifest` + `icons/` | اسم وأيقونات التطبيق لما يتنزل على الموبايل |
 | `privacy.html` | سياسة الخصوصية |
-| `vercel.json` + `tools/build.mjs` | إعدادات النشر — كل نشر بياخد رقم إصدار جديد لوحده |
+| `tools/build.mjs` + `_headers` | تجهيز النشر على Cloudflare Pages — كل نشر بياخد رقم إصدار جديد لوحده |
+| `vercel.json` | نفس الإعدادات لو حبينا ننقل على Vercel في يوم |
 | `tools/` | أدوات الاختبار (smoke.js بيلف على التطبيق كله ويطلع الأخطاء) |
 
 ## تشغيله على جهازك
@@ -33,7 +34,7 @@ python -m http.server 8766
    git commit -m "وصف التعديل"
    git push
    ```
-3. Vercel بينشر لوحده خلال دقيقة على نفس الرابط.
+3. Cloudflare Pages بينشر لوحده خلال دقيقة على نفس الرابط.
 4. أي حد فاتح التطبيق هيظهرله: **"فيه نسخة جديدة من Traumziel — حدّث دلوقتي"**.
 
 ## الإعداد لأول مرة
@@ -45,14 +46,17 @@ python -m http.server 8766
 3. **Build ← Firestore Database ← Create database** ← Production mode ← اختار مكان قريب (مثلاً `eur3` أو `europe-west`).
 4. في Firestore ← تبويب **Rules** ← امسح اللي فيه والصق محتوى ملف `firestore.rules` ← **Publish**.
 5. **Project settings (⚙️) ← Your apps ← Web (`</>`)** ← سمّيه Traumziel ← هيطلعلك `firebaseConfig` ← انسخه وحطه في `firebase-config.js` (أو ابعته لـ Claude).
-6. **Authentication ← Settings ← Authorized domains ← Add domain** ← ضيف رابط Vercel (مثلاً `traumziel.vercel.app`).
+6. **Authentication ← Settings ← Authorized domains ← Add domain** ← ضيف رابط الموقع (مثلاً `traumziel.pages.dev`).
 
-### 2) Vercel (الاستضافة)
+### 2) Cloudflare Pages (الاستضافة — مجاني، من غير حد للزيارات، وينفع تجاري)
 
-1. ادخل https://vercel.com ← **Continue with GitHub**.
-2. **Add New… ← Project** ← اختار الـ repo اسمه `traumziel` ← **Import**.
-3. سيب الإعدادات زي ما هي (هي متظبطة في `vercel.json`) ← **Deploy**.
-4. الرابط هيبقى `traumziel.vercel.app` (لو الاسم متاح) — ممكن تغيّره من **Settings ← Domains**.
+1. ادخل https://dash.cloudflare.com/sign-up واعمل حساب.
+2. **Workers & Pages ← Create ← Pages ← Connect to Git** ← **Connect GitHub** ← اختار `traumziel` بس.
+3. في إعدادات الـ build:
+   - **Framework preset:** None
+   - **Build command:** `node tools/build.mjs`
+   - **Build output directory:** `dist`
+4. **Save and Deploy** ← الرابط هيبقى `traumziel.pages.dev`.
 
 ## عدد المستخدمين
 
