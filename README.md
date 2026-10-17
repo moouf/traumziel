@@ -2,19 +2,22 @@
 
 تطبيق ويب لتعلم الألماني (المستوى A1) — بيشتغل على الموبايل واللاب توب، وينفع يتنزل كأبلكيشن (Add to Home Screen)، وبيشتغل من غير نت بعد أول فتحة.
 
+**الرابط:** https://traumziel.web.app
+
 ## الملفات
 
 | الملف | وظيفته |
 |---|---|
 | `index.html` | التطبيق كله (الدروس، الاختبارات، الشاشات) |
 | `cloud.js` | تسجيل الدخول ومزامنة التقدم مع Firebase |
-| `firebase-config.js` | إعدادات مشروع Firebase (بتتحط مرة واحدة) |
-| `firestore.rules` | قواعد الحماية: كل مستخدم يشوف بياناته هو بس |
+| `firebase-config.js` | إعدادات مشروع Firebase |
+| `firestore.rules` | قواعد الحماية: كل مستخدم يشوف بياناته هو بس (بتتنشر مع الموقع) |
 | `sw.js` | الشغل من غير نت + رسالة "فيه نسخة جديدة" |
 | `manifest.webmanifest` + `icons/` | اسم وأيقونات التطبيق لما يتنزل على الموبايل |
 | `privacy.html` | سياسة الخصوصية |
-| `tools/build.mjs` + `_headers` | تجهيز النشر على Cloudflare Pages — كل نشر بياخد رقم إصدار جديد لوحده |
-| `vercel.json` | نفس الإعدادات لو حبينا ننقل على Vercel في يوم |
+| `firebase.json` + `.firebaserc` | إعدادات الاستضافة على Firebase Hosting |
+| `tools/build.mjs` | بيجهز فولدر `dist` للنشر — كل نشر بياخد رقم إصدار جديد لوحده |
+| `_headers` / `vercel.json` | نفس الإعدادات لو حبينا ننقل على Cloudflare Pages أو Vercel في يوم |
 | `tools/` | أدوات الاختبار (smoke.js بيلف على التطبيق كله ويطلع الأخطاء) |
 
 ## تشغيله على جهازك
@@ -28,35 +31,31 @@ python -m http.server 8766
 ## إزاي ننزل تحديث
 
 1. نعدّل الملفات (مع Claude أو بإيدك).
-2. نرفع التعديل:
+2. نحفظ التعديل في git ونرفعه على GitHub (نسخة احتياطية):
    ```bash
    git add -A
    git commit -m "وصف التعديل"
    git push
    ```
-3. Cloudflare Pages بينشر لوحده خلال دقيقة على نفس الرابط.
+3. ننشر على نفس الرابط (Claude يقدر يعملها):
+   ```bash
+   firebase deploy --only hosting,firestore:rules
+   ```
 4. أي حد فاتح التطبيق هيظهرله: **"فيه نسخة جديدة من Traumziel — حدّث دلوقتي"**.
 
-## الإعداد لأول مرة
+> أداة `firebase` متسطبة ومسجّل دخولك فيها على الجهاز ده. على جهاز تاني: `npm install -g firebase-tools` وبعدين `firebase login`.
 
-### 1) Firebase (الحسابات والمزامنة)
+## إعدادات Firebase (اتعملت مرة واحدة)
 
-1. ادخل https://console.firebase.google.com بحساب Google بتاعك ← **Add project** ← اسمه `traumziel` (Google Analytics مش لازم).
-2. **Build ← Authentication ← Get started** ← فعّل **Google** و **Email/Password**.
-3. **Build ← Firestore Database ← Create database** ← Production mode ← اختار مكان قريب (مثلاً `eur3` أو `europe-west`).
-4. في Firestore ← تبويب **Rules** ← امسح اللي فيه والصق محتوى ملف `firestore.rules` ← **Publish**.
-5. **Project settings (⚙️) ← Your apps ← Web (`</>`)** ← سمّيه Traumziel ← هيطلعلك `firebaseConfig` ← انسخه وحطه في `firebase-config.js` (أو ابعته لـ Claude).
-6. **Authentication ← Settings ← Authorized domains ← Add domain** ← ضيف رابط الموقع (مثلاً `traumziel.pages.dev`).
+- **Authentication ← Sign-in method:** Google + Email/Password مفعّلين.
+- **Authentication ← Settings ← Authorized domains:** `traumziel.web.app` (موجود لوحده) + أي دومين جديد نضيفه.
+- **Firestore Database:** متعمل، والقواعد بتتنشر من `firestore.rules` مع كل `firebase deploy`.
 
-### 2) Cloudflare Pages (الاستضافة — مجاني، من غير حد للزيارات، وينفع تجاري)
+## الحدود المجانية
 
-1. ادخل https://dash.cloudflare.com/sign-up واعمل حساب.
-2. **Workers & Pages ← Create ← Pages ← Connect to Git** ← **Connect GitHub** ← اختار `traumziel` بس.
-3. في إعدادات الـ build:
-   - **Framework preset:** None
-   - **Build command:** `node tools/build.mjs`
-   - **Build output directory:** `dist`
-4. **Save and Deploy** ← الرابط هيبقى `traumziel.pages.dev`.
+- **Hosting:** حوالي 10GB في الشهر ≈ 12 ألف مستخدم جديد (اللي بيرجع بيفتح من الجهاز تقريباً من غير ما يحمّل حاجة).
+- **Firestore:** 50 ألف قراءة و20 ألف كتابة في اليوم.
+- لو كبرنا: نفعّل خطة Blaze (بتدفع على اللي زاد بس) أو ننقل الاستضافة على Cloudflare Pages (المشروع جاهز).
 
 ## عدد المستخدمين
 

@@ -9434,8 +9434,9 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAuthShee
 // ═════════ التحديثات: لما ننزل نسخة جديدة يظهر "حدّث دلوقتي" ═════════
 (function() {
   if(!('serviceWorker' in navigator) || !window.isSecureContext) return;
-  let reloading = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if(reloading) return; reloading = true; location.reload(); });
+  // نعمل reload بس لما المستخدم يدوس "حدّث" (مش أول مرة الـ Service Worker يتثبت)
+  let reloading = false, userAskedUpdate = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if(reloading || !userAskedUpdate) return; reloading = true; location.reload(); });
   window.addEventListener('load', async () => {
     try {
       const reg = await navigator.serviceWorker.register('sw.js');
@@ -9443,7 +9444,7 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAuthShee
         if(!w || !navigator.serviceWorker.controller) return;
         const b = document.getElementById('upd-banner');
         b.classList.add('on');
-        b.querySelector('button').onclick = () => { b.classList.remove('on'); w.postMessage('SKIP_WAITING'); };
+        b.querySelector('button').onclick = () => { b.classList.remove('on'); userAskedUpdate = true; w.postMessage('SKIP_WAITING'); };
       };
       if(reg.waiting) offer(reg.waiting);
       reg.addEventListener('updatefound', () => {
