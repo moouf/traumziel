@@ -7,8 +7,20 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, 'dist');
 
-// رقم الـ commit من Cloudflare Pages أو Vercel (أيهم شغال)
-const sha = (process.env.CF_PAGES_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7);
+import { execSync } from 'node:child_process';
+
+// رقم الـ commit: من GitHub Actions / Cloudflare / Vercel، أو من git على الجهاز (firebase deploy)
+function gitSha() {
+  try { return execSync('git rev-parse --short=7 HEAD', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); }
+  catch (e) { return ''; }
+}
+function gitDirty() {
+  try { return execSync('git status --porcelain', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() !== ''; }
+  catch (e) { return false; }
+}
+const ci = process.env.GITHUB_SHA || process.env.CF_PAGES_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || '';
+// تعديلات لسه متحفظتش في git؟ نزود الوقت عشان رقم الإصدار يتغير والمستخدمين يجيلهم التحديث
+const sha = ci ? ci.slice(0, 7) : (gitSha() + (gitDirty() ? '-' + Date.now().toString(36) : ''));
 const d = new Date();
 const stamp = `${d.getUTCFullYear()}.${d.getUTCMonth() + 1}.${d.getUTCDate()}`;
 const version = sha ? `${stamp}-${sha}` : `${stamp}-${d.getTime().toString(36)}`;
