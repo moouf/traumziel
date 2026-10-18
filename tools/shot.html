@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- لقطات تسويقية: بيفتح التطبيق ببيانات تجريبية ويوصل لشاشة معينة
+     ?screen=welcome|home|profile|lessons  &theme=light|dark -->
+<meta charset="utf-8">
+<title>shot</title>
+<!-- مقاس موبايل ثابت (390×844) فوق على الشمال؛ الصورة بتتقص عليه بعدين -->
+<!-- ?pad=47 بيسيب مكان لشريط الساعة والبطارية فوق (لصور الموبايل) -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{position:absolute;top:0;left:0;border:0;width:390px;height:844px;display:block}</style>
+<iframe id="f"></iframe>
+<script>
+const q = new URLSearchParams(location.search);
+const screen = q.get('screen') || 'welcome', theme = q.get('theme') || 'light';
+try { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('de_theme', theme); } catch (e) {}
+const f = document.getElementById('f');
+const pad = +(q.get('pad') || 0);
+if (pad) {
+  f.style.top = pad + 'px'; f.style.height = (844 - pad) + 'px';
+  document.body.style.background = theme === 'dark' ? '#000000' : '#eef2ff';   // لون أعلى الصفحة في التطبيق
+  document.body.style.width = '390px'; document.body.style.height = '844px';
+}
+f.addEventListener('load', () => setTimeout(setup, 1500));
+f.src = '../index.html';
+function setup() {
+  const W = f.contentWindow;
+  // لقطة ثابتة: من غير أنيميشن ولا مؤشر كتابة
+  const st = W.document.createElement('style');
+  st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
+  W.document.head.appendChild(st);
+  if (screen === 'welcome') return;
+  W.eval(`
+    userName = 'Sara'; userAvatar = 4;
+    const pool = lessonWordPool();
+    pool.slice(0, 420).forEach(w => lrnW.add(w.de));
+    pool.slice(420, 470).forEach(w => revW.add(w.de));
+    xp = 2840;
+    const now = Date.now(), day = 864e5;
+    hist = [[6,18,72,'new'],[5,24,80,'cat_quiz'],[4,12,67,'wrong'],[3,30,90,'artikel'],[2,20,85,'new'],[1,26,88,'cat_quiz'],[0,16,94,'new']]
+      .map(([d,c,s,type]) => ({ d: '', ts: now - d * day - 3600e3, c, s, type, score: Math.round(c * s / 100), total: c }));
+    [BOOK_QUIZ, BOOK_QUIZ2, BOOK_QUIZ3].forEach((qz, k) => { const a = [bqAnswered, bq2Answered, bq3Answered][k]; qz.forEach((x, i) => a[i] = x.a ?? 0); });
+    localStorage.setItem('de_last_lesson', '4');
+    saveState();
+    document.getElementById('s-welcome').classList.remove('on');
+    document.getElementById('main-nav').style.display = 'flex';
+    goTo(${JSON.stringify({ home: 's-home', profile: 's-profile', lessons: 's-lesson' }[screen] || 's-home')});
+  `);
+}
+</script>
