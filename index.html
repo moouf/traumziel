@@ -5084,6 +5084,8 @@ var _curScreen = null;
 function goTo(id) {
   if(window.inQuiz && id!=='s-quiz' && id!=='s-artikel-challenge') return;
   const _from = _curScreen; _curScreen = id;
+  if(id !== _from) tzTrack('screen_view', Object.assign({ firebase_screen: id.replace(/^s-/, ''), firebase_screen_class: 'app' },
+    id === 's-catdetail' ? { category: String(currentCatKey || ''), lesson_source: String(currentCatSource || '') } : {}));
   if(['s-home','s-browse','s-review','s-lesson'].includes(id)) _lessonBack = 's-lesson';
   clearTimeout(audioDelayTimer);
   window.speechSynthesis.cancel();
@@ -5141,6 +5143,7 @@ function hmContinue() {
 }
 function hmSpeakWord(example) {
   if(!_hmWord) return;
+  tzTrack('word_of_day_listen', { part: example ? 'example' : 'word' });
   _spkForce = true;
   try { spk(example ? _hmWord.ex : _hmWord.de); } finally { _spkForce = false; }
 }
@@ -5362,6 +5365,7 @@ function lessonCatsBack() {
   if(t !== 's-lesson') { const sc = document.querySelector('#' + t + ' .profbody, #' + t + ' .home-body'); if(sc) sc.scrollTop = _profScroll; }
 }
 function openLesson(num, from) {
+  tzTrack('lesson_open', { lesson: num, from: from === 's-profile' ? 'profile' : from === 's-home' ? 'home' : 'lessons' });
   _lessonBack = (from === 's-profile' || from === 's-home') ? from : 's-lesson';
   if(_lessonBack !== 's-lesson') { const sc = document.querySelector('#' + from + ' .profbody, #' + from + ' .home-body'); _profScroll = sc ? sc.scrollTop : 0; }
   appState.currentLesson = num;
@@ -5695,6 +5699,7 @@ function endArtikelSession(aborted = false) {
   const pct = total ? Math.round(artQs / total * 100) : 0;
 
   hist.push({d:new Date().toLocaleDateString('ar'), ts:Date.now(), c:total, s:pct, type:'artikel', score:artQs, total:total});
+  tzTrack('quiz_complete', { quiz_type: 'artikel', score_pct: pct, questions: total, lesson_source: String(currentCatSource || '') });
   saveState(); refreshHome(); renderProf();
   
   qp.style.width = '100%'; 
@@ -6354,6 +6359,7 @@ function renderQ() {
     const total=Math.max(1, Math.max(quizW.length,qi) - quizSkips);
     const pct=Math.round(qs/total*100);
     hist.push({d:new Date().toLocaleDateString('ar'),ts:Date.now(),c:total,s:pct,type:sesType,score:qs,total:quizW.length});
+    tzTrack('quiz_complete', { quiz_type: String(sesType || 'quiz'), score_pct: pct, questions: total, lesson_source: String(currentCatSource || '') });
     saveState(); window.inQuiz=false; selW.clear(); selRevW.clear(); refreshHome(); renderProf();
     qp.style.width='100%'; qct.textContent=`${qs}/${total}`;
     qb.innerHTML=`<div class="qresult fade-up">
@@ -7345,6 +7351,7 @@ function showFeResult() {
   const correctTotal = Object.values(bySkill).reduce((s,v)=>s+v.correct,0);
   const pct = Math.round(correctTotal / total * 100);
   const passed = pct >= 60;
+  tzTrack('final_exam_complete', { score_pct: pct, passed: passed ? 1 : 0 });
 
   let verdict, verdictColor, verdictIcon;
   if(pct >= 85) { verdict = 'ممتاز! مستواك قوي جداً 🌟'; verdictColor = 'var(--ok-text)'; verdictIcon = '🏆'; }
@@ -9290,12 +9297,23 @@ function openAvaSheet() {
 }
 function closeAvaSheet() { const sh = document.getElementById('ava-sheet'); if(sh) sh.classList.remove('on'); }
 function pickProfileAva(i) {
+  tzTrack('avatar_change', { avatar: i });
   userAvatar = i; saveState();
   renderAvaGrid('ava-sheet-grid', i, 'pickProfileAva');
   renderProf(); paintAva(document.getElementById('home-ava'));
   setTimeout(closeAvaSheet, 220);
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAvaSheet(); });
+
+// ═════════ إحصائيات الاستخدام — cloud.js بيبعتها لـ Google Analytics (على الموقع المنشور بس) ═════════
+var _tzq = [];
+function tzTrack(name, params) {
+  try {
+    if(window._tzLog) window._tzLog(name, params || {});
+    else if(_tzq.length < 100) _tzq.push([name, params || {}]);
+  } catch(e) {}
+}
+window.addEventListener('appinstalled', () => tzTrack('app_installed'));
 
 // ═════════ الحساب والمزامنة — cloud.js بيستخدم الدوال دي ═════════
 var _tzApplying = false, _tzCloudOn = false, _authMode = 'signin';
@@ -9496,7 +9514,7 @@ document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAuthShee
         if(!w || !navigator.serviceWorker.controller) return;
         const b = document.getElementById('upd-banner');
         b.classList.add('on');
-        b.querySelector('button').onclick = () => { b.classList.remove('on'); userAskedUpdate = true; w.postMessage('SKIP_WAITING'); };
+        b.querySelector('button').onclick = () => { b.classList.remove('on'); userAskedUpdate = true; tzTrack('app_update_accepted'); w.postMessage('SKIP_WAITING'); };
       };
       if(reg.waiting) offer(reg.waiting);
       reg.addEventListener('updatefound', () => {
@@ -9517,6 +9535,7 @@ function submitWelcome() {
   userAvatar=_wlcAva;
   lrnW=new Set(); revW=new Set(); hist=[]; wordStats={}; xp=0; soundEnabled=true; bqAnswered={};
   saveState();
+  tzTrack(window.TZCloud && TZCloud.user ? 'profile_created' : 'guest_start', { avatar: userAvatar });
   if(window.TZCloud && TZCloud.user) TZCloud.pushNow();
   document.getElementById('s-welcome').classList.remove('on');
   document.getElementById('main-nav').style.display='flex';
@@ -13958,6 +13977,7 @@ function grAnswer(chosen) {
 function grShowResult() {
   var total = grCurrent.quiz.length;
   var pct = Math.round(grScore / total * 100);
+  tzTrack('grammar_quiz_complete', { score_pct: pct, questions: total, topic: String(grCurrent.title || grCurrent.name || '').slice(0, 90) });
   var emoji = pct === 100 ? '🏆' : pct >= 70 ? '🌟' : pct >= 50 ? '👍' : '💪';
   var h = '<div style="text-align:center;padding:30px 20px">';
   h += '<div style="font-size:64px;margin-bottom:16px">' + emoji + '</div>';
@@ -14009,6 +14029,24 @@ loadState();
 pruneStaleWords();
 applyTheme();
 if(document.getElementById('splash')) setTimeout(hideSplash, Math.max(400, 1800 - performance.now()));
+// اختبارات الكتاب: نسجل النتيجة لما شاشة النتيجة تظهر (12 درس)
+[[1, 'showBqFinalScore', BOOK_QUIZ, () => bqAnswered], [2, 'showBq2FinalScore', BOOK_QUIZ2, () => bq2Answered], [3, 'showBq3FinalScore', BOOK_QUIZ3, () => bq3Answered],
+ [4, 'showBq4FinalScore', BOOK_QUIZ4, () => bq4Answered], [5, 'showBq5FinalScore', BOOK_QUIZ5, () => bq5Answered], [6, 'showBq6FinalScore', BOOK_QUIZ6, () => bq6Answered],
+ [7, 'showBq7FinalScore', BOOK_QUIZ7, () => bq7Answered], [8, 'showBq8FinalScore', BOOK_QUIZ8, () => bq8Answered], [9, 'showBq9FinalScore', BOOK_QUIZ9, () => bq9Answered],
+ [10, 'showBq10FinalScore', BOOK_QUIZ10, () => bq10Answered], [11, 'showBq11FinalScore', BOOK_QUIZ11, () => bq11Answered], [12, 'showBq12FinalScore', BOOK_QUIZ12, () => bq12Answered]
+].forEach(([lesson, fn, quiz, answered]) => {
+  const orig = window[fn];
+  if(typeof orig !== 'function') return;
+  window[fn] = function() {
+    const r = orig.apply(this, arguments);
+    try {
+      const a = answered() || {}, total = quiz.length;
+      const correct = Object.entries(a).filter(([i, v]) => v === bqCorrectAnswer(quiz, i)).length;
+      tzTrack('book_quiz_complete', { lesson, score_pct: total ? Math.round(correct / total * 100) : 0, questions: total });
+    } catch(e) {}
+    return r;
+  };
+});
 (function() { const v = document.getElementById('app-ver'); if(v) v.textContent = /^__/.test(window.APP_VERSION || '') ? 'تجريبي' : window.APP_VERSION; })();
 if(!userName) {
   renderAvaGrid('wlc-ava', _wlcAva, 'pickWelcomeAva');

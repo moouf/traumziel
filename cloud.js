@@ -36,6 +36,23 @@ const ls = {
   set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} },
 };
 
+// إحصائيات الاستخدام (Google Analytics عن طريق Firebase) — على الموقع المنشور بس، مش وإحنا بنجرب
+// مفيش أسماء ولا إيميلات بتتبعت؛ الأحداث نفسها بتتسجل من index.html عن طريق tzTrack()
+const IS_LIVE = /(^|\.)traumziel\.(web\.app|firebaseapp\.com)$/.test(location.hostname);
+async function startAnalytics(app) {
+  if (!IS_LIVE || !firebaseConfig.measurementId) return;
+  try {
+    const an = await import(`${SDK}/firebase-analytics.js`);
+    if (!(await an.isSupported())) return;
+    const analytics = an.getAnalytics(app);
+    const installed = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    an.setUserProperties(analytics, { display_mode: installed ? 'installed_app' : 'browser', theme: document.documentElement.dataset.theme || 'light' });
+    window._tzLog = (name, params) => { try { an.logEvent(analytics, name, params); } catch (e) {} };
+    (window._tzq || []).splice(0).forEach(([n, p]) => window._tzLog(n, p));   // اللي اتسجل قبل ما Analytics يحمّل
+  } catch (e) { console.warn('Traumziel: analytics unavailable', e); }
+}
+const track = (name, params) => { try { if (typeof window.tzTrack === 'function') window.tzTrack(name, params); } catch (e) {} };
+
 async function start() {
   if (!configured) { call('tzOnCloudReady', false); return; }
   let A, F, auth, db;
@@ -47,6 +64,7 @@ async function start() {
     auth = A.getAuth(app);
     auth.languageCode = 'ar';
     db = F.getFirestore(app);
+    startAnalytics(app);
   } catch (e) {
     console.warn('Traumziel: cloud unavailable (offline?)', e);
     call('tzOnCloudReady', false);
@@ -166,8 +184,10 @@ async function start() {
         if (provider === 'google') {
           const p = new A.GoogleAuthProvider();
           p.setCustomParameters({ prompt: 'select_account' });
-          try { await A.signInWithPopup(auth, p); }
-          catch (e) {
+          try {
+            const cred = await A.signInWithPopup(auth, p);
+            track(A.getAdditionalUserInfo(cred)?.isNewUser ? 'sign_up' : 'login', { method: 'google' });
+          } catch (e) {
             if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await A.signInWithRedirect(auth, p);
             else throw e;
           }
@@ -177,8 +197,8 @@ async function start() {
     },
     async emailAuth(mode, email, pass) {
       try {
-        if (mode === 'signup') await A.createUserWithEmailAndPassword(auth, email, pass);
-        else await A.signInWithEmailAndPassword(auth, email, pass);
+        if (mode === 'signup') { await A.createUserWithEmailAndPassword(auth, email, pass); track('sign_up', { method: 'email' }); }
+        else { await A.signInWithEmailAndPassword(auth, email, pass); track('login', { method: 'email' }); }
         return '';
       } catch (e) { return msg(e); }
     },
@@ -198,7 +218,10 @@ async function start() {
   };
   window.TZCloud = api;
 
-  try { await A.getRedirectResult(auth); } catch (e) { const m = msg(e); if (m) call('tzOnAuthError', m); }
+  try {
+    const cred = await A.getRedirectResult(auth);
+    if (cred) track(A.getAdditionalUserInfo(cred)?.isNewUser ? 'sign_up' : 'login', { method: 'google' });
+  } catch (e) { const m = msg(e); if (m) call('tzOnAuthError', m); }
 
   let first = true;
   A.onAuthStateChanged(auth, async u => {
