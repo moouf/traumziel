@@ -1,0 +1,85 @@
+# Traumziel — دليل Claude للمشروع
+
+تطبيق ويب (PWA) لتعلم الألماني مستوى A1 للناطقين بالعربي، ماشي على كتاب من 12 درس (Lektion 1–12).
+الرابط: https://traumziel.web.app — صاحب المشروع بيتكلم مصري، فالرد والنصوص اللي في التطبيق بالمصري.
+
+## الملفات
+
+- `index.html` (حوالي 14 ألف سطر و2MB) — **التطبيق كله**: CSS + HTML كل الشاشات + JS + كل البيانات. مفيش framework ولا build للكود.
+  - السطور 20–26 خطوط ثمانية (`thmanyah-sans` / `thmanyah-display`) متحطة base64 — **ماتقراش السطور دي** (كل سطر حوالي 100 ألف حرف). استخدم `grep`/`sed -n` مع `cut -c1-200`.
+- `cloud.js` — Firebase Auth (Google + إيميل) ومزامنة Firestore وAnalytics. لو مفيش نت أو مفيش إعدادات التطبيق بيكمل على الجهاز بس.
+- `sw.js` — offline cache. مفيهوش skipWaiting لوحده: المستخدم بيدوس "حدّث دلوقتي" (`#upd-banner`).
+- `tools/build.mjs` — بيعمل `dist/` ويبدّل `__APP_VERSION__` في `index.html` و`sw.js` (التاريخ + الـ commit). `firebase deploy` بيشغله لوحده (predeploy).
+- `firestore.rules` — كل مستخدم يقرا ويكتب `users/{uid}` بتاعه بس، و`state` نص أقل من 900KB.
+- `tools/smoke.js` و`tools/tapcheck.js` — اختبارات بتتشغل جوه الصفحة (indirect eval). `tools/htmlcheck.py index.html` بيفحص الـ HTML. `tools/shot.html?screen=welcome|home|profile|lessons&theme=light|dark` بيطلّع صور تسويقية.
+- `screens/` (في .gitignore) — صور ومعاينات قديمة.
+- `_headers` و`vercel.json` — احتياطي لو نقلنا على Cloudflare Pages أو Vercel.
+- `privacy.html` و`manifest.webmanifest` و`icons/`.
+
+## التشغيل والنشر
+
+- تشغيل محلي: `.claude/launch.json` → preview باسم `traumziel` (`python -m http.server 8766`) وبعدين http://localhost:8766.
+- للتجربة: "جرّب من غير حساب" ← اكتب اسم ← اختار أفتار. ولما تخلص امسح `localStorage`.
+- طريقة التحديث المعتادة: تعديل ← `git commit` (رسالة إنجليزي قصيرة بتوصف التغيير، زي `Hijab avatar: lighter honey-brown eyes`) ← `git push` (origin = github.com/moouf/traumziel، فرع `main`) ← `firebase deploy --only hosting,firestore:rules`. أداة firebase متسطبة وفيها تسجيل دخول على الجهاز ده.
+- ماتعملش push ولا deploy غير لما المستخدم يطلب.
+
+## الشاشات
+
+كل شاشة `<div id="s-..." class="sc">`، وفيه شاشة واحدة بس عليها `.on`. التنقل بـ `goTo(id)` (بتعمل render لبعض الشاشات وتخبي أو تظهر الشريط اللي تحت). وفي اختبار شغال (`window.inQuiz`) `goTo` مش بتقبل غير `s-quiz` و`s-artikel-challenge`.
+
+- `#splash` — بتظهر بس لو فيه اسم محفوظ.
+- `s-welcome` — خطوات: `wait` ← `auth` (Google / إيميل `#auth-sheet` / "جرّب من غير حساب") ← `profile` (الاسم + الأفتار ← `submitWelcome()`). المنطق في `tzDecideWelcomeStart` و`showWelcomeStep`.
+- الشريط اللي تحت `#main-nav`: الرئيسية `s-home` · الكلمات `s-browse` · المراجعة `s-review` · حسابي `s-profile`.
+- `s-home` (`refreshHome`) — التحية والأفتار ← كارت "كمّل من حيث وقفت" (`hmContinue`) ← "ابدأ من هنا" (كل الدروس، راجع أخطاءك، راجع كلماتك، ملخص المستوى) ← كلمة النهارده.
+- `s-lesson` (`renderLessonsList`) — 12 درس + امتحان تحديد المستوى + ملخص المستوى. `openLesson(n)` بيفتح الدرس.
+- شاشة الدرس: `s-lesson-cats` للدرس 1، و`s-lessonN-cats` للدروس 2–12 (`renderLessonNCats`). فيها كروت أقسام المفردات، وبعدها القواعد والقراءة وArtikel Challenge و"اختبر نفسك".
+- `s-catdetail` (`openCategory` / `openCategoryN`) — كلمات القسم وتحتها "ذاكر" (`startCatStudy` ← `s-study` كروت بتتقلب) و"اختبر نفسك" (`startCatQuiz` ← `s-quiz`، 12 سؤال max، وفيه أسئلة spell وأسئلة نطق بالمايك كل 5 أسئلة).
+- `s-artikel-challenge` — der/die/das (`startArtikelChallengeN`).
+- اختبار الكتاب: `s-bookquiz` للدرس 1 و`s-bookquizN` للباقي (`BOOK_QUIZ` / `BOOK_QUIZN`، والإجابات في `bqAnswered` / `bqNAnswered`).
+- القواعد: `s-grammar-list` للدرس 1 و`s-grammarN-list` للباقي ← `s-grammar` (التفاصيل، مشتركة) ← `s-grammar-quiz`. الفتح بـ `grOpen(i)` للدرس 1 و`grOpenN(i)` للباقي.
+- القراءة: `s-rd-menu` للدرس 1 و`s-rdN-menu` للباقي ← `s-rd` (حوار بيتقري بصوت عالي، ولو دوست على كلمة يظهر معناها في `#rd-pop`).
+- `s-final-exam-intro` ← `s-final-exam` — 30 سؤال على 6 مهارات (`FINAL_EXAM`).
+- `s-summary-cats` ← `s-summary-detail` — الملخص الشامل (`SUMMARY_CATS` / `SUMMARY_DATA`). لازم `renderSummaryCats()` قبل `goTo`.
+- `s-profile` (`renderProf`) — الكارت الكبير ← الحلقة والعدادات ← نشاط آخر 7 أيام ← آخر جلسات ← تقدم الـ 12 درس (`PD_LESSONS`) ← الإعدادات (الحساب، الأفتار، الصوت، المظهر، مسح البيانات) ← الدعم ← رقم الإصدار `#app-ver`.
+
+**القاعدة:** الدرس 1 أسماؤه من غير رقم (`W` و`CATS` و`BOOK_QUIZ` و`GR_DATA` و`_RD` و`openCategory` و`grOpen`). الدروس 2–12 كل حاجة فيها بالرقم (`W7` و`CATS7` و`BOOK_QUIZ7` و`GR_DATA7` و`_RD_L7` و`openCategory7` و`grOpen7` و`rdOpenL7` و`renderLesson7Cats`...). أي تعديل يخص "كل الدروس" لازم يتعمل في الـ 12 نسخة.
+
+## البيانات (كلها جوه index.html — دوّر عليها بالاسم)
+
+- الكلمات: `W` و`W2`…`W12` = `{de, ar, cat, ex, exar, art?, pl?, conj?, note?}`، والأقسام `CATS` و`CATS2`…`CATS12` = `{key, name, icon(svg), color, bg}`. فيه كمان `ALL_VERBS_EXTRA` (أفعال زيادة). المجموع `fullWordPool()` = 1205 كلمة بعد شيل المكرر.
+- أسئلة الكتاب: `{type, section, q, opts, a...}` والأنواع: `mc` و`fill` و`trans` و`order` و`spell` و`speak`.
+- القواعد: `GR_DATA*` = `[{id, title, sections:[{tag, title, content, rules:[{de, ar}]}], quiz?}]`.
+- الحوارات: `_RD` و`_RD2` و`_RD_L2`…`_RD_L12` = `[{scene, lines:[{spk, de, ar, tokens:[{t, ar, phrase?}]}]}]`.
+- `FINAL_EXAM` = `{skill, lesson, q, opts, a}`.
+
+## الحالة والحفظ
+
+- `localStorage` كله بيبدأ بـ `de_`: `de_userName` و`de_avatar` و`de_lrnW` (اتعلمها) و`de_revW` (محتاجة مراجعة) و`de_hist` و`de_stats` و`de_xp` و`de_theme` و`de_sound` و`de_bqa`…`de_bqa12` و`de_fea` و`de_updatedAt` و`de_last_lesson`.
+- `loadState()` و`saveState()`. وأي `saveState()` لو المستخدم مسجل دخول بيعمل `TZCloud.schedulePush()`.
+- المزامنة: `tzGetState()` و`tzApplyState()` في index.html، و`cloud.js` بيستخدمهم. في `cloud.js` الدالة `merge()` بتدمج تقدم الضيف مع الحساب.
+- Analytics: `tzTrack(name, params)` — بيشتغل على الموقع المنشور بس.
+
+## الأفتارات (`const AVATARS` — سطر واحد لكل أفتار)
+
+كل عنصر `{bg: radial-gradient, svg: "<svg viewBox=\"0 0 100 100\">..."}`، و`__U__` بيتبدّل بـ id فريد. الشبكة 4×2 والترتيب من اليمين (RTL)، فـ 0 فوق على اليمين.
+
+| # | الخلفية | الشكل |
+|---|---|---|
+| 0 | بنفسجي `#c4b5fd` | ولد شعره كيرلي ولابس نضارة |
+| 1 | بمبي `#f9a8d4` | بنت شعرها أسود |
+| 2 | لافندر `#beb7fe` | حجاب رمادي وجاكت وعيون عسلي (اتعدّل كتير يوم 24 أكتوبر) |
+| 3 | أصفر `#fcd34d` | راجل بدقن |
+| 4 | بمبي `#f9a8d4` (فاتح `#ffe3ee`) | طرحة/عمامة بمبي منقطة وشريط أخضر |
+| 5 | سلموني `#fca5a5` | ولد شعره بني |
+| 6 | نعناعي `#99e6cf` | بيبي بنت بكعكة (مكان أفتار العمامة الفهدي من 24 أكتوبر) |
+| 7 | برتقالي `#f6a530` | شعر طويل أسود وعيون بني |
+
+لو هتزود أفتار: عدّل الحد في `loadState()` (`userAvatar <= 7`) — التعليق اللي عند `let userAvatar` قديم (مكتوب 0-5).
+
+## الثيم والستايل
+
+- المتغيرات في `:root` (سطر 28 تقريباً)، والوضع الليلي في `html[data-theme="dark"]` (سطر 39 وبعده كذا تصليح). اللي بيبدّل `toggleTheme()` و`applyTheme()`.
+- اللون الأساسي بنفسجي (`#6C3BC5` في اللوجو، و`#6366f1` / `#8b5cf6` في الواجهة). كل حاجة RTL، والألماني `direction:ltr`.
+- أقسام الـ CSS عليها تعليقات زي `/* HOME */` و`/* ══ حسابي — الداش بورد ══ */` و`/* ══ الأفتار ══ */`.
+- اختصارات الكيبورد للاب توب آخر الملف: Space يقلب الكارت، 1–4 يختار إجابة، Enter التالي، Esc رجوع.
+- ستايل الكود: تعليقات قصيرة بالمصري، و`vibe()` قبل أي ضغطة، والنصوص اللي في الواجهة بالمصري.
