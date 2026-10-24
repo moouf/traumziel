@@ -1,6 +1,8 @@
 <!doctype html>
 <!-- لقطات تسويقية: بيفتح التطبيق ببيانات تجريبية ويوصل لشاشة معينة
-     ?screen=welcome|home|profile|lessons  &theme=light|dark -->
+     ?screen=welcome|home|profile|lessons|review|cheer|maker  &theme=light|dark
+     &name=الاسم  &ava=0..7 (أفتار مرسوم) أو c0..c7 (نفس الشكل بس متعمل بالأداة وليه جسم)
+     review = الأفتار طالع يسلّم ويسأل · cheer = بيشجّع بعد إجابة صح · maker = أداة الأفتار على تاب اللبس -->
 <meta charset="utf-8">
 <title>shot</title>
 <!-- مقاس موبايل ثابت (390×844) فوق على الشمال؛ الصورة بتتقص عليه بعدين -->
@@ -27,8 +29,11 @@ function setup() {
   st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
   W.document.head.appendChild(st);
   if (screen === 'welcome') return;
+  const name = q.get('name') || 'Sara', ava = q.get('ava') || '4';
   W.eval(`
-    userName = 'Sara'; userAvatar = 4;
+    getGermanGreeting = () => 'Guten Tag'; // نفس التحية في كل الصور مهما كانت الساعة
+    userName = ${JSON.stringify(name)};
+    ${/^c[0-7]$/.test(ava) ? `userAvatar = AVA_CUSTOM; userAvaCfg = Object.assign({}, AVA_PRESETS[${ava.slice(1)}]);` : `userAvatar = ${parseInt(ava, 10) || 0};`}
     const pool = lessonWordPool();
     pool.slice(0, 420).forEach(w => lrnW.add(w.de));
     pool.slice(420, 470).forEach(w => revW.add(w.de));
@@ -43,5 +48,18 @@ function setup() {
     document.getElementById('main-nav').style.display = 'flex';
     goTo(${JSON.stringify({ home: 's-home', profile: 's-profile', lessons: 's-lesson' }[screen] || 's-home')});
   `);
+  if (screen === 'review') W.eval('rvMaybeStart()');
+  if (screen === 'cheer') W.eval(`
+    // سؤال ثابت وإجابة صح — والـ setTimeout متوقف عشان الصورة تفضل على لحظة التشجيع
+    const w = W2.find(x => x.de === 'das Buch');
+    _rv = { qs: [w, W.find(x => x.de === 'Guten Morgen!'), W2.find(x => x.de === 'die Musik'), W.find(x => x.de === 'Tschüs!')].map(x => ({ w: x, type: 'de2ar', ans: x.ar, opts: sh([x.ar, ...rvOthers(x, 'ar', 3)]) })), i: -1, score: 0, res: [] };
+    document.getElementById('rv-sheet').classList.add('on');
+    rvNext();
+    const q = _rv.qs[0], st = window.setTimeout;
+    window.setTimeout = () => 0; window.speechSynthesis.speak = () => {};
+    rvAnswer(document.querySelectorAll('#rv-body .qo')[q.opts.indexOf(q.ans)], q.opts.indexOf(q.ans));
+    window.setTimeout = st;
+  `);
+  if (screen === 'maker') W.eval(`avmOpen(myAvaCfg() || AVA_PRESETS[0]); avmTab('top'); avmRender('wave'); document.querySelector('#avm-tabs [data-k="top"]').scrollIntoView({ block: 'nearest', inline: 'center' });`);
 }
 </script>

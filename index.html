@@ -97,7 +97,7 @@ body{font-family:'Inter','thmanyah-sans',sans-serif;background:var(--page-bg);co
 .shake{animation:shake 0.3s ease-in-out}
 .flash-green{background-color:#dcfce7!important;border-color:#22c55e!important;color:#166534!important;transform:scale(1.02);box-shadow:0 10px 25px rgba(34,197,94,0.15)!important}
 @keyframes floatUpFade{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-40px) scale(1.2)}}
-.floating-xp{position:absolute;color:#f59e0b;font-weight:900;font-size:18px;pointer-events:none;z-index:1000;animation:floatUpFade 1s ease-out forwards;text-shadow:0 2px 4px rgba(0,0,0,0.1)}
+.floating-xp{position:absolute;direction:ltr;unicode-bidi:isolate;white-space:nowrap;color:#f59e0b;font-weight:900;font-size:18px;pointer-events:none;z-index:1000;animation:floatUpFade 1s ease-out forwards;text-shadow:0 2px 4px rgba(0,0,0,0.1)}
 @keyframes pulseGlow{0%{box-shadow:0 0 5px rgba(99,102,241,0.5)}50%{box-shadow:0 0 15px rgba(99,102,241,0.9)}100%{box-shadow:0 0 5px rgba(99,102,241,0.5)}}
 .xp-pulse{animation:pulseGlow 1s ease-in-out}
 
@@ -666,7 +666,7 @@ html[data-theme="dark"] .avm-open{color:#c7d2fe;border-color:#4f46e5}
 .avm-tabs::-webkit-scrollbar{display:none}
 .avm-tab{flex-shrink:0;padding:9px 15px;border-radius:999px;border:1.5px solid var(--border-soft);background:var(--card-bg);color:var(--text-secondary);font-family:inherit;font-size:13.5px;font-weight:800;cursor:pointer}
 .avm-tab.on{background:#6366f1;border-color:#6366f1;color:#fff}
-.avm-opts{flex-shrink:0;height:min(31vh,250px);overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));align-content:start;gap:10px;padding:4px 14px 10px}
+.avm-opts{flex-shrink:0;height:min(31vh,250px);overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));grid-auto-rows:max-content;align-content:start;gap:10px;padding:4px 14px 10px}
 .avm-opts.sw{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
 .avm-op{display:block;padding:0;border:3px solid transparent;border-radius:18px;overflow:hidden;cursor:pointer;background:var(--card-bg);font-family:inherit}
 .avm-op span{display:block;aspect-ratio:1;overflow:hidden}
@@ -1477,11 +1477,6 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
         <div>
         <div class="pd-section-title">الدعم الفني 🛠️</div>
         <div class="pd-list">
-          <a class="pd-row" href="https://x.com/__THARWAT__" target="_blank" rel="noopener">
-            <span class="pd-row-ico" style="background:var(--card-soft);color:var(--text-primary)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622 5.911-5.622Zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></span>
-            <span class="pd-row-lbl">تواصل عبر X (تويتر)</span>
-            <svg class="pd-row-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
-          </a>
           <a class="pd-row" href="mailto:mohamed_0uf@icloud.com">
             <span class="pd-row-ico" style="background:var(--bg-tint);color:#6366f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
             <span class="pd-row-lbl">راسلنا على الإيميل</span>
@@ -9611,7 +9606,7 @@ function avaDraw(cfg, opt) {
     const lens = x => gl === 'round' || gl === 'thin' ? `<circle cx="${x}" cy="56" r="7.2" fill="${fill}" fill-opacity="${fo}" stroke="${col}" stroke-width="${w}"/>` : `<rect x="${x - 7.6}" y="50.2" width="15.2" height="11.2" rx="3" fill="${fill}" fill-opacity="${fo}" stroke="${col}" stroke-width="${w}"/>`;
     g.push(lens(41) + lens(59) + `<path d="M48.2 55.4 Q50 53.8 51.8 55.4 M33.8 54.6 L28 53.6 M66.2 54.6 L72 53.6" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`);
   }
-  const vb = mode === 'body' ? (pose === 'cheer' || pose === 'wave' ? '6 4 88 198' : '6 8 88 194') : mode === 'face' ? '24 37 52 44' : mode === 'outfit' ? '8 68 84 132' : '7 14 86 86';
+  const vb = mode === 'body' ? (pose === 'cheer' || pose === 'wave' ? '6 4 88 198' : '6 8 88 194') : mode === 'face' ? '24 37 52 44' : mode === 'outfit' ? '8 79 84 121' : '7 14 86 86';
   return `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${g.join('')}</svg>`;
 }
 // ── الأفتارات التمانية المرسومة بإيد (وش بس من غير جسم) — __U__ بيتبدل بـ id فريد عشان الـ gradients ماتتلخبطش ──
@@ -10080,7 +10075,9 @@ function rvMaybeStart(tries) {
   const n = Math.min(pool.length, 3 + Math.floor(Math.random() * 4)); // من 3 لـ 6
   _rv = { qs: sh(pool).slice(0, n).map(rvBuild), i: -1, score: 0, res: [] };
   const hi = sh(['عامل إيه النهارده؟', 'ازيك؟ عامل إيه؟', 'وحشتني! عامل إيه؟', 'أخبارك إيه؟'])[0];
-  rvSay(`<bdi dir="ltr">Hallo ${rvEsc(userName)}!</bdi> 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave');
+  // علامة التعجب تيجي في آخر الجملة: لو الاسم إنجليزي الجملة كلها شمال لليمين، ولو عربي يمين لشمال
+  const hello = /[؀-ۿ]/.test(userName) ? `Hallo ${rvEsc(userName)}!` : `<bdi dir="ltr">Hallo ${rvEsc(userName)}!</bdi>`;
+  rvSay(`${hello} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave');
   document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
   document.getElementById('rv-sheet').classList.add('on');
   tzTrack('avatar_review_shown', { questions: n });
