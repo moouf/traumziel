@@ -121,7 +121,8 @@ async function start() {
     for (let i = 1; i <= 12; i++) out.bq[i] = { ...((local.bq || {})[i] || {}), ...((cloud.bq || {})[i] || {}) };
     out.fe = { ...(local.fe || {}), ...(cloud.fe || {}) };
     if (!out.userName) out.userName = local.userName;
-    if (!(out.userAvatar >= 0)) out.userAvatar = local.userAvatar;
+    if (!(out.userAvatar >= 0)) { out.userAvatar = local.userAvatar; out.avaCfg = local.avaCfg; }
+    if (!out.avaCfg && local.avaCfg) out.avaCfg = local.avaCfg; // الأفتار اللي اتعمل بالأداة
     return out;
   }
 
