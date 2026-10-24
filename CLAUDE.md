@@ -8,7 +8,9 @@
 - `index.html` (حوالي 14 ألف سطر و2MB) — **التطبيق كله**: CSS + HTML كل الشاشات + JS + كل البيانات. مفيش framework ولا build للكود.
   - السطور 20–26 خطوط ثمانية (`thmanyah-sans` / `thmanyah-display`) متحطة base64 — **ماتقراش السطور دي** (كل سطر حوالي 100 ألف حرف). استخدم `grep`/`sed -n` مع `cut -c1-200`.
 - `cloud.js` — Firebase Auth (Google + إيميل) ومزامنة Firestore وAnalytics. لو مفيش نت أو مفيش إعدادات التطبيق بيكمل على الجهاز بس.
-- `sw.js` — offline cache. مفيهوش skipWaiting لوحده: المستخدم بيدوس "حدّث دلوقتي" (`#upd-banner`).
+- `sw.js` — offline + **تحديث تلقائي من غير رسالة** (المستخدم طلب كده). بيجيب كل حاجة من النت الأول، ولو مفيش نت أو النت أبطأ من 3.5 ثانية بيفتح النسخة المحفوظة. الأيقونات بس من الكاش. الإصدار الجديد بيتفعّل لوحده (`skipWaiting`).
+  - في index.html (بلوك "التحديثات"): لو الصفحة المفتوحة أقدم من آخر نسخة، بتعمل reload بس في وقت آمن: إما في أول 20 ثانية والمستخدم في الرئيسية، أو والتطبيق في الخلفية. وأبداً مش في اختبار أو مذاكرة أو والنافذة مفتوحة. بعد الـ reload ده شاشة البداية مش بتظهر (`sessionStorage.tz_upd_at`).
+  - الصفحات القديمة اللي لسه فيها زرار "حدّث دلوقتي" بتبعت `SKIP_WAITING`، والـ SW بيرد عليها بإنه يفتحلها النسخة الجديدة.
 - `tools/build.mjs` — بيعمل `dist/` ويبدّل `__APP_VERSION__` في `index.html` و`sw.js` (التاريخ + الـ commit). `firebase deploy` بيشغله لوحده (predeploy).
 - `firestore.rules` — كل مستخدم يقرا ويكتب `users/{uid}` بتاعه بس، و`state` نص أقل من 900KB.
 - `tools/smoke.js` و`tools/tapcheck.js` — اختبارات بتتشغل جوه الصفحة (indirect eval). `tools/htmlcheck.py index.html` بيفحص الـ HTML. `tools/shot.html?screen=welcome|home|profile|lessons&theme=light|dark` بيطلّع صور تسويقية.
@@ -20,7 +22,8 @@
 
 - تشغيل محلي: `.claude/launch.json` → preview باسم `traumziel` (`python -m http.server 8766`) وبعدين http://localhost:8766.
 - للتجربة: "جرّب من غير حساب" ← اكتب اسم ← اختار أفتار. ولما تخلص امسح `localStorage`.
-- **الـ Service Worker بيشتغل على localhost وبيفتح index.html من الكاش**: بعد أي تعديل، الـ reload لوحده هيعرض النسخة القديمة. قبل الـ reload اعمل unregister لكل `navigator.serviceWorker.getRegistrations()` وامسح `caches.keys()`.
+- الـ Service Worker بيشتغل على localhost. لو حصل لخبطة في الكاش اعمل unregister لكل `navigator.serviceWorker.getRegistrations()` وامسح `caches.keys()`.
+- لتجربة التحديث التلقائي: ابني بـ `node tools/build.mjs` (كل build بيطلع رقم إصدار جديد لو فيه تعديلات مش محفوظة) وشغّل `dist/` بـ http.server، وبعدين ابني تاني ونادي `reg.update()`. البراوزر اللي جوه التطبيق مش بيبعت `visibilitychange` لما تبدّل التابات، فعشان تجرّب حالة الخلفية غيّر `document.visibilityState` بإيدك وابعت الحدث.
 - `resize_window` بالمقاس `mobile` بيدّي UA بتاع Android، فبتقدر تجرّب بيه الحاجات اللي للموبايل بس.
 - طريقة التحديث المعتادة: تعديل ← `git commit` (رسالة إنجليزي قصيرة بتوصف التغيير، زي `Hijab avatar: lighter honey-brown eyes`) ← `git push` (origin = github.com/moouf/traumziel، فرع `main`) ← `firebase deploy --only hosting,firestore:rules`. أداة firebase متسطبة وفيها تسجيل دخول على الجهاز ده.
 - ماتعملش push ولا deploy غير لما المستخدم يطلب.

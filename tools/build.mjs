@@ -1,5 +1,5 @@
 // يجهز فولدر dist للنشر (Vercel بيشغله لوحده مع كل push)
-// بيحط رقم إصدار جديد في index.html و sw.js عشان المستخدمين يجيلهم "حدّث دلوقتي"
+// بيحط رقم إصدار جديد في index.html و sw.js عشان النسخة الجديدة توصل للمستخدمين لوحدها
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
