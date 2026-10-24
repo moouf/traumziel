@@ -20,6 +20,8 @@
 
 - تشغيل محلي: `.claude/launch.json` → preview باسم `traumziel` (`python -m http.server 8766`) وبعدين http://localhost:8766.
 - للتجربة: "جرّب من غير حساب" ← اكتب اسم ← اختار أفتار. ولما تخلص امسح `localStorage`.
+- **الـ Service Worker بيشتغل على localhost وبيفتح index.html من الكاش**: بعد أي تعديل، الـ reload لوحده هيعرض النسخة القديمة. قبل الـ reload اعمل unregister لكل `navigator.serviceWorker.getRegistrations()` وامسح `caches.keys()`.
+- `resize_window` بالمقاس `mobile` بيدّي UA بتاع Android، فبتقدر تجرّب بيه الحاجات اللي للموبايل بس.
 - طريقة التحديث المعتادة: تعديل ← `git commit` (رسالة إنجليزي قصيرة بتوصف التغيير، زي `Hijab avatar: lighter honey-brown eyes`) ← `git push` (origin = github.com/moouf/traumziel، فرع `main`) ← `firebase deploy --only hosting,firestore:rules`. أداة firebase متسطبة وفيها تسجيل دخول على الجهاز ده.
 - ماتعملش push ولا deploy غير لما المستخدم يطلب.
 
@@ -29,6 +31,7 @@
 
 - `#splash` — بتظهر بس لو فيه اسم محفوظ.
 - `s-welcome` — خطوات: `wait` ← `auth` (Google / إيميل `#auth-sheet` / "جرّب من غير حساب") ← `profile` (الاسم + الأفتار ← `submitWelcome()`). المنطق في `tzDecideWelcomeStart` و`showWelcomeStep`.
+- `#a2hs-sheet` — "ضيف Traumziel على الشاشة الرئيسية". بتظهر **مرة واحدة بس، على الموبايل والتابلت بس** (`a2hsPlatform()`: `ios` أو `android`، ومفيش للكمبيوتر ولا للمتصفحات اللي جوه Instagram/Facebook). على أندرويد بتطلع زرار بيستخدم `beforeinstallprompt`، ولو مفيش بتطلع خطوات. على الآيفون بتطلع خطوات زرار المشاركة. بعد ما تظهر بيتسجل `de_a2hs`، وتسجيل الخروج ومسح البيانات مش بيمسحوه.
 - الشريط اللي تحت `#main-nav`: الرئيسية `s-home` · الكلمات `s-browse` · المراجعة `s-review` · حسابي `s-profile`.
 - `s-home` (`refreshHome`) — التحية والأفتار ← كارت "كمّل من حيث وقفت" (`hmContinue`) ← "ابدأ من هنا" (كل الدروس، راجع أخطاءك، راجع كلماتك، ملخص المستوى) ← كلمة النهارده.
 - `s-lesson` (`renderLessonsList`) — 12 درس + امتحان تحديد المستوى + ملخص المستوى. `openLesson(n)` بيفتح الدرس.
@@ -54,7 +57,7 @@
 
 ## الحالة والحفظ
 
-- `localStorage` كله بيبدأ بـ `de_`: `de_userName` و`de_avatar` و`de_lrnW` (اتعلمها) و`de_revW` (محتاجة مراجعة) و`de_hist` و`de_stats` و`de_xp` و`de_theme` و`de_sound` و`de_bqa`…`de_bqa12` و`de_fea` و`de_updatedAt` و`de_last_lesson`.
+- `localStorage` كله بيبدأ بـ `de_`: `de_userName` و`de_avatar` و`de_lrnW` (اتعلمها) و`de_revW` (محتاجة مراجعة) و`de_hist` و`de_stats` و`de_xp` و`de_theme` و`de_sound` و`de_bqa`…`de_bqa12` و`de_fea` و`de_updatedAt` و`de_last_lesson` و`de_a2hs` (اتعرضت رسالة الشاشة الرئيسية).
 - `loadState()` و`saveState()`. وأي `saveState()` لو المستخدم مسجل دخول بيعمل `TZCloud.schedulePush()`.
 - المزامنة: `tzGetState()` و`tzApplyState()` في index.html، و`cloud.js` بيستخدمهم. في `cloud.js` الدالة `merge()` بتدمج تقدم الضيف مع الحساب.
 - Analytics: `tzTrack(name, params)` — بيشتغل على الموقع المنشور بس.
