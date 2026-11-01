@@ -8,6 +8,7 @@ import { firebaseConfig } from './firebase-config.js';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2';
 const PUSH_DELAY = 2500;        // نستنى ثانيتين ونص بعد آخر تغيير قبل ما نرفع
 const HIST_LIMIT = 1000;        // آخر 1000 جلسة بس في السحابة
+const BOARD_LIMIT = 50;         // جزء المنافسة بيعرض أول 50 بس (كل واحد بيتحسب قراءة في Firestore)
 
 const configured = !!(firebaseConfig && firebaseConfig.apiKey && !/^PASTE/.test(firebaseConfig.apiKey));
 
@@ -92,9 +93,22 @@ async function start() {
       state: json, updatedAt: ts, savedAt: F.serverTimestamp(),
       name: st.userName || '', avatar: st.userAvatar ?? -1, email: u.email || '',
       xp: st.xp || 0, learned: (st.lrnW || []).length, appVersion: window.APP_VERSION || '',
-    })).then(() => { lastPushed = json; call('tzOnSynced', true); })
+    })).then(() => { lastPushed = json; call('tzOnSynced', true); syncBoard().catch(e => console.warn('Traumziel: board sync failed', e)); })
       .catch(e => { console.warn('Traumziel: push failed', e); call('tzOnSynced', false); });
     return pushing;
+  }
+
+  // المنافسة: سطر لكل مستخدم فيه الاسم والأفتار والنقط بس — بيتكتب لما حاجة منهم تتغير
+  async function syncBoard() {
+    if (!user) return;
+    const st = snapshot(), name = String(st.userName || '').trim().slice(0, 30);
+    if (!name) return;
+    const row = { name, avatar: Number.isInteger(st.userAvatar) ? st.userAvatar : -1, xp: Math.min(10000000, Math.max(0, Math.floor(Number(st.xp) || 0))) };
+    if (st.userAvatar === 99 && st.avaCfg) row.avaCfg = JSON.stringify(st.avaCfg); // الأفتار اللي اتعمل بالأداة
+    const sig = user.uid + JSON.stringify(row);
+    if (sig === ls.get('de_lb_sent')) return;
+    await F.setDoc(F.doc(db, 'leaderboard', user.uid), { ...row, updatedAt: Date.now() });
+    ls.set('de_lb_sent', sig);
   }
 
   function schedulePush() {
@@ -214,7 +228,23 @@ async function start() {
     async deleteData() {
       if (!user) return;
       clearTimeout(pushTimer); pushTimer = null;
+      await F.deleteDoc(F.doc(db, 'leaderboard', user.uid)).catch(e => console.warn('Traumziel: board delete failed', e));
       await F.deleteDoc(ref());
+    },
+    // الترتيب: أول 50 + ترتيب المستخدم نفسه (حتى لو بعد الـ 50) + عدد المشتركين
+    async leaderboard() {
+      if (!user) throw new Error('not signed in');
+      await syncBoard().catch(e => console.warn('Traumziel: board sync failed', e));
+      const col = F.collection(db, 'leaderboard'), myXp = Math.max(0, Math.floor(Number(snapshot().xp) || 0));
+      const [top, total, above] = await Promise.all([
+        F.getDocs(F.query(col, F.orderBy('xp', 'desc'), F.limit(BOARD_LIMIT))),
+        F.getCountFromServer(col),
+        F.getCountFromServer(F.query(col, F.where('xp', '>', myXp))),
+      ]);
+      return {
+        rows: top.docs.map(d => ({ ...d.data(), me: d.id === user.uid })),
+        total: total.data().count, myRank: above.data().count + 1, myXp, uid: user.uid,
+      };
     },
   };
   window.TZCloud = api;
@@ -228,7 +258,10 @@ async function start() {
   A.onAuthStateChanged(auth, async u => {
     user = u;
     if (first) call('tzOnCloudReady', true, !!u);   // أول مرة: نعرف هو داخل ولا لأ قبل ما نوري أزرار الدخول
-    if (u) { try { await syncOnLogin(); } catch (e) { console.warn('Traumziel: sync failed', e); } }
+    if (u) {
+      try { await syncOnLogin(); } catch (e) { console.warn('Traumziel: sync failed', e); }
+      syncBoard().catch(e => console.warn('Traumziel: board sync failed', e)); // عشان يدخل الترتيب حتى لو مفيش تقدم جديد
+    }
     call('tzOnAuthChanged', api.user, first);
     first = false;
   });

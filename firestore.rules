@@ -1,5 +1,6 @@
 rules_version = '2';
 // كل مستخدم يقدر يقرا ويكتب ملفه هو بس (users/{uid}) — ومحدش يقدر يشوف بيانات حد تاني
+// الاستثناء الوحيد: جزء المنافسة (leaderboard/{uid}) فيه الاسم والأفتار والنقط بس، من غير إيميل ولا تقدم
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
@@ -7,6 +8,25 @@ service cloud.firestore {
       allow create, update: if request.auth != null && request.auth.uid == uid
                             && request.resource.data.state is string
                             && request.resource.data.state.size() < 900000;
+    }
+    // أي حد داخل بحسابه يشوف الترتيب، وكل واحد يكتب أو يمسح سطره هو بس
+    match /leaderboard/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+                            && request.resource.data.keys().hasAll(['name', 'avatar', 'xp', 'updatedAt'])
+                            && request.resource.data.keys().hasOnly(['name', 'avatar', 'avaCfg', 'xp', 'updatedAt'])
+                            && request.resource.data.name is string
+                            && request.resource.data.name.size() > 0
+                            && request.resource.data.name.size() <= 30
+                            && request.resource.data.avatar is int
+                            && request.resource.data.xp is int
+                            && request.resource.data.xp >= 0
+                            && request.resource.data.xp <= 10000000
+                            && request.resource.data.updatedAt is int
+                            && (!('avaCfg' in request.resource.data)
+                                || (request.resource.data.avaCfg is string
+                                    && request.resource.data.avaCfg.size() < 1000));
     }
   }
 }

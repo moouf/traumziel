@@ -12,7 +12,7 @@
 <script>
 const q = new URLSearchParams(location.search);
 const screen = q.get('screen') || 'welcome', theme = q.get('theme') || 'light';
-try { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('de_theme', theme); } catch (e) {}
+try { localStorage.clear(); sessionStorage.clear(); localStorage.setItem('de_theme', theme); localStorage.setItem('de_cp_intro', '1'); } catch (e) {}
 const f = document.getElementById('f');
 const pad = +(q.get('pad') || 0);
 if (pad) {
