@@ -8,7 +8,7 @@ import { firebaseConfig } from './firebase-config.js';
 const SDK = 'https://www.gstatic.com/firebasejs/10.12.2';
 const PUSH_DELAY = 2500;        // نستنى ثانيتين ونص بعد آخر تغيير قبل ما نرفع
 const HIST_LIMIT = 1000;        // آخر 1000 جلسة بس في السحابة
-const BOARD_LIMIT = 50;         // جزء المنافسة بيعرض أول 50 بس (كل واحد بيتحسب قراءة في Firestore)
+const BOARD_LIMIT = 10;         // جزء المنافسة بيعرض أول 10 بس (كل واحد بيتحسب قراءة في Firestore)
 
 const configured = !!(firebaseConfig && firebaseConfig.apiKey && !/^PASTE/.test(firebaseConfig.apiKey));
 
@@ -231,7 +231,7 @@ async function start() {
       await F.deleteDoc(F.doc(db, 'leaderboard', user.uid)).catch(e => console.warn('Traumziel: board delete failed', e));
       await F.deleteDoc(ref());
     },
-    // الترتيب: أول 50 + ترتيب المستخدم نفسه (حتى لو بعد الـ 50) + عدد المشتركين
+    // الترتيب: أول 10 + ترتيب المستخدم نفسه (حتى لو بعد الـ 10) + عدد المشتركين
     async leaderboard() {
       if (!user) throw new Error('not signed in');
       await syncBoard().catch(e => console.warn('Traumziel: board sync failed', e));

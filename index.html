@@ -10277,7 +10277,7 @@ function buddyCountWord(de) {
 
 // ═════════ المنافسة: ترتيب كل اللي عندهم حساب بالنقط (XP) ═════════
 // البيانات دي جاية من مستخدمين تانيين: الاسم لازم يعدي على rvEsc، والأفتار على avaFix (cpCfg) قبل الرسم
-const CP_MAX_AGE = 120000; // مانجيبش الترتيب من النت أكتر من مرة كل دقيقتين (كل مرة حوالي 50 قراءة من Firestore)
+const CP_MAX_AGE = 120000; // مانجيبش الترتيب من النت أكتر من مرة كل دقيقتين (كل مرة حوالي 12 قراءة من Firestore)
 let _cp = null, _cpLoading = false, _cpAfterAuth = false;
 function cpSignedIn() { return !!(window.TZCloud && TZCloud.user); }
 function cpCfg(e) {
