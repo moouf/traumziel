@@ -13,6 +13,7 @@
 | `firebase-config.js` | إعدادات مشروع Firebase |
 | `firestore.rules` | قواعد الحماية: كل مستخدم يشوف بياناته هو بس، ما عدا الاسم والأفتار والنقط في جزء المنافسة (بتتنشر مع الموقع) |
 | `sw.js` | الشغل من غير نت + التحديث التلقائي |
+| `audio/` + `tools/make_audio_piper.py` | الصوت الألماني المتسجل (Thorsten) والسكريبت اللي بيسجّله |
 | `manifest.webmanifest` + `icons/` | اسم وأيقونات التطبيق لما يتنزل على الموبايل |
 | `privacy.html` | سياسة الخصوصية |
 | `firebase.json` + `.firebaserc` | إعدادات الاستضافة على Firebase Hosting |

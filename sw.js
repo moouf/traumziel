@@ -10,6 +10,7 @@ const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'cloud.js', 'firebase-config.js', 'privacy.html',
   'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];
+const AUDIO_CACHE = 'tz-audio';     // المقاطع مابتتغيرش: كاش لوحده مايتمسحش مع كل إصدار
 const SLOW_NET_MS = 3500; // بعدها نفتح من النسخة المحفوظة بدل ما المستخدم يستنى
 
 self.addEventListener('install', e => {
@@ -50,6 +51,10 @@ self.addEventListener('fetch', e => {
   if (url.pathname.startsWith('/__/')) return;               // صفحات تسجيل الدخول
   if (url.pathname.includes('/icons/')) {                    // الأيقونات مابتتغيرش: من النسخة المحفوظة
     e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
+    return;
+  }
+  if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {   // اللي اتسمع مرة يشتغل من غير نت
+    e.respondWith(caches.open(AUDIO_CACHE).then(c => c.match(req).then(r => r || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }
   const scope = new URL(self.registration.scope).pathname;

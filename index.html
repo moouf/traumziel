@@ -259,6 +259,11 @@ body{font-family:'Inter','thmanyah-sans',sans-serif;background:var(--page-bg);co
 
 .spkbtn{background:var(--card-bg);border:1px solid rgba(99,102,241,0.1);border-radius:16px;padding:10px 22px;color:var(--text-quaternary);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 6px 15px rgba(99,102,241,0.06);transition:all .25s ease;flex-shrink:0}
 .spkbtn:hover{background:var(--bg-tint);transform:translateY(-2px)}
+/* زرار 🐢: نفس النطق بس أبطأ */
+.spk-row{display:flex;align-items:center;justify-content:center;gap:10px}
+.slowbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border:1px solid rgba(99,102,241,.2);border-radius:14px;background:var(--bg-tint);color:#4f46e5;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0}
+.slowbtn:active{transform:scale(.95)}
+html[data-theme="dark"] .slowbtn{color:#c7d2fe}
 .stbottom{padding:0 20px 20px;display:flex;flex-direction:column;gap:12px;flex-shrink:0}
 .wimg{max-height:120px;border-radius:12px;margin-top:10px;object-fit:cover;width:100%;max-width:220px;margin-left:auto;margin-right:auto;display:block;box-shadow:0 6px 15px rgba(0,0,0,0.08)}
 
@@ -1075,9 +1080,9 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
       <div class="hm-card hm-word">
         <div class="hm-card-head">
           <span>كلمة النهارده ✨</span>
-          <button class="hm-spk" onclick="vibe(); hmSpeakWord(false)" aria-label="استمع للكلمة">
+          <div class="spk-row"><button class="hm-spk" onclick="vibe(); hmSpeakWord(false)" aria-label="استمع للكلمة">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-          </button>
+          </button><button type="button" class="slowbtn" style="min-height:0;padding:0 11px;height:40px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>hmSpeakWord(false))">🐢</button></div>
         </div>
         <div id="hm-word-art"></div>
         <div class="hm-word-de" id="hm-word-de">—</div>
@@ -1261,9 +1266,9 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
     <div class="cd-head">
       <div class="bk" onclick="vibe(); goTo(lastCatsScreen)"><svg viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg></div>
       <div class="cd-title" id="cd-title">القسم</div>
-      <button class="spkbtn" style="padding:8px 14px;font-size:12px;flex-shrink:0" onclick="event.stopPropagation();vibe();currentSpkObj?spkWord(currentSpkObj):spk(currentSpkWord)">
+      <div class="spk-row"><button class="spkbtn" style="padding:8px 14px;font-size:12px;flex-shrink:0" onclick="event.stopPropagation();vibe();currentSpkObj?spkWord(currentSpkObj):spk(currentSpkWord)">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path fill="none" stroke="currentColor" stroke-width="2.5" d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-      </button>
+      </button><button type="button" class="slowbtn" style="min-height:0;padding:8px 12px" aria-label="اسمع أبطأ" onclick="event.stopPropagation();vibe();spkSlowly(()=>currentSpkObj?spkWord(currentSpkObj):spk(currentSpkWord))">🐢</button></div>
     </div>
     <div class="cd-list" id="cd-list"></div>
     <div class="cd-footer">
@@ -1313,10 +1318,10 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
           </div>
         </div>
       </div>
-      <button class="spkbtn" onclick="event.stopPropagation();vibe();playCurrentAudio(true)">
+      <div class="spk-row"><button class="spkbtn" onclick="event.stopPropagation();vibe();playCurrentAudio(true)">
         <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path fill="none" stroke="currentColor" stroke-width="2.5" d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         استمع
-      </button>
+      </button><button type="button" class="slowbtn" aria-label="اسمع أبطأ" onclick="event.stopPropagation();vibe();spkSlowly(()=>playCurrentAudio(true))">🐢 أبطأ</button></div>
     </div>
     <div class="stbottom">
       <div id="study-acts" style="display:flex;gap:10px">
@@ -2541,10 +2546,10 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
     <button class="rd-pop-x" onclick="rdClosePop()">✕</button>
     <div class="rd-pop-de" id="rd-pop-de"></div>
     <div class="rd-pop-ar" id="rd-pop-ar"></div>
-    <button class="rd-pop-spk" onclick="rdSpeak()">
+    <div class="spk-row"><button class="rd-pop-spk" onclick="rdSpeak()">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
       اسمع النطق
-    </button>
+    </button><button type="button" class="slowbtn" style="min-height:0;padding:0 16px;height:42px" aria-label="اسمع أبطأ" onclick="spkSlowly(rdSpeak)">🐢</button></div>
   </div>
 </div>
 
@@ -5010,6 +5015,62 @@ function _warmTTS() {
   document.addEventListener(ev, _warmTTS, { once: true, passive: true });
 });
 
+// ── صوت Seraphina المتسجل: كل الكلام الألماني متسجل مرة واحدة في audio/ (tools/make_audio.mjs) ──
+// لو المقطع مش متسجل أو مش عارف يتحمل: بيرجع لصوت الجهاز زي الأول. المقطع بيتحمل وقت ما يتطلب بس
+function tzClipKey(t) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+var _clips = null, _clipSeq = 0, _clipUrl = '', _clipEl = null;
+// زرار 🐢: نفس النطق أبطأ عشان اللي بيتعلم يستوعب الكلمة ويقولها (المتسجل بيتبطأ من غير ما الصوت يتغير)
+const CLIP_SLOW = 0.65, DEVICE_SLOW = 0.55;
+var _spkSlow = false;
+function spkSlowly(fn) { _spkSlow = _spkForce = true; tzTrack('slow_listen'); try { fn(); } finally { _spkSlow = _spkForce = false; } }
+const CLIP_SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
+function clipEl() { if(!_clipEl) _clipEl = new Audio(); return _clipEl; }
+fetch('audio/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _clips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
+// الموبايل بيسمح بالصوت من غير ضغطة بس بعد ما العنصر اشتغل مرة بضغطة
+['touchend','click','keydown'].forEach(ev => document.addEventListener(ev, function unlock() {
+  ['touchend','click','keydown'].forEach(x => document.removeEventListener(x, unlock, true));
+  const el = clipEl();
+  if(el.src) return;
+  el.src = CLIP_SILENT;
+  const p = el.play();
+  if(p) p.then(() => { if(el.src === CLIP_SILENT) el.pause(); }).catch(() => {});
+}, true));
+// بيرجع false لو المقطع مش متسجل. ولو حصلت مشكلة وهو بيتحمل بينادي fallback
+function tzClipPlay(text, onend, fallback) {
+  if(!_clips) return false;
+  const key = tzClipKey(text);
+  if(!_clips.keys.has(key)) return false;
+  const seq = ++_clipSeq, rate = _spkSlow ? CLIP_SLOW : 1, fail = () => { if(seq === _clipSeq && fallback) fallback(); };
+  fetch('audio/' + _clips.v + '/' + key + '.mp3').then(r => { if(!r.ok) throw new Error('clip ' + r.status); return r.blob(); }).then(b => {
+    if(seq !== _clipSeq) return;
+    if(_clipUrl) URL.revokeObjectURL(_clipUrl);
+    _clipUrl = URL.createObjectURL(b);
+    const el = clipEl();
+    el.onended = () => { if(seq === _clipSeq && onend) onend(); };
+    el.onerror = fail;
+    el.defaultPlaybackRate = rate; el.playbackRate = rate;
+    el.preservesPitch = true;
+    el.src = _clipUrl;
+    return el.play();
+  }).catch(fail);
+  return true;
+}
+// أي مكان بيسكّت الصوت بيسكّت المقطع كمان
+(function() {
+  const cancel = window.speechSynthesis.cancel;
+  window.speechSynthesis.cancel = function() {
+    _clipSeq++;
+    if(_clipEl && !_clipEl.paused) { try { _clipEl.pause(); } catch(e) {} }
+    return cancel.apply(window.speechSynthesis, arguments);
+  };
+})();
+
 // تنضيف النص قبل النطق: الرموز زي / و | و ... والإيموجي بيقراها الصوت بصوت عالي
 function ttsClean(t) {
   return String(t)
@@ -5034,11 +5095,12 @@ function spk(text, lang) {
   if(!text) return;
   _warmTTS();
   try { window.speechSynthesis.cancel(); } catch(e){}
+  const slow = _spkSlow;
   function _doSpeak() {
     try {
       const u = new SpeechSynthesisUtterance(text);
       u.lang = lang || 'de-DE';
-      u.rate = 0.88;
+      u.rate = slow ? DEVICE_SLOW : 0.88;
       u.pitch = 1.0;
       if(!lang) {
         const v = _getBestGermanVoice() || _ttsVoice;
@@ -5048,11 +5110,14 @@ function spk(text, lang) {
     } catch(e){}
   }
   // If voices are not ready yet, wait briefly then speak
-  if(!window.speechSynthesis.getVoices().length) {
-    setTimeout(function(){ _initVoices(); _doSpeak(); }, 120);
-  } else {
-    _doSpeak();
+  function _viaDevice() {
+    if(!window.speechSynthesis.getVoices().length) {
+      setTimeout(function(){ _initVoices(); _doSpeak(); }, 120);
+    } else {
+      _doSpeak();
+    }
   }
+  if(lang || !tzClipPlay(text, null, _viaDevice)) _viaDevice();
 }
 
 // ── Global error suppressor for sandboxed iframe (localStorage SecurityError etc.) ──
@@ -6601,12 +6666,14 @@ function renderQ() {
   if(distractors.length<3){const extra=[...new Set(sh(fullWordPool().filter(x=>x.ar!==w.ar&&!distractors.includes(x.ar))).map(x=>x.ar))].slice(0,3-distractors.length);distractors=[...distractors,...extra];}
   const opts=sh([w.ar,...distractors]);
   const imgHtml='';
+  window._qWord=w;
   qb.innerHTML=`
     <div style="font-size:12px;font-weight:800;color:var(--text-tertiary);text-align:center;letter-spacing:.05em;margin-bottom:6px">السؤال ${qi+1} من ${quizW.length}</div>
     <div style="background:var(--card-bg);border-radius:24px;padding:22px 20px 16px;text-align:center;box-shadow:0 12px 35px rgba(99,102,241,0.1);border-top:4px solid #6366f1">
       <div style="font-size:11px;font-weight:800;color:#6366f1;background:var(--bg-tint);display:inline-block;padding:4px 12px;border-radius:100px;margin-bottom:12px">🔤 ما معنى هذه الكلمة؟</div>
       <div style="font-size:32px;font-weight:900;color:var(--text-primary);direction:ltr;line-height:1.3;letter-spacing:.5px">${w.de}</div>
       ${imgHtml}
+      <button type="button" class="slowbtn" style="margin-top:10px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spkWord(window._qWord))">🐢 اسمعها أبطأ</button>
     </div>
     <div class="qopts">${opts.map(o=>`<button class="qo" style="direction:rtl;font-size:15px;font-weight:800;" onclick="ansQ(this,'${o.replace(/'/g,"\\'")}','${w.ar.replace(/'/g,"\\'")}','${w.de.replace(/'/g,"\\'")}' )">${o}</button>`).join('')}</div>
     <div class="qfb" id="qfb"></div>`;
@@ -7504,6 +7571,7 @@ function renderFeStep(idx) {
   if(q.skill === 'hoeren' && q.audio) {
     passageHtml = `<div class="gr-card" style="margin-bottom:12px">
       <button class="bq-opt" style="background:#111827;color:#fff;font-weight:700;margin-bottom:10px" onclick="_spkForce=true;spk('${q.audio.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}');_spkForce=false">🔊 اسمع الحوار</button>
+      <button type="button" class="slowbtn" style="width:100%;margin-bottom:10px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spk('${q.audio.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}'))">🐢 اسمع الحوار أبطأ</button>
       <div style="text-align:center;margin-bottom:4px"><button class="bq-opt" style="background:transparent;border:1px dashed #9ca3af;color:var(--text-secondary);font-size:13px;padding:6px 10px" onclick="var t=this.parentElement.nextElementSibling;t.style.display=(t.style.display==='none'?'block':'none')">👁️ إظهار/إخفاء النص (لو احتجته)</button></div>
       <div style="display:none;white-space:pre-line;line-height:1.8;direction:ltr;text-align:left;margin-top:10px;border-top:1px dashed #d1d5db;padding-top:10px">${q.passage}</div>
     </div>`;
@@ -9109,6 +9177,7 @@ function renderBqSpeak(idx, q, bodyId, nextBtnId, quizKey) {
     </div>
     ${!answered ? `
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0">
+      <div style="margin-bottom:12px"><button type="button" class="slowbtn" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spk('${de}'))">🐢 اسمعها أبطأ</button></div>
       <button id="speak-bq-btn-${idx}" class="speak-quiz-btn" onclick="startBqSpeak('${quizKey}',${idx},'${de}','${ar}')">
         ${MIC_ICON} اضغط وتكلم 🎤
       </button>
@@ -9208,6 +9277,7 @@ function renderSpeakQInQuiz(w) {
       <div style="font-size:12px;color:var(--text-tertiary);margin-top:8px;font-weight:700">قول الكلمة الألمانية بصوت عالٍ</div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0">
+      <div style="margin-bottom:12px"><button type="button" class="slowbtn" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spk('${de}'))">🐢 اسمعها أبطأ</button></div>
       <button id="quiz-speak-btn" class="speak-quiz-btn" onclick="startQuizSpeak('${de}','${ar}')">
         ${MIC_ICON} اضغط وتكلم 🎤
       </button>
@@ -10152,7 +10222,7 @@ function rvNext() {
   rvSay(`${q.type === 'art' ? 'der ولا die ولا das؟ 🤔' : q.type === 'ar2de' ? 'إزاي تقولها بالألماني؟' : 'فاكر معناها إيه؟'}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'idle');
   const qHtml = q.type === 'art' ? `<div class="rv-q" dir="ltr"><span class="blank">___</span> ${rvEsc(q.w.de.slice(q.ans.length + 1))}</div>`
     : q.type === 'ar2de' ? `<div class="rv-q ar">${rvEsc(q.w.ar)}</div>`
-    : `<div class="rv-q" dir="ltr"><span>${rvEsc(q.w.de)}</span><button class="rv-spk" onclick="vibe(); rvSpeak()" aria-label="استمع">${RV_SPK}</button></div>`;
+    : `<div class="rv-q" dir="ltr"><span>${rvEsc(q.w.de)}</span><button class="rv-spk" onclick="vibe(); rvSpeak()" aria-label="استمع">${RV_SPK}</button><button type="button" class="slowbtn" style="min-height:40px;padding:0 11px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(rvSpeak)">🐢</button></div>`;
   document.getElementById('rv-body').innerHTML = rvDots() + qHtml
     + `<div class="qopts">${q.opts.map((o, k) => `<button class="qo" dir="${q.type === 'de2ar' ? 'rtl' : 'ltr'}" onclick="rvAnswer(this, ${k})">${rvEsc(o)}</button>`).join('')}</div><div class="qfb" id="rv-fb"></div>`
     + `<button class="ava-sheet-close" onclick="vibe(); rvClose()">كمّل بعدين</button>`;
@@ -11307,11 +11377,15 @@ function rdClosePop(){
 function rdSpeak(){
   if(!_rdW)return;
   window.speechSynthesis.cancel();
-  var u=new SpeechSynthesisUtterance(_rdW);
-  u.lang="de-DE"; u.rate=0.85; u.pitch=1.05;
-  var v=_getBestGermanVoice()||_ttsVoice;
-  if(v) u.voice=v;
-  window.speechSynthesis.speak(u);
+  var slow=_spkSlow;
+  function viaDevice(){
+    var u=new SpeechSynthesisUtterance(_rdW);
+    u.lang="de-DE"; u.rate=slow?DEVICE_SLOW:0.85; u.pitch=1.05;
+    var v=_getBestGermanVoice()||_ttsVoice;
+    if(v) u.voice=v;
+    window.speechSynthesis.speak(u);
+  }
+  if(!tzClipPlay(ttsClean(_rdW),null,viaDevice)) viaDevice();
 }
 function rdHighlightLine(lineIdx){
   var ws=document.querySelectorAll(".rd-w.playing");
@@ -11344,13 +11418,18 @@ function rdPlayFrom(startIdx){
     _rdPauseIdx=i;
     rdHighlightLine(i);
     window.speechSynthesis.cancel();
-    var u=new SpeechSynthesisUtterance(ttsClean(allLines[i].de));
-    u.lang="de-DE"; u.rate=1.0; u.pitch=1.05;
-    var v=_getBestGermanVoice()||_ttsVoice;
-    if(v) u.voice=v;
+    var text=ttsClean(allLines[i].de);
     i++;
-    u.onend=function(){if(_rdPlaying)_rdTmr=setTimeout(nxt,400);};
-    window.speechSynthesis.speak(u);
+    function done(){if(_rdPlaying)_rdTmr=setTimeout(nxt,400);}
+    function viaDevice(){
+      var u=new SpeechSynthesisUtterance(text);
+      u.lang="de-DE"; u.rate=1.0; u.pitch=1.05;
+      var v=_getBestGermanVoice()||_ttsVoice;
+      if(v) u.voice=v;
+      u.onend=done;
+      window.speechSynthesis.speak(u);
+    }
+    if(!tzClipPlay(text,done,viaDevice)) viaDevice();
   }
   nxt();
 }

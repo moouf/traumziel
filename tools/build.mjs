@@ -38,5 +38,6 @@ for (const f of withVersion) {
 }
 for (const f of plain) fs.copyFileSync(path.join(root, f), path.join(out, f));
 for (const f of fs.readdirSync(path.join(root, 'icons'))) fs.copyFileSync(path.join(root, 'icons', f), path.join(out, 'icons', f));
+if (fs.existsSync(path.join(root, 'audio'))) fs.cpSync(path.join(root, 'audio'), path.join(out, 'audio'), { recursive: true });
 
 console.log(`Traumziel build ${version} → dist/`);
