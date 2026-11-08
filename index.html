@@ -1518,7 +1518,7 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
           </button>
           <button class="pd-row" onclick="vibe(); toggleSound()">
             <span class="pd-row-ico" style="background:var(--bg-tint);color:#6366f1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
-            <span class="pd-row-lbl">الأصوات والتنبيهات</span>
+            <span class="pd-row-lbl">أصوات الصح والغلط</span>
             <span id="snd-lbl" class="pd-row-val" style="color:var(--ok-text)">مفعل</span>
           </button>
           <button class="pd-row" onclick="vibe(); toggleTheme()">
@@ -5028,19 +5028,24 @@ var _clips = null, _clipSeq = 0, _clipUrl = '', _clipEl = null;
 // زرار 🐢: نفس النطق أبطأ عشان اللي بيتعلم يستوعب الكلمة ويقولها (المتسجل بيتبطأ من غير ما الصوت يتغير)
 const CLIP_SLOW = 0.65, DEVICE_SLOW = 0.55;
 var _spkSlow = false;
-function spkSlowly(fn) { _spkSlow = _spkForce = true; tzTrack('slow_listen'); try { fn(); } finally { _spkSlow = _spkForce = false; } }
+function spkSlowly(fn) { _spkSlow = true; tzTrack('slow_listen'); try { fn(); } finally { _spkSlow = false; } }
 const CLIP_SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
 function clipEl() { if(!_clipEl) _clipEl = new Audio(); return _clipEl; }
 fetch('audio/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _clips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
-// الموبايل بيسمح بالصوت من غير ضغطة بس بعد ما العنصر اشتغل مرة بضغطة
-['touchend','click','keydown'].forEach(ev => document.addEventListener(ev, function unlock() {
-  ['touchend','click','keydown'].forEach(x => document.removeEventListener(x, unlock, true));
+// الآيفون: من غير ده الصوت بيتكتم لما زرار الصامت يبقى مقفول
+try { if(navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {}
+// الموبايل بيسمح بالصوت من غير ضغطة بس بعد ما العنصر اشتغل مرة بضغطة.
+// بنحاول مع كل لمسة لحد ما ينجح، لأن لمسة السكرول مابتتحسبش
+var _clipUnlocked = false;
+function clipUnlock() {
+  if(_clipUnlocked) return;
   const el = clipEl();
-  if(el.src) return;
+  if(!el.paused) return;
   el.src = CLIP_SILENT;
   const p = el.play();
-  if(p) p.then(() => { if(el.src === CLIP_SILENT) el.pause(); }).catch(() => {});
-}, true));
+  if(p) p.then(() => { _clipUnlocked = true; if(el.src === CLIP_SILENT) el.pause(); }).catch(() => {});
+}
+['touchend','click','keydown'].forEach(ev => document.addEventListener(ev, clipUnlock, true));
 // بيرجع false لو المقطع مش متسجل. ولو حصلت مشكلة وهو بيتحمل بينادي fallback
 function tzClipPlay(text, onend, fallback) {
   if(!_clips) return false;
@@ -5057,7 +5062,7 @@ function tzClipPlay(text, onend, fallback) {
     el.defaultPlaybackRate = rate; el.playbackRate = rate;
     el.preservesPitch = true;
     el.src = _clipUrl;
-    return el.play();
+    return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; });
   }).catch(fail);
   return true;
 }
@@ -5088,9 +5093,8 @@ function ttsClean(t) {
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
-var _spkForce = false; // زرار "استمع" اللي المستخدم داسه بنفسه بيشتغل حتى لو الأصوات مقفولة
 function spk(text, lang) {
-  if((!soundEnabled && !_spkForce) || !text) return;
+  if(!text) return;
   text = ttsClean(text);
   if(!text) return;
   _warmTTS();
@@ -5150,10 +5154,7 @@ function spkWord(w, useExample) {
     spk(part);
   }
 }
-function playCurrentAudio(isManualClick=false) {
-  _spkForce = !!isManualClick;
-  try { _playCurrentAudio(isManualClick); } finally { _spkForce = false; }
-}
+function playCurrentAudio(isManualClick=false) { _playCurrentAudio(isManualClick); }
 function _playCurrentAudio(isManualClick) {
   clearTimeout(audioDelayTimer);
   window.speechSynthesis.cancel();
@@ -5410,8 +5411,7 @@ function hmContinue() {
 function hmSpeakWord(example) {
   if(!_hmWord) return;
   tzTrack('word_of_day_listen', { part: example ? 'example' : 'word' });
-  _spkForce = true;
-  try { spk(example ? _hmWord.ex : _hmWord.de); } finally { _spkForce = false; }
+  spk(example ? _hmWord.ex : _hmWord.de);
 }
 function refreshHome() {
   const $ = id => document.getElementById(id);
@@ -7570,7 +7570,7 @@ function renderFeStep(idx) {
   let passageHtml = '';
   if(q.skill === 'hoeren' && q.audio) {
     passageHtml = `<div class="gr-card" style="margin-bottom:12px">
-      <button class="bq-opt" style="background:#111827;color:#fff;font-weight:700;margin-bottom:10px" onclick="_spkForce=true;spk('${q.audio.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}');_spkForce=false">🔊 اسمع الحوار</button>
+      <button class="bq-opt" style="background:#111827;color:#fff;font-weight:700;margin-bottom:10px" onclick="spk('${q.audio.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')">🔊 اسمع الحوار</button>
       <button type="button" class="slowbtn" style="width:100%;margin-bottom:10px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spk('${q.audio.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}'))">🐢 اسمع الحوار أبطأ</button>
       <div style="text-align:center;margin-bottom:4px"><button class="bq-opt" style="background:transparent;border:1px dashed #9ca3af;color:var(--text-secondary);font-size:13px;padding:6px 10px" onclick="var t=this.parentElement.nextElementSibling;t.style.display=(t.style.display==='none'?'block':'none')">👁️ إظهار/إخفاء النص (لو احتجته)</button></div>
       <div style="display:none;white-space:pre-line;line-height:1.8;direction:ltr;text-align:left;margin-top:10px;border-top:1px dashed #d1d5db;padding-top:10px">${q.passage}</div>
@@ -10191,7 +10191,7 @@ function rvSay(html, pose) { // الأفتار واقف بيتكلم — pose: w
   f.classList.remove('talk'); void f.offsetWidth; f.classList.add('talk');
 }
 function rvDots() { return `<div class="rv-dots">${_rv.qs.map((_, k) => `<i class="${k < _rv.i ? (_rv.res[k] ? 'ok' : 'bad') : k === _rv.i ? 'on' : ''}"></i>`).join('')}</div>`; }
-function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; _spkForce = true; try { spkWord(_rv.qs[_rv.i].w); } finally { _spkForce = false; } }
+function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w); }
 function rvMaybeStart(tries) {
   tries = tries || 0;
   if(!userName || _rv) return;

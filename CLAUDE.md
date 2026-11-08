@@ -105,6 +105,8 @@
 - **الصوت الحالي:** Thorsten من Piper (رخصته CC0)، بيتسجل على الجهاز من غير حساب: `tools/make_audio_piper.py`. البرنامج والصوت في `.claude/tts/` (مش في git).
 - **`tools/make_audio.mjs`:** بيعمل قايمة الكلام، وبيسجّل بصوت Seraphina من Azure لو اتوفر مفتاح. المستخدم اختار Seraphina الأول، بس Azure رفض كارته (نوفمبر 2026). لو الكارت اتحل نقدر نسجّل بيها في فولدر `seraphina1`.
 - زرار 🐢 (`spkSlowly(fn)`): نفس النطق أبطأ. المتسجل بيتشغل بسرعة `CLIP_SLOW` (0.65) وصوت الجهاز بـ `DEVICE_SLOW`، من غير تسجيل جديد.
+- النطق الألماني شغال دايماً. `soundEnabled` (زرار "أصوات الصح والغلط" في حسابي) بيتحكم في `playSfx` بس.
+- الآيفون: `navigator.audioSession.type = 'playback'` عشان الصوت يطلع والموبايل صامت، و`clipUnlock` بيفتح عنصر الصوت من أول لمسة حقيقية وبيعيد المحاولة لحد ما ينجح.
 - `tzClipPlay(text, onend, fallback)` بيشغّل المقطع. `spk` و`rdSpeak` و`rdPlayFrom` بيجربوه الأول، ولو مش متسجل أو فشل تحميله بيرجعوا لصوت الجهاز (`speechSynthesis`). وأي `speechSynthesis.cancel()` بيوقف المقطع كمان.
 - المفتاح `tzClipKey(ttsClean(text))`. `make_audio.mjs` بياخد الدالتين دول من `index.html` نفسه وبيقرا مصفوفات البيانات، فلو اتضاف مكان جديد بينطق نص من مصدر تاني لازم يتضاف في السكريبت.
 - **لما كلمات تتغير:** شغّل `.claude/tts/venv/Scripts/python.exe tools/make_audio_piper.py .claude/tts/voice/de_DE-thorsten-high.onnx`، وهو بيسجّل الجديد بس. `--sample=out.mp3` عينة للسمع، و`--limit=20` كام مقطع للتجربة.
