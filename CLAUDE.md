@@ -108,6 +108,7 @@
 - النطق الألماني شغال دايماً. `soundEnabled` (زرار "أصوات الصح والغلط" في حسابي) بيتحكم في `playSfx` بس.
 - الآيفون: `navigator.audioSession.type = 'playback'` عشان الصوت يطلع والموبايل صامت، و`clipUnlock` بيفتح عنصر الصوت من أول لمسة حقيقية وبيعيد المحاولة لحد ما ينجح.
 - `tzClipPlay(text, onend, fallback)` بيشغّل المقطع. `spk` و`rdSpeak` و`rdPlayFrom` بيجربوه الأول، ولو مش متسجل أو فشل تحميله بيرجعوا لصوت الجهاز (`speechSynthesis`). وأي `speechSynthesis.cancel()` بيوقف المقطع كمان.
+- `goTo` بيسكّت الصوت لما الشاشة تتغير، إلا لو `spk` لسه متنادية في نفس اللحظة (`_spkJustStarted`). ده عشان `renderCard(); goTo('s-study');` وأمثالها بينطقوا أول كلمة قبل ما الشاشة تفتح.
 - المفتاح `tzClipKey(ttsClean(text))`. `make_audio.mjs` بياخد الدالتين دول من `index.html` نفسه وبيقرا مصفوفات البيانات، فلو اتضاف مكان جديد بينطق نص من مصدر تاني لازم يتضاف في السكريبت.
 - **لما كلمات تتغير:** شغّل `.claude/tts/venv/Scripts/python.exe tools/make_audio_piper.py .claude/tts/voice/de_DE-thorsten-high.onnx`، وهو بيسجّل الجديد بس. `--sample=out.mp3` عينة للسمع، و`--limit=20` كام مقطع للتجربة.
 - لو اتغير الصوت أو السرعة: غيّر `FOLDER` في السكريبت، عشان الموبايلات ماتفضلش على المقاطع القديمة (`/audio/**` متخزن سنة، والـ SW بيحفظها في كاش `tz-audio`).

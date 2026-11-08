@@ -5028,6 +5028,8 @@ var _clips = null, _clipSeq = 0, _clipUrl = '', _clipEl = null;
 // زرار 🐢: نفس النطق أبطأ عشان اللي بيتعلم يستوعب الكلمة ويقولها (المتسجل بيتبطأ من غير ما الصوت يتغير)
 const CLIP_SLOW = 0.65, DEVICE_SLOW = 0.55;
 var _spkSlow = false;
+// الشاشات اللي بتنطق أول كلمة وبعدين تفتح (الكروت والاختبارات): goTo مايقطعش الكلام اللي لسه بادئ
+var _spkJustStarted = false;
 function spkSlowly(fn) { _spkSlow = true; tzTrack('slow_listen'); try { fn(); } finally { _spkSlow = false; } }
 const CLIP_SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
 function clipEl() { if(!_clipEl) _clipEl = new Audio(); return _clipEl; }
@@ -5097,6 +5099,7 @@ function spk(text, lang) {
   if(!text) return;
   text = ttsClean(text);
   if(!text) return;
+  _spkJustStarted = true; Promise.resolve().then(() => { _spkJustStarted = false; });
   _warmTTS();
   try { window.speechSynthesis.cancel(); } catch(e){}
   const slow = _spkSlow;
@@ -5354,7 +5357,7 @@ function goTo(id) {
     id === 's-catdetail' ? { category: String(currentCatKey || ''), lesson_source: String(currentCatSource || '') } : {}));
   if(['s-home','s-browse','s-review','s-lesson'].includes(id)) _lessonBack = 's-lesson';
   clearTimeout(audioDelayTimer);
-  window.speechSynthesis.cancel();
+  if(!_spkJustStarted) window.speechSynthesis.cancel();
   document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('#main-nav .bi').forEach(b=>b.classList.remove('on'));
   document.getElementById(id).classList.add('on');
