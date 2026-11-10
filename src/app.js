@@ -4,7 +4,17 @@ if(!window.speechSynthesis) {
 }
 if(!window.SpeechSynthesisUtterance) { window.SpeechSynthesisUtterance = function(t){ this.text = t; }; }
 
-var bq3Answered = {}, bq3Step = 0;
+// Book-quiz progress for every lesson: answers[n] = { questionIndex: chosenOption }, step[n] = question on screen.
+// The older per-lesson globals (bqAnswered, bq2Answered … bq12Step) stay available as live aliases of this store.
+const LESSON_COUNT = 12;
+const bookQuizState = { answers: {}, step: {} };
+const bookQuizSuffix = n => (n === 1 ? '' : String(n)); // lesson 1 names carry no number (bqAnswered, de_bqa)
+for(let n = 1; n <= LESSON_COUNT; n++) {
+  bookQuizState.answers[n] = {};
+  bookQuizState.step[n] = 0;
+  Object.defineProperty(window, `bq${bookQuizSuffix(n)}Answered`, { get: () => bookQuizState.answers[n], set: v => { bookQuizState.answers[n] = v; }, configurable: true });
+  Object.defineProperty(window, `bq${bookQuizSuffix(n)}Step`, { get: () => bookQuizState.step[n], set: v => { bookQuizState.step[n] = v; }, configurable: true });
+}
 
 
 // ────────────────────────────────────────────
@@ -52,12 +62,8 @@ let currentCatKey = null, currentSpkWord = '', currentSpkObj = null;
 window.inQuiz = false;
 
 // bq state
-let bqAnswered = {};
-let bqStep = 0;
 
 // bq2 state
-let bq2Answered = {};
-let bq2Step = 0;
 
 function startBookQuiz2() {
   bq2Step = Object.keys(bq2Answered).length < BOOK_QUIZ2.length ? Object.keys(bq2Answered).length : 0;
@@ -150,89 +156,6 @@ function showBq2FinalScore() {
       </div>
     </div>
     <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq2Answered={};bq2Step=0;saveState();renderBookQuiz2()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-function startBookQuiz3() {
-  bq3Step = Object.keys(bq3Answered).length < BOOK_QUIZ3.length ? Object.keys(bq3Answered).length : 0;
-  renderBookQuiz3();
-  goTo('s-bookquiz3');
-}
-
-function renderBookQuiz3() {
-  const total = BOOK_QUIZ3.length;
-  if(Object.keys(bq3Answered).length === total) { showBq3FinalScore(); return; }
-  while(bq3Step < total && bq3Answered[bq3Step] !== undefined) bq3Step++;
-  if(bq3Step >= total) { showBq3FinalScore(); return; }
-  renderBq3Step(bq3Step);
-}
-
-function renderBq3Step(idx) {
-  const total = BOOK_QUIZ3.length;
-  const q = BOOK_QUIZ3[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq3-progfill').style.width = pct + '%';
-  document.getElementById('bq3-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq3-next-btn').style.display = 'none';
-  const answered = bq3Answered[idx] !== undefined;
-  const ans = bq3Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq3(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq3-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq3-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq3(idx, chosen, correct, btn) {
-  if(bq3Answered[idx] !== undefined) return;
-  bq3Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq3Step(idx);
-}
-
-function nextBookQ3() {
-  const total = BOOK_QUIZ3.length;
-  bq3Step++;
-  if(bq3Step >= total) showBq3FinalScore();
-  else { renderBq3Step(bq3Step); _resetScroll('bq3-body'); }
-}
-
-function showBq3FinalScore() {
-  const total = BOOK_QUIZ3.length;
-  const correct = Object.entries(bq3Answered).filter(([i,a])=>a===BOOK_QUIZ3[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq3-progfill').style.width = '100%';
-  document.getElementById('bq3-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq3-next-btn').style.display = 'none';
-  document.getElementById('bq3-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq3Answered={};bq3Step=0;saveState();renderBookQuiz3()">ابدأ من أول وجديد 🔄</button>
   </div>`;
 }
 
@@ -498,18 +421,7 @@ function loadState() {
     let s = localStorage.getItem('de_sound');
     soundEnabled = s===null ? true : (s==='true');
     themeMode = localStorage.getItem('de_theme') || 'light';
-    bqAnswered = JSON.parse(localStorage.getItem('de_bqa')||'{}');
-    bq2Answered = JSON.parse(localStorage.getItem('de_bqa2')||'{}');
-    bq3Answered = JSON.parse(localStorage.getItem('de_bqa3')||'{}');
-    bq4Answered = JSON.parse(localStorage.getItem('de_bqa4')||'{}');
-    bq5Answered = JSON.parse(localStorage.getItem('de_bqa5')||'{}');
-    bq6Answered = JSON.parse(localStorage.getItem('de_bqa6')||'{}');
-    bq7Answered = JSON.parse(localStorage.getItem('de_bqa7')||'{}');
-    bq8Answered = JSON.parse(localStorage.getItem('de_bqa8')||'{}');
-    bq9Answered = JSON.parse(localStorage.getItem('de_bqa9')||'{}');
-    bq10Answered = JSON.parse(localStorage.getItem('de_bqa10')||'{}');
-    bq11Answered = JSON.parse(localStorage.getItem('de_bqa11')||'{}');
-    bq12Answered = JSON.parse(localStorage.getItem('de_bqa12')||'{}');
+    for(let n = 1; n <= LESSON_COUNT; n++) bookQuizState.answers[n] = JSON.parse(localStorage.getItem('de_bqa' + bookQuizSuffix(n)) || '{}');
     feAnswered = JSON.parse(localStorage.getItem('de_fea')||'{}');
   } catch(e) {
     userName=''; userAvatar=-1; userAvaCfg=null; lrnW=new Set(); revW=new Set(); hist=[]; wordStats={}; xp=0; soundEnabled=true; themeMode='light'; bqAnswered={}; bq2Answered={}; bq3Answered={}; bq4Answered={}; bq5Answered={}; bq6Answered={}; bq7Answered={}; bq8Answered={}; bq9Answered={}; bq10Answered={}; bq11Answered={}; bq12Answered={}; feAnswered={};
@@ -526,18 +438,7 @@ function saveState() {
     localStorage.setItem('de_stats',JSON.stringify(wordStats));
     localStorage.setItem('de_xp',xp);
     localStorage.setItem('de_sound',soundEnabled);
-    localStorage.setItem('de_bqa',JSON.stringify(bqAnswered));
-    localStorage.setItem('de_bqa2',JSON.stringify(bq2Answered));
-    localStorage.setItem('de_bqa3',JSON.stringify(bq3Answered));
-    localStorage.setItem('de_bqa4',JSON.stringify(bq4Answered));
-    localStorage.setItem('de_bqa5',JSON.stringify(bq5Answered));
-    localStorage.setItem('de_bqa6',JSON.stringify(bq6Answered));
-    localStorage.setItem('de_bqa7',JSON.stringify(bq7Answered));
-    localStorage.setItem('de_bqa8',JSON.stringify(bq8Answered));
-    localStorage.setItem('de_bqa9',JSON.stringify(bq9Answered));
-    localStorage.setItem('de_bqa10',JSON.stringify(bq10Answered));
-    localStorage.setItem('de_bqa11',JSON.stringify(bq11Answered));
-    localStorage.setItem('de_bqa12',JSON.stringify(bq12Answered));
+    for(let n = 1; n <= LESSON_COUNT; n++) localStorage.setItem('de_bqa' + bookQuizSuffix(n), JSON.stringify(bookQuizState.answers[n]));
     localStorage.setItem('de_fea',JSON.stringify(feAnswered));
     localStorage.setItem('de_theme', themeMode);
     if(!_tzApplying) {
@@ -1871,780 +1772,6 @@ function fillResultBtns() {
   el.innerHTML = (isLesson1?btnLesson2:isLesson2?btnLesson3:isLesson3?btnLesson4:isLesson4?btnLesson5:isLesson5?btnLesson6:isLesson6?btnLesson7:isLesson7?btnLesson8:isLesson8?btnLesson9:isLesson9?btnLesson10:isLesson10?btnLesson11:isLesson11?btnLesson12:btnFinalExam)+btnHome;
 }
 
-window.goToLesson2 = function() {
-  currentCatSource='lesson2';
-  appState.currentLesson=2;
-  renderLesson2Cats();
-  goTo('s-lesson2-cats');
-  _resetScroll('s-lesson2-cats');
-};
-
-window.goToLesson3 = function() {
-  currentCatSource='lesson3';
-  appState.currentLesson=3;
-  renderLesson3Cats();
-  goTo('s-lesson3-cats');
-  _resetScroll('s-lesson3-cats');
-};
-window.goToLesson4 = function() {
-  currentCatSource='lesson4';
-  appState.currentLesson=4;
-  renderLesson4Cats();
-  goTo('s-lesson4-cats');
-  _resetScroll('s-lesson4-cats');
-};
-window.goToLesson5 = function() {
-  currentCatSource='lesson5';
-  appState.currentLesson=5;
-  renderLesson5Cats();
-  goTo('s-lesson5-cats');
-  _resetScroll('s-lesson5-cats');
-};
-window.goToLesson6 = function() {
-  currentCatSource='lesson6';
-  appState.currentLesson=6;
-  renderLesson6Cats();
-  goTo('s-lesson6-cats');
-  _resetScroll('s-lesson6-cats');
-};
-window.goToLesson7 = function() {
-  currentCatSource='lesson7';
-  appState.currentLesson=7;
-  renderLesson7Cats();
-  goTo('s-lesson7-cats');
-  _resetScroll('s-lesson7-cats');
-};
-window.goToLesson8 = function() {
-  currentCatSource='lesson8';
-  appState.currentLesson=8;
-  renderLesson8Cats();
-  goTo('s-lesson8-cats');
-  _resetScroll('s-lesson8-cats');
-};
-window.goToLesson9 = function() {
-  currentCatSource='lesson9';
-  appState.currentLesson=9;
-  renderLesson9Cats();
-  goTo('s-lesson9-cats');
-  _resetScroll('s-lesson9-cats');
-};
-window.goToLesson10 = function() {
-  currentCatSource='lesson10';
-  appState.currentLesson=10;
-  renderLesson10Cats();
-  goTo('s-lesson10-cats');
-  _resetScroll('s-lesson10-cats');
-};
-window.goToLesson11 = function() {
-  currentCatSource='lesson11';
-  appState.currentLesson=11;
-  renderLesson11Cats();
-  goTo('s-lesson11-cats');
-  _resetScroll('s-lesson11-cats');
-};
-window.goToLesson12 = function() {
-  currentCatSource='lesson12';
-  appState.currentLesson=12;
-  renderLesson12Cats();
-  goTo('s-lesson12-cats');
-  _resetScroll('s-lesson12-cats');
-};
-
-function renderLesson9Cats() {
-  let html = CATS9.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory9('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W9,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W9,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W9,cat.key).learned}/${catProgress(W9,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar9-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٣ قواعد — sein+Adjektiv · Wechselpräpositionen، أماكن</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd9-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٤ نصوص — عربية كامبينج، إيميل ماريو، منتدى، دعوة حفلة</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge9()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz9()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ9.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls9-cats-container').innerHTML = html;
-}
-
-function openCategory9(catKey) {
-  currentCatSource = 'lesson9';
-  lastCatsScreen = 's-lesson9-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge9() {
-  currentCatSource = 'lesson9';
-  lastCatsScreen = 's-lesson9-cats';
-  startArtikelChallenge();
-}
-
-function grOpen9(idx) {
-  grCurrent = GR_DATA9[idx];
-  _grBackScreen = 's-grammar9-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar9-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL9(n){
-  var item=_RD_L9[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd9-menu';
-  rdOpen();
-}
-
-function startBookQuiz9() {
-  bq9Step = Object.keys(bq9Answered).length < BOOK_QUIZ9.length ? Object.keys(bq9Answered).length : 0;
-  renderBookQuiz9();
-  goTo('s-bookquiz9');
-}
-
-function renderBookQuiz9() {
-  const total = BOOK_QUIZ9.length;
-  if(Object.keys(bq9Answered).length === total) { showBq9FinalScore(); return; }
-  while(bq9Step < total && bq9Answered[bq9Step] !== undefined) bq9Step++;
-  if(bq9Step >= total) { showBq9FinalScore(); return; }
-  renderBq9Step(bq9Step);
-}
-
-function renderBq9Step(idx) {
-  const total = BOOK_QUIZ9.length;
-  const q = BOOK_QUIZ9[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq9-progfill').style.width = pct + '%';
-  document.getElementById('bq9-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq9-next-btn').style.display = 'none';
-  const answered = bq9Answered[idx] !== undefined;
-  const ans = bq9Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq9(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq9-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq9-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq9(idx, chosen, correct, btn) {
-  if(bq9Answered[idx] !== undefined) return;
-  bq9Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq9Step(idx);
-}
-
-function nextBookQ9() {
-  const total = BOOK_QUIZ9.length;
-  bq9Step++;
-  if(bq9Step >= total) showBq9FinalScore();
-  else { renderBq9Step(bq9Step); _resetScroll('bq9-body'); }
-}
-
-function showBq9FinalScore() {
-  const total = BOOK_QUIZ9.length;
-  const correct = Object.entries(bq9Answered).filter(([i,a])=>a===BOOK_QUIZ9[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq9-progfill').style.width = '100%';
-  document.getElementById('bq9-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq9-next-btn').style.display = 'none';
-  document.getElementById('bq9-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq9Answered={};bq9Step=0;saveState();renderBookQuiz9()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-function renderLesson10Cats() {
-  let html = CATS10.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory10('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W10,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W10,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W10,cat.key).learned}/${catProgress(W10,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar10-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٣ قواعد — Partizip II · Perfekt mit haben · Perfekt mit sein</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd10-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٤ نصوص — طريق الوظيفة، يوم لوكاس، شغل الصيف، مكالمة تليفون</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge10()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz10()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ10.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls10-cats-container').innerHTML = html;
-}
-
-function openCategory10(catKey) {
-  currentCatSource = 'lesson10';
-  lastCatsScreen = 's-lesson10-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge10() {
-  currentCatSource = 'lesson10';
-  lastCatsScreen = 's-lesson10-cats';
-  startArtikelChallenge();
-}
-
-function grOpen10(idx) {
-  grCurrent = GR_DATA10[idx];
-  _grBackScreen = 's-grammar10-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar10-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL10(n){
-  var item=_RD_L10[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd10-menu';
-  rdOpen();
-}
-
-function startBookQuiz10() {
-  bq10Step = Object.keys(bq10Answered).length < BOOK_QUIZ10.length ? Object.keys(bq10Answered).length : 0;
-  renderBookQuiz10();
-  goTo('s-bookquiz10');
-}
-
-function renderBookQuiz10() {
-  const total = BOOK_QUIZ10.length;
-  if(Object.keys(bq10Answered).length === total) { showBq10FinalScore(); return; }
-  while(bq10Step < total && bq10Answered[bq10Step] !== undefined) bq10Step++;
-  if(bq10Step >= total) { showBq10FinalScore(); return; }
-  renderBq10Step(bq10Step);
-}
-
-function renderBq10Step(idx) {
-  const total = BOOK_QUIZ10.length;
-  const q = BOOK_QUIZ10[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq10-progfill').style.width = pct + '%';
-  document.getElementById('bq10-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq10-next-btn').style.display = 'none';
-  const answered = bq10Answered[idx] !== undefined;
-  const ans = bq10Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq10(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq10-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq10-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq10(idx, chosen, correct, btn) {
-  if(bq10Answered[idx] !== undefined) return;
-  bq10Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq10Step(idx);
-}
-
-function nextBookQ10() {
-  const total = BOOK_QUIZ10.length;
-  bq10Step++;
-  if(bq10Step >= total) showBq10FinalScore();
-  else { renderBq10Step(bq10Step); _resetScroll('bq10-body'); }
-}
-
-function showBq10FinalScore() {
-  const total = BOOK_QUIZ10.length;
-  const correct = Object.entries(bq10Answered).filter(([i,a])=>a===BOOK_QUIZ10[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq10-progfill').style.width = '100%';
-  document.getElementById('bq10-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq10-next-btn').style.display = 'none';
-  document.getElementById('bq10-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq10Answered={};bq10Step=0;saveState();renderBookQuiz10()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-function renderLesson11Cats() {
-  let html = CATS11.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory11('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W11,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W11,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W11,cat.key).learned}/${catProgress(W11,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar11-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٣ قواعد — Welcher/dieser · Dativpronomen · Partizip II</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd11-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٤ نصوص — المعطف والچاكيت، شات، في المحل، لغز المول</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge11()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz11()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ11.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls11-cats-container').innerHTML = html;
-}
-
-function openCategory11(catKey) {
-  currentCatSource = 'lesson11';
-  lastCatsScreen = 's-lesson11-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge11() {
-  currentCatSource = 'lesson11';
-  lastCatsScreen = 's-lesson11-cats';
-  startArtikelChallenge();
-}
-
-function grOpen11(idx) {
-  grCurrent = GR_DATA11[idx];
-  _grBackScreen = 's-grammar11-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar11-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL11(n){
-  var item=_RD_L11[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd11-menu';
-  rdOpen();
-}
-
-function startBookQuiz11() {
-  bq11Step = Object.keys(bq11Answered).length < BOOK_QUIZ11.length ? Object.keys(bq11Answered).length : 0;
-  renderBookQuiz11();
-  goTo('s-bookquiz11');
-}
-
-function renderBookQuiz11() {
-  const total = BOOK_QUIZ11.length;
-  if(Object.keys(bq11Answered).length === total) { showBq11FinalScore(); return; }
-  while(bq11Step < total && bq11Answered[bq11Step] !== undefined) bq11Step++;
-  if(bq11Step >= total) { showBq11FinalScore(); return; }
-  renderBq11Step(bq11Step);
-}
-
-function renderBq11Step(idx) {
-  const total = BOOK_QUIZ11.length;
-  const q = BOOK_QUIZ11[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq11-progfill').style.width = pct + '%';
-  document.getElementById('bq11-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq11-next-btn').style.display = 'none';
-  const answered = bq11Answered[idx] !== undefined;
-  const ans = bq11Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq11(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq11-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq11-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq11(idx, chosen, correct, btn) {
-  if(bq11Answered[idx] !== undefined) return;
-  bq11Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq11Step(idx);
-}
-
-function nextBookQ11() {
-  const total = BOOK_QUIZ11.length;
-  bq11Step++;
-  if(bq11Step >= total) showBq11FinalScore();
-  else { renderBq11Step(bq11Step); _resetScroll('bq11-body'); }
-}
-
-function showBq11FinalScore() {
-  const total = BOOK_QUIZ11.length;
-  const correct = Object.entries(bq11Answered).filter(([i,a])=>a===BOOK_QUIZ11[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq11-progfill').style.width = '100%';
-  document.getElementById('bq11-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq11-next-btn').style.display = 'none';
-  document.getElementById('bq11-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq11Answered={};bq11Step=0;saveState();renderBookQuiz11()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-function renderLesson12Cats() {
-  let html = CATS12.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory12('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W12,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W12,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W12,cat.key).learned}/${catProgress(W12,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar12-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٤ قواعد — man · denn · Fragewörter · Präpositionen mit Dativ</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd12-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٤ نصوص — الإجازة في ألمانيا، تقارير رحلات، الشنطة الغلط، تهاني الإجازة</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge12()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz12()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ12.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls12-cats-container').innerHTML = html;
-}
-
-function openCategory12(catKey) {
-  currentCatSource = 'lesson12';
-  lastCatsScreen = 's-lesson12-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge12() {
-  currentCatSource = 'lesson12';
-  lastCatsScreen = 's-lesson12-cats';
-  startArtikelChallenge();
-}
-
-function grOpen12(idx) {
-  grCurrent = GR_DATA12[idx];
-  _grBackScreen = 's-grammar12-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar12-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL12(n){
-  var item=_RD_L12[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd12-menu';
-  rdOpen();
-}
-
-function startBookQuiz12() {
-  bq12Step = Object.keys(bq12Answered).length < BOOK_QUIZ12.length ? Object.keys(bq12Answered).length : 0;
-  renderBookQuiz12();
-  goTo('s-bookquiz12');
-}
-
-function renderBookQuiz12() {
-  const total = BOOK_QUIZ12.length;
-  if(Object.keys(bq12Answered).length === total) { showBq12FinalScore(); return; }
-  while(bq12Step < total && bq12Answered[bq12Step] !== undefined) bq12Step++;
-  if(bq12Step >= total) { showBq12FinalScore(); return; }
-  renderBq12Step(bq12Step);
-}
-
-function renderBq12Step(idx) {
-  const total = BOOK_QUIZ12.length;
-  const q = BOOK_QUIZ12[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq12-progfill').style.width = pct + '%';
-  document.getElementById('bq12-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq12-next-btn').style.display = 'none';
-  const answered = bq12Answered[idx] !== undefined;
-  const ans = bq12Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq12(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq12-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq12-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq12(idx, chosen, correct, btn) {
-  if(bq12Answered[idx] !== undefined) return;
-  bq12Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq12Step(idx);
-}
-
-function nextBookQ12() {
-  const total = BOOK_QUIZ12.length;
-  bq12Step++;
-  if(bq12Step >= total) showBq12FinalScore();
-  else { renderBq12Step(bq12Step); _resetScroll('bq12-body'); }
-}
-
-function showBq12FinalScore() {
-  const total = BOOK_QUIZ12.length;
-  const correct = Object.entries(bq12Answered).filter(([i,a])=>a===BOOK_QUIZ12[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq12-progfill').style.width = '100%';
-  document.getElementById('bq12-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq12-next-btn').style.display = 'none';
-  document.getElementById('bq12-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq12Answered={};bq12Step=0;saveState();renderBookQuiz12()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
 
 function startFinalExam() {
   feStep = Object.keys(feAnswered).length < FINAL_EXAM.length ? Object.keys(feAnswered).length : 0;
@@ -2782,970 +1909,6 @@ function showFeResult() {
     <button class="btn btn-sec" style="margin-top:16px;width:100%" onclick="vibe();feAnswered={};feStep=0;saveState();renderFinalExam()">أعد الامتحان 🔄</button>
     <button class="btn btn-pri" style="margin-top:8px;width:100%" onclick="vibe();goTo('s-lesson')">رجوع للدروس 📚</button>
   </div>`;
-}
-
-function renderLesson7Cats() {
-  let html = CATS7.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory7('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W7,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W7,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W7,cat.key).learned}/${catProgress(W7,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar7-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٤ قواعد — Dativ · Ortsangaben · und/oder/aber · ja/nein/doch</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd7-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٤ نصوص — تدريب عمل، يوم شغل، نادي، أدب الحديث</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge7()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz7()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ7.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls7-cats-container').innerHTML = html;
-}
-
-function openCategory7(catKey) {
-  currentCatSource = 'lesson7';
-  lastCatsScreen = 's-lesson7-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge7() {
-  currentCatSource = 'lesson7';
-  lastCatsScreen = 's-lesson7-cats';
-  startArtikelChallenge();
-}
-
-function grOpen7(idx) {
-  grCurrent = GR_DATA7[idx];
-  _grBackScreen = 's-grammar7-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar7-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL7(n){
-  var item=_RD_L7[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd7-menu';
-  rdOpen();
-}
-
-function startBookQuiz7() {
-  bq7Step = Object.keys(bq7Answered).length < BOOK_QUIZ7.length ? Object.keys(bq7Answered).length : 0;
-  renderBookQuiz7();
-  goTo('s-bookquiz7');
-}
-
-function renderBookQuiz7() {
-  const total = BOOK_QUIZ7.length;
-  if(Object.keys(bq7Answered).length === total) { showBq7FinalScore(); return; }
-  while(bq7Step < total && bq7Answered[bq7Step] !== undefined) bq7Step++;
-  if(bq7Step >= total) { showBq7FinalScore(); return; }
-  renderBq7Step(bq7Step);
-}
-
-function renderBq7Step(idx) {
-  const total = BOOK_QUIZ7.length;
-  const q = BOOK_QUIZ7[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq7-progfill').style.width = pct + '%';
-  document.getElementById('bq7-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq7-next-btn').style.display = 'none';
-  const answered = bq7Answered[idx] !== undefined;
-  const ans = bq7Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq7(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq7-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq7-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq7(idx, chosen, correct, btn) {
-  if(bq7Answered[idx] !== undefined) return;
-  bq7Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq7Step(idx);
-}
-
-function nextBookQ7() {
-  const total = BOOK_QUIZ7.length;
-  bq7Step++;
-  if(bq7Step >= total) showBq7FinalScore();
-  else { renderBq7Step(bq7Step); _resetScroll('bq7-body'); }
-}
-
-function showBq7FinalScore() {
-  const total = BOOK_QUIZ7.length;
-  const correct = Object.entries(bq7Answered).filter(([i,a])=>a===BOOK_QUIZ7[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq7-progfill').style.width = '100%';
-  document.getElementById('bq7-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq7-next-btn').style.display = 'none';
-  document.getElementById('bq7-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq7Answered={};bq7Step=0;saveState();renderBookQuiz7()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-
-function renderLesson8Cats() {
-  let html = CATS8.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory8('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W8,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W8,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W8,cat.key).learned}/${catProgress(W8,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar8-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">قاعدتين — Imperativ · dürfen/müssen/sollen</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd8-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٦ نصوص — فيتنس، حادثة، عند الدكتور، المستشفى</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge8()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz8()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ8.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls8-cats-container').innerHTML = html;
-}
-
-function openCategory8(catKey) {
-  currentCatSource = 'lesson8';
-  lastCatsScreen = 's-lesson8-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge8() {
-  currentCatSource = 'lesson8';
-  lastCatsScreen = 's-lesson8-cats';
-  startArtikelChallenge();
-}
-
-function grOpen8(idx) {
-  grCurrent = GR_DATA8[idx];
-  _grBackScreen = 's-grammar8-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar8-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL8(n){
-  var item=_RD_L8[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd8-menu';
-  rdOpen();
-}
-
-function startBookQuiz8() {
-  bq8Step = Object.keys(bq8Answered).length < BOOK_QUIZ8.length ? Object.keys(bq8Answered).length : 0;
-  renderBookQuiz8();
-  goTo('s-bookquiz8');
-}
-
-function renderBookQuiz8() {
-  const total = BOOK_QUIZ8.length;
-  if(Object.keys(bq8Answered).length === total) { showBq8FinalScore(); return; }
-  while(bq8Step < total && bq8Answered[bq8Step] !== undefined) bq8Step++;
-  if(bq8Step >= total) { showBq8FinalScore(); return; }
-  renderBq8Step(bq8Step);
-}
-
-function renderBq8Step(idx) {
-  const total = BOOK_QUIZ8.length;
-  const q = BOOK_QUIZ8[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq8-progfill').style.width = pct + '%';
-  document.getElementById('bq8-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq8-next-btn').style.display = 'none';
-  const answered = bq8Answered[idx] !== undefined;
-  const ans = bq8Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq8(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq8-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq8-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq8(idx, chosen, correct, btn) {
-  if(bq8Answered[idx] !== undefined) return;
-  bq8Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq8Step(idx);
-}
-
-function nextBookQ8() {
-  const total = BOOK_QUIZ8.length;
-  bq8Step++;
-  if(bq8Step >= total) showBq8FinalScore();
-  else { renderBq8Step(bq8Step); _resetScroll('bq8-body'); }
-}
-
-function showBq8FinalScore() {
-  const total = BOOK_QUIZ8.length;
-  const correct = Object.entries(bq8Answered).filter(([i,a])=>a===BOOK_QUIZ8[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq8-progfill').style.width = '100%';
-  document.getElementById('bq8-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq8-next-btn').style.display = 'none';
-  document.getElementById('bq8-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq8Answered={};bq8Step=0;saveState();renderBookQuiz8()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-function renderLesson6Cats() {
-  let html = CATS6.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory6('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W6,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W6,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W6,cat.key).learned}/${catProgress(W6,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar6-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٤ قواعد — Ordinalzahlen · Präteritum · Akkusativ · Trennbare Verben</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd6-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٥ نصوص — حفلات، رسائل، مطعم، فعاليات</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge6()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz6()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ6.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls6-cats-container').innerHTML = html;
-}
-
-function openCategory6(catKey) {
-  currentCatSource = 'lesson6';
-  lastCatsScreen = 's-lesson6-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge6() {
-  currentCatSource = 'lesson6';
-  lastCatsScreen = 's-lesson6-cats';
-  startArtikelChallenge();
-}
-
-function grOpen6(idx) {
-  grCurrent = GR_DATA6[idx];
-  _grBackScreen = 's-grammar6-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar6-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL6(n){
-  var item=_RD_L6[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd6-menu';
-  rdOpen();
-}
-
-function startBookQuiz6() {
-  bq6Step = Object.keys(bq6Answered).length < BOOK_QUIZ6.length ? Object.keys(bq6Answered).length : 0;
-  renderBookQuiz6();
-  goTo('s-bookquiz6');
-}
-
-function renderBookQuiz6() {
-  const total = BOOK_QUIZ6.length;
-  if(Object.keys(bq6Answered).length === total) { showBq6FinalScore(); return; }
-  while(bq6Step < total && bq6Answered[bq6Step] !== undefined) bq6Step++;
-  if(bq6Step >= total) { showBq6FinalScore(); return; }
-  renderBq6Step(bq6Step);
-}
-
-function renderBq6Step(idx) {
-  const total = BOOK_QUIZ6.length;
-  const q = BOOK_QUIZ6[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq6-progfill').style.width = pct + '%';
-  document.getElementById('bq6-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq6-next-btn').style.display = 'none';
-  const answered = bq6Answered[idx] !== undefined;
-  const ans = bq6Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq6(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq6-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq6-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq6(idx, chosen, correct, btn) {
-  if(bq6Answered[idx] !== undefined) return;
-  bq6Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq6Step(idx);
-}
-
-function nextBookQ6() {
-  const total = BOOK_QUIZ6.length;
-  bq6Step++;
-  if(bq6Step >= total) showBq6FinalScore();
-  else { renderBq6Step(bq6Step); _resetScroll('bq6-body'); }
-}
-
-function showBq6FinalScore() {
-  const total = BOOK_QUIZ6.length;
-  const correct = Object.entries(bq6Answered).filter(([i,a])=>a===BOOK_QUIZ6[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq6-progfill').style.width = '100%';
-  document.getElementById('bq6-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq6-next-btn').style.display = 'none';
-  document.getElementById('bq6-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq6Answered={};bq6Step=0;saveState();renderBookQuiz6()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-
-function renderLesson5Cats() {
-  let html = CATS5.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory5('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W5,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W5,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W5,cat.key).learned}/${catProgress(W5,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar5-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٤ قواعد — Uhrzeit · Termine · Possessivartikel · Modalverben</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd5-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٣ نصوص — رسائل ومحادثات وأدب الكلام</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge5()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz5()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ5.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls5-cats-container').innerHTML = html;
-}
-
-function openCategory5(catKey) {
-  currentCatSource = 'lesson5';
-  lastCatsScreen = 's-lesson5-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge5() {
-  currentCatSource = 'lesson5';
-  lastCatsScreen = 's-lesson5-cats';
-  startArtikelChallenge();
-}
-
-function grOpen5(idx) {
-  grCurrent = GR_DATA5[idx];
-  _grBackScreen = 's-grammar5-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar5-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL5(n){
-  var item=_RD_L5[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd5-menu';
-  rdOpen();
-}
-
-function startBookQuiz5() {
-  bq5Step = Object.keys(bq5Answered).length < BOOK_QUIZ5.length ? Object.keys(bq5Answered).length : 0;
-  renderBookQuiz5();
-  goTo('s-bookquiz5');
-}
-
-function renderBookQuiz5() {
-  const total = BOOK_QUIZ5.length;
-  if(Object.keys(bq5Answered).length === total) { showBq5FinalScore(); return; }
-  while(bq5Step < total && bq5Answered[bq5Step] !== undefined) bq5Step++;
-  if(bq5Step >= total) { showBq5FinalScore(); return; }
-  renderBq5Step(bq5Step);
-}
-
-function renderBq5Step(idx) {
-  const total = BOOK_QUIZ5.length;
-  const q = BOOK_QUIZ5[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq5-progfill').style.width = pct + '%';
-  document.getElementById('bq5-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq5-next-btn').style.display = 'none';
-  const answered = bq5Answered[idx] !== undefined;
-  const ans = bq5Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq5(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq5-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq5-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq5(idx, chosen, correct, btn) {
-  if(bq5Answered[idx] !== undefined) return;
-  bq5Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq5Step(idx);
-}
-
-function nextBookQ5() {
-  const total = BOOK_QUIZ5.length;
-  bq5Step++;
-  if(bq5Step >= total) showBq5FinalScore();
-  else { renderBq5Step(bq5Step); _resetScroll('bq5-body'); }
-}
-
-function showBq5FinalScore() {
-  const total = BOOK_QUIZ5.length;
-  const correct = Object.entries(bq5Answered).filter(([i,a])=>a===BOOK_QUIZ5[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq5-progfill').style.width = '100%';
-  document.getElementById('bq5-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq5-next-btn').style.display = 'none';
-  document.getElementById('bq5-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq5Answered={};bq5Step=0;saveState();renderBookQuiz5()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-
-function renderLesson4Cats() {
-  let html = CATS4.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory4('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W4,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W4,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W4,cat.key).learned}/${catProgress(W4,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar4-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٤ قواعد — Akkusativ · mögen · möchten · Satzposition</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd4-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٥ نصوص — أكل وطبخ ومطاعم</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge4()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz4()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ4.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls4-cats-container').innerHTML = html;
-}
-
-function openCategory4(catKey) {
-  currentCatSource = 'lesson4';
-  lastCatsScreen = 's-lesson4-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge4() {
-  currentCatSource = 'lesson4';
-  lastCatsScreen = 's-lesson4-cats';
-  startArtikelChallenge();
-}
-
-function grOpen4(idx) {
-  grCurrent = GR_DATA4[idx];
-  _grBackScreen = 's-grammar4-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar4-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL4(n){
-  var item=_RD_L4[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle='📖 نص '+item.scene+' — '+item.title;
-  _rdBackScreen='s-rd4-menu';
-  rdOpen();
-}
-
-function startBookQuiz4() {
-  bq4Step = Object.keys(bq4Answered).length < BOOK_QUIZ4.length ? Object.keys(bq4Answered).length : 0;
-  renderBookQuiz4();
-  goTo('s-bookquiz4');
-}
-
-function renderBookQuiz4() {
-  const total = BOOK_QUIZ4.length;
-  if(Object.keys(bq4Answered).length === total) { showBq4FinalScore(); return; }
-  while(bq4Step < total && bq4Answered[bq4Step] !== undefined) bq4Step++;
-  if(bq4Step >= total) { showBq4FinalScore(); return; }
-  renderBq4Step(bq4Step);
-}
-
-function renderBq4Step(idx) {
-  const total = BOOK_QUIZ4.length;
-  const q = BOOK_QUIZ4[idx];
-  const pct = Math.round((idx / total) * 100);
-  document.getElementById('bq4-progfill').style.width = pct + '%';
-  document.getElementById('bq4-counter').textContent = `${idx + 1} / ${total}`;
-  document.getElementById('bq4-next-btn').style.display = 'none';
-  const answered = bq4Answered[idx] !== undefined;
-  const ans = bq4Answered[idx];
-  let optsHtml = q.opts.map(o => {
-    let cls = 'bq-opt';
-    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
-    return `<button class="${cls}" onclick="ansBq4(${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
-  }).join('');
-  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById('bq4-body').innerHTML = `<div class="bq-card fade-up">
-    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
-    <div class="bq-q">${bidiFix(q.q)}</div>
-    <div class="bq-opts">${optsHtml}</div>
-    ${fbHtml}
-  </div>`;
-  if(answered) {
-    const nextBtn = document.getElementById('bq4-next-btn');
-    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
-    nextBtn.style.display = 'block';
-  }
-}
-
-function ansBq4(idx, chosen, correct, btn) {
-  if(bq4Answered[idx] !== undefined) return;
-  bq4Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
-  renderBq4Step(idx);
-}
-
-function nextBookQ4() {
-  const total = BOOK_QUIZ4.length;
-  bq4Step++;
-  if(bq4Step >= total) showBq4FinalScore();
-  else { renderBq4Step(bq4Step); _resetScroll('bq4-body'); }
-}
-
-function showBq4FinalScore() {
-  const total = BOOK_QUIZ4.length;
-  const correct = Object.entries(bq4Answered).filter(([i,a])=>a===BOOK_QUIZ4[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
-  document.getElementById('bq4-progfill').style.width = '100%';
-  document.getElementById('bq4-counter').textContent = `${total} / ${total}`;
-  document.getElementById('bq4-next-btn').style.display = 'none';
-  document.getElementById('bq4-body').innerHTML = `<div class="bq-score-box fade-up">
-    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
-    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
-    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
-      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
-        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
-      </div>
-      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
-        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
-        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
-      </div>
-    </div>
-    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq4Answered={};bq4Step=0;saveState();renderBookQuiz4()">ابدأ من أول وجديد 🔄</button>
-  </div>`;
-}
-
-
-function renderLesson3Cats() {
-  let html = CATS3.map(cat =>
-    `<div class="ls-cat-card" onclick="vibe(); openCategory3('${cat.key}')" style="border-right-color:${cat.color}">
-      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
-      <div class="ls-cat-info">
-        <div class="ls-cat-name">${cat.name}</div>
-        <div class="ls-cat-count">${catProgress(W3,cat.key).n} كلمة</div>
-        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(W3,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(W3,cat.key).learned}/${catProgress(W3,cat.key).n}</span></div>
-      </div>
-      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-    </div>`
-  ).join('');
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar3-list')" style="border-right-color:var(--text-primary)">
-    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">٣ قواعد — Artikel · Imperativ · Adjektiv</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
-    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd3-menu')" style="border-right-color:#06b6d4">
-    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">٧ نصوص — مدن وفعاليات وفصول</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
-    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startArtikelChallenge3()" style="border-right-color:#8b5cf6">
-    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
-    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); startBookQuiz3()" style="border-right-color:#f59e0b">
-    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
-    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${BOOK_QUIZ3.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
-    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
-  </div>`;
-  document.getElementById('ls3-cats-container').innerHTML = html;
-}
-
-function openCategory3(catKey) {
-  currentCatSource = 'lesson3';
-  lastCatsScreen = 's-lesson3-cats';
-  openCategory(catKey);
-}
-
-function startArtikelChallenge3() {
-  currentCatSource = 'lesson3';
-  lastCatsScreen = 's-lesson3-cats';
-  startArtikelChallenge();
-}
-
-function grOpen3(idx) {  grCurrent = GR_DATA3[idx];
-  _grBackScreen = 's-grammar3-list';
-  document.getElementById('gr-screen-title').textContent = grCurrent.title;
-  var h = '';
-  grCurrent.sections.forEach(function(sec) {
-    h += '<div class="gr-card">';
-    h += '<span class="gr-tag">' + sec.tag + '</span>';
-    h += '<div class="gr-title">' + sec.title + '</div>';
-    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
-    if(sec.rules) {
-      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
-      sec.rules.forEach(function(r) {
-        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
-        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
-      });
-      h += '</div>';
-    }
-    if(sec.table) {
-      h += '<table class="gr-table"><thead><tr>';
-      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
-      h += '</tr></thead><tbody>';
-      sec.table.rows.forEach(function(row){
-        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
-      });
-      h += '</tbody></table>';
-    }
-    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
-    h += '</div>';
-  });
-  document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar3-list'); };
-  goTo('s-grammar');
-}
-
-function rdOpenL3(n){
-  var item=_RD_L3[n];
-  if(!item)return;
-  _rdActiveDlg=[item];
-  _rdDlgTitle="📖 نص "+item.scene+" — "+item.title;
-  _rdBackScreen='s-rd3-menu';
-  rdOpen();
 }
 
 
@@ -5763,23 +3926,6 @@ document.addEventListener("click",function(e){
   rdClosePop();
 });
 
-var bq4Answered = {}, bq4Step = 0;
-
-var bq5Answered = {}, bq5Step = 0;
-
-var bq6Answered = {}, bq6Step = 0;
-
-var bq7Answered = {}, bq7Step = 0;
-
-var bq8Answered = {}, bq8Step = 0;
-
-var bq9Answered = {}, bq9Step = 0;
-
-var bq10Answered = {}, bq10Step = 0;
-
-var bq11Answered = {}, bq11Step = 0;
-
-var bq12Answered = {}, bq12Step = 0;
 
 var feAnswered = {}, feStep = 0;
 
@@ -6038,26 +4184,277 @@ document.addEventListener('keydown', function(e) {
   }
 });
 
+// ────────────────────────────────────────────
+// LESSON ENGINE (lessons 3–12)
+// One implementation of the lesson page, grammar/reading openers and the book quiz.
+// Everything that differs between lessons lives in LESSON_PAGES; lessons 1 and 2 still have
+// their own code because their book quizzes have extra question types (spelling, speaking).
+// ────────────────────────────────────────────
+const LESSON_PAGES = {
+  3: { words: W3, cats: CATS3, bookQuiz: BOOK_QUIZ3, grammar: GR_DATA3, reading: _RD_L3,
+       grammarSummary: '٣ قواعد — Artikel · Imperativ · Adjektiv',
+       readingSummary: '٧ نصوص — مدن وفعاليات وفصول' },
+  4: { words: W4, cats: CATS4, bookQuiz: BOOK_QUIZ4, grammar: GR_DATA4, reading: _RD_L4,
+       grammarSummary: '٤ قواعد — Akkusativ · mögen · möchten · Satzposition',
+       readingSummary: '٥ نصوص — أكل وطبخ ومطاعم' },
+  5: { words: W5, cats: CATS5, bookQuiz: BOOK_QUIZ5, grammar: GR_DATA5, reading: _RD_L5,
+       grammarSummary: '٤ قواعد — Uhrzeit · Termine · Possessivartikel · Modalverben',
+       readingSummary: '٣ نصوص — رسائل ومحادثات وأدب الكلام' },
+  6: { words: W6, cats: CATS6, bookQuiz: BOOK_QUIZ6, grammar: GR_DATA6, reading: _RD_L6,
+       grammarSummary: '٤ قواعد — Ordinalzahlen · Präteritum · Akkusativ · Trennbare Verben',
+       readingSummary: '٥ نصوص — حفلات، رسائل، مطعم، فعاليات' },
+  7: { words: W7, cats: CATS7, bookQuiz: BOOK_QUIZ7, grammar: GR_DATA7, reading: _RD_L7,
+       grammarSummary: '٤ قواعد — Dativ · Ortsangaben · und/oder/aber · ja/nein/doch',
+       readingSummary: '٤ نصوص — تدريب عمل، يوم شغل، نادي، أدب الحديث' },
+  8: { words: W8, cats: CATS8, bookQuiz: BOOK_QUIZ8, grammar: GR_DATA8, reading: _RD_L8,
+       grammarSummary: 'قاعدتين — Imperativ · dürfen/müssen/sollen',
+       readingSummary: '٦ نصوص — فيتنس، حادثة، عند الدكتور، المستشفى' },
+  9: { words: W9, cats: CATS9, bookQuiz: BOOK_QUIZ9, grammar: GR_DATA9, reading: _RD_L9,
+       grammarSummary: '٣ قواعد — sein+Adjektiv · Wechselpräpositionen، أماكن',
+       readingSummary: '٤ نصوص — عربية كامبينج، إيميل ماريو، منتدى، دعوة حفلة' },
+  10: { words: W10, cats: CATS10, bookQuiz: BOOK_QUIZ10, grammar: GR_DATA10, reading: _RD_L10,
+       grammarSummary: '٣ قواعد — Partizip II · Perfekt mit haben · Perfekt mit sein',
+       readingSummary: '٤ نصوص — طريق الوظيفة، يوم لوكاس، شغل الصيف، مكالمة تليفون' },
+  11: { words: W11, cats: CATS11, bookQuiz: BOOK_QUIZ11, grammar: GR_DATA11, reading: _RD_L11,
+       grammarSummary: '٣ قواعد — Welcher/dieser · Dativpronomen · Partizip II',
+       readingSummary: '٤ نصوص — المعطف والچاكيت، شات، في المحل، لغز المول' },
+  12: { words: W12, cats: CATS12, bookQuiz: BOOK_QUIZ12, grammar: GR_DATA12, reading: _RD_L12,
+       grammarSummary: '٤ قواعد — man · denn · Fragewörter · Präpositionen mit Dativ',
+       readingSummary: '٤ نصوص — الإجازة في ألمانيا، تقارير رحلات، الشنطة الغلط، تهاني الإجازة' }
+};
+
+function lessonRenderCats(n) {
+  const L = LESSON_PAGES[n];
+  let html = L.cats.map(cat =>
+    `<div class="ls-cat-card" onclick="vibe(); lessonOpenCategory(${n},'${cat.key}')" style="border-right-color:${cat.color}">
+      <div class="ls-cat-ico" style="background:${cat.bg}">${cat.icon}</div>
+      <div class="ls-cat-info">
+        <div class="ls-cat-name">${cat.name}</div>
+        <div class="ls-cat-count">${catProgress(L.words,cat.key).n} كلمة</div>
+        <div class="ls-cat-prog"><div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${catProgress(L.words,cat.key).pct}%;background:${cat.color}"></div></div><span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${catProgress(L.words,cat.key).learned}/${catProgress(L.words,cat.key).n}</span></div>
+      </div>
+      <div style="color:${cat.color}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+    </div>`
+  ).join('');
+  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-grammar${n}-list')" style="border-right-color:var(--text-primary)">
+    <div class="ls-cat-ico" style="background:var(--card-soft)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="12" y1="8" x2="16" y2="8"/><line x1="10" y1="12" x2="16" y2="12"/><line x1="12" y1="16" x2="16" y2="16"/></svg></div>
+    <div class="ls-cat-info"><div class="ls-cat-name">القواعد</div><div class="ls-cat-count">${L.grammarSummary}</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--card-soft)"><div class="ls-cat-bar-f" style="width:100%;background:#111827;opacity:.15"></div></div></div></div>
+    <div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
+  </div>`;
+  html += `<div class="ls-cat-card" onclick="vibe();goTo('s-rd${n}-menu')" style="border-right-color:#06b6d4">
+    <div class="ls-cat-ico" style="background:#ecfeff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></div>
+    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#0891b2">القراءة</div><div class="ls-cat-count">${L.readingSummary}</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#cffafe"><div class="ls-cat-bar-f" style="width:100%;background:#06b6d4;opacity:.3"></div></div></div></div>
+    <div style="color:#06b6d4"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+  </div>`;
+  html += `<div class="ls-cat-card" onclick="vibe(); lessonStartArtikel(${n})" style="border-right-color:#8b5cf6">
+    <div class="ls-cat-ico" style="background:#f3e8ff"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#7c3aed">Artikel Challenge</div><div class="ls-cat-count">اختبار ذكي — der / die / das</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#f3e8ff"><div class="ls-cat-bar-f" style="width:100%;background:#8b5cf6;opacity:.3"></div></div></div></div>
+    <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+  </div>`;
+  html += `<div class="ls-cat-card" onclick="vibe(); bookQuizStart(${n})" style="border-right-color:#f59e0b">
+    <div class="ls-cat-ico" style="background:var(--tint-orange)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+    <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${L.bookQuiz.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
+    <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
+  </div>`;
+  document.getElementById(`ls${n}-cats-container`).innerHTML = html;
+}
+
+function lessonOpenCategory(n, catKey) {
+  currentCatSource = 'lesson' + n;
+  lastCatsScreen = `s-lesson${n}-cats`;
+  openCategory(catKey);
+}
+
+function lessonStartArtikel(n) {
+  currentCatSource = 'lesson' + n;
+  lastCatsScreen = `s-lesson${n}-cats`;
+  startArtikelChallenge();
+}
+
+function lessonGrammarOpen(n, idx) {
+  grCurrent = LESSON_PAGES[n].grammar[idx];
+  _grBackScreen = `s-grammar${n}-list`;
+  document.getElementById('gr-screen-title').textContent = grCurrent.title;
+  var h = '';
+  grCurrent.sections.forEach(function(sec) {
+    h += '<div class="gr-card">';
+    h += '<span class="gr-tag">' + sec.tag + '</span>';
+    h += '<div class="gr-title">' + sec.title + '</div>';
+    if(sec.content) h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
+    if(sec.rules) {
+      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
+      sec.rules.forEach(function(r) {
+        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
+        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
+      });
+      h += '</div>';
+    }
+    if(sec.table) {
+      h += '<table class="gr-table"><thead><tr>';
+      sec.table.headers.forEach(function(hdr){ h += '<th>' + hdr + '</th>'; });
+      h += '</tr></thead><tbody>';
+      sec.table.rows.forEach(function(row){
+        h += '<tr>'; row.forEach(function(cell){ h += '<td>' + cell + '</td>'; }); h += '</tr>';
+      });
+      h += '</tbody></table>';
+    }
+    if(sec.note) h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
+    h += '</div>';
+  });
+  document.getElementById('gr-body').innerHTML = h;
+  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo(`s-grammar${n}-list`); };
+  goTo('s-grammar');
+}
+
+function lessonReadingOpen(n, textIdx) {
+  const item = LESSON_PAGES[n].reading[textIdx];
+  if(!item) return;
+  _rdActiveDlg = [item];
+  _rdDlgTitle = '📖 نص ' + item.scene + ' — ' + item.title;
+  _rdBackScreen = `s-rd${n}-menu`;
+  rdOpen();
+}
+
+// ── Book quiz ──
+function bookQuizStart(n) {
+  bookQuizState.step[n] = Object.keys(bookQuizState.answers[n]).length < LESSON_PAGES[n].bookQuiz.length ? Object.keys(bookQuizState.answers[n]).length : 0;
+  bookQuizRender(n);
+  goTo(`s-bookquiz${n}`);
+}
+
+function bookQuizRender(n) {
+  const total = LESSON_PAGES[n].bookQuiz.length;
+  if(Object.keys(bookQuizState.answers[n]).length === total) { bookQuizShowScore(n); return; }
+  while(bookQuizState.step[n] < total && bookQuizState.answers[n][bookQuizState.step[n]] !== undefined) bookQuizState.step[n]++;
+  if(bookQuizState.step[n] >= total) { bookQuizShowScore(n); return; }
+  bookQuizRenderStep(n, bookQuizState.step[n]);
+}
+
+function bookQuizRenderStep(n, idx) {
+  const total = LESSON_PAGES[n].bookQuiz.length;
+  const q = LESSON_PAGES[n].bookQuiz[idx];
+  const pct = Math.round((idx / total) * 100);
+  document.getElementById(`bq${n}-progfill`).style.width = pct + '%';
+  document.getElementById(`bq${n}-counter`).textContent = `${idx + 1} / ${total}`;
+  document.getElementById(`bq${n}-next-btn`).style.display = 'none';
+  const answered = bookQuizState.answers[n][idx] !== undefined;
+  const ans = bookQuizState.answers[n][idx];
+  let optsHtml = q.opts.map(o => {
+    let cls = 'bq-opt';
+    if(answered){ if(o===q.a) cls+=' cor'; else if(o===ans&&ans!==q.a) cls+=' wrg'; }
+    return `<button class="${cls}" onclick="bookQuizAnswer(${n},${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
+  }).join('');
+  const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
+  document.getElementById(`bq${n}-body`).innerHTML = `<div class="bq-card fade-up">
+    <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
+    <div class="bq-q">${bidiFix(q.q)}</div>
+    <div class="bq-opts">${optsHtml}</div>
+    ${fbHtml}
+  </div>`;
+  if(answered) {
+    const nextBtn = document.getElementById(`bq${n}-next-btn`);
+    nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
+    nextBtn.style.display = 'block';
+  }
+}
+
+function bookQuizAnswer(n, idx, chosen, correct) {
+  if(bookQuizState.answers[n][idx] !== undefined) return;
+  bookQuizState.answers[n][idx] = chosen;
+  saveState();
+  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
+  bookQuizRenderStep(n, idx);
+}
+
+function bookQuizNext(n) {
+  const total = LESSON_PAGES[n].bookQuiz.length;
+  bookQuizState.step[n]++;
+  if(bookQuizState.step[n] >= total) bookQuizShowScore(n);
+  else { bookQuizRenderStep(n, bookQuizState.step[n]); _resetScroll(`bq${n}-body`); }
+}
+
+function bookQuizShowScore(n) {
+  const total = LESSON_PAGES[n].bookQuiz.length;
+  const correct = Object.entries(bookQuizState.answers[n]).filter(([i,a])=>a===LESSON_PAGES[n].bookQuiz[i]?.a).length;
+  const wrong = total - correct;
+  const pct = Math.round(correct / total * 100);
+  document.getElementById(`bq${n}-progfill`).style.width = '100%';
+  document.getElementById(`bq${n}-counter`).textContent = `${total} / ${total}`;
+  document.getElementById(`bq${n}-next-btn`).style.display = 'none';
+  document.getElementById(`bq${n}-body`).innerHTML = `<div class="bq-score-box fade-up">
+    <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
+    <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
+    <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
+    <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
+      <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
+        <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
+        <div style="font-size:12px;font-weight:700;color:#166534">إجابة صح ✅</div>
+      </div>
+      <div style="text-align:center;background:#fee2e2;border-radius:14px;padding:12px 20px">
+        <div style="font-size:28px;font-weight:900;color:#991b1b">${wrong}</div>
+        <div style="font-size:12px;font-weight:700;color:#991b1b">إجابة غلط ❌</div>
+      </div>
+    </div>
+    <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bookQuizReset(${n})">ابدأ من أول وجديد 🔄</button>
+  </div>`;
+  bookQuizReport(n, LESSON_PAGES[n].bookQuiz, bookQuizState.answers[n]);
+}
+
+function bookQuizReset(n) {
+  bookQuizState.answers[n] = {};
+  bookQuizState.step[n] = 0;
+  saveState();
+  bookQuizRender(n);
+}
+
+// Called when a book-quiz score screen is shown (any lesson): analytics + the avatar's reaction
+function bookQuizReport(lesson, quiz, answers) {
+  try {
+    const total = quiz.length;
+    const correct = Object.entries(answers || {}).filter(([i, v]) => v === bqCorrectAnswer(quiz, i)).length;
+    const pct = total ? Math.round(correct / total * 100) : 0;
+    tzTrack('book_quiz_complete', { lesson, score_pct: pct, questions: total });
+    buddyQuizEnd(pct);
+  } catch(e) {}
+}
+
+// Open a lesson page (used by the "next lesson" buttons)
+function goToLesson(n) {
+  currentCatSource = 'lesson' + n;
+  appState.currentLesson = n;
+  window[`renderLesson${n}Cats`]();
+  goTo(`s-lesson${n}-cats`);
+  _resetScroll(`s-lesson${n}-cats`);
+}
+
+// Numbered names (openCategory7, nextBookQ7 …) are what the HTML onclick handlers and the test tools call
+for(let n = 2; n <= LESSON_COUNT; n++) window[`goToLesson${n}`] = () => goToLesson(n);
+for(const n of Object.keys(LESSON_PAGES).map(Number)) {
+  Object.assign(window, {
+    [`renderLesson${n}Cats`]: () => lessonRenderCats(n),
+    [`openCategory${n}`]: catKey => lessonOpenCategory(n, catKey),
+    [`startArtikelChallenge${n}`]: () => lessonStartArtikel(n),
+    [`grOpen${n}`]: idx => lessonGrammarOpen(n, idx),
+    [`rdOpenL${n}`]: textIdx => lessonReadingOpen(n, textIdx),
+    [`startBookQuiz${n}`]: () => bookQuizStart(n),
+    [`renderBookQuiz${n}`]: () => bookQuizRender(n),
+    [`renderBq${n}Step`]: idx => bookQuizRenderStep(n, idx),
+    [`ansBq${n}`]: (idx, chosen, correct) => bookQuizAnswer(n, idx, chosen, correct),
+    [`nextBookQ${n}`]: () => bookQuizNext(n),
+    [`showBq${n}FinalScore`]: () => bookQuizShowScore(n)
+  });
+}
+
 loadState();
 pruneStaleWords();
 applyTheme();
 if(document.getElementById('splash')) setTimeout(hideSplash, Math.max(400, 2500 - performance.now())); // شاشة البداية 2.5 ثانية
-// اختبارات الكتاب: نسجل النتيجة لما شاشة النتيجة تظهر (12 درس)
-[[1, 'showBqFinalScore', BOOK_QUIZ, () => bqAnswered], [2, 'showBq2FinalScore', BOOK_QUIZ2, () => bq2Answered], [3, 'showBq3FinalScore', BOOK_QUIZ3, () => bq3Answered],
- [4, 'showBq4FinalScore', BOOK_QUIZ4, () => bq4Answered], [5, 'showBq5FinalScore', BOOK_QUIZ5, () => bq5Answered], [6, 'showBq6FinalScore', BOOK_QUIZ6, () => bq6Answered],
- [7, 'showBq7FinalScore', BOOK_QUIZ7, () => bq7Answered], [8, 'showBq8FinalScore', BOOK_QUIZ8, () => bq8Answered], [9, 'showBq9FinalScore', BOOK_QUIZ9, () => bq9Answered],
- [10, 'showBq10FinalScore', BOOK_QUIZ10, () => bq10Answered], [11, 'showBq11FinalScore', BOOK_QUIZ11, () => bq11Answered], [12, 'showBq12FinalScore', BOOK_QUIZ12, () => bq12Answered]
-].forEach(([lesson, fn, quiz, answered]) => {
+// Lessons 1 and 2 keep their own book-quiz code, so their score screens are wrapped here to report the result
+[[1, 'showBqFinalScore', BOOK_QUIZ], [2, 'showBq2FinalScore', BOOK_QUIZ2]].forEach(([lesson, fn, quiz]) => {
   const orig = window[fn];
-  if(typeof orig !== 'function') return;
   window[fn] = function() {
     const r = orig.apply(this, arguments);
-    try {
-      const a = answered() || {}, total = quiz.length;
-      const correct = Object.entries(a).filter(([i, v]) => v === bqCorrectAnswer(quiz, i)).length;
-      tzTrack('book_quiz_complete', { lesson, score_pct: total ? Math.round(correct / total * 100) : 0, questions: total });
-      buddyQuizEnd(total ? Math.round(correct / total * 100) : 0);
-    } catch(e) {}
+    bookQuizReport(lesson, quiz, bookQuizState.answers[lesson]);
     return r;
   };
 });
