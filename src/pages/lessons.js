@@ -29,7 +29,7 @@ function renderLessonsList() {
   const feTotal = FINAL_EXAM.length;
   const feCorrect = Object.entries(feAnswered).filter(([i,a])=>a===FINAL_EXAM[i]?.a).length;
   const feDone = Object.keys(feAnswered).length === feTotal && feTotal>0;
-  html += `<div class="ls-cat-card" onclick="vibe(); goTo('s-final-exam-intro')" style="border-right-color:var(--text-primary);margin-top:8px">
+  if(feTotal) html += `<div class="ls-cat-card" onclick="vibe(); goTo('s-final-exam-intro')" style="border-right-color:var(--text-primary);margin-top:8px">
     <div class="ls-cat-ico" style="background:#fef9c3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
     <div class="ls-cat-info">
       <div class="ls-cat-name">امتحان تحديد المستوى 🎓</div>
@@ -38,11 +38,12 @@ function renderLessonsList() {
     </div>
     <div style="color:#b45309"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
   </div>`;
-  html += `<div class="ls-cat-card" onclick="vibe(); renderSummaryCats(); goTo('s-summary-cats')" style="border-right-color:#8b5cf6;margin-top:8px">
+  // Courses still being written have no exam or summary yet: their cards stay hidden until they do
+  if(SUMMARY_CATS.length) html += `<div class="ls-cat-card" onclick="vibe(); renderSummaryCats(); goTo('s-summary-cats')" style="border-right-color:#8b5cf6;margin-top:8px">
     <div class="ls-cat-ico" style="background:#f3e8ff;font-size:22px">📋</div>
     <div class="ls-cat-info">
       <div class="ls-cat-name">ملخص المستوى الشامل</div>
-      <div class="ls-cat-count">كل القواعد والمفردات في مرجع واحد — Grammatikübersicht</div>
+      <div class="ls-cat-count">كل القواعد والمفردات في مرجع واحد${COURSE.id === 'de' ? ' — Grammatikübersicht' : ''}</div>
     </div>
     <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
   </div>`;

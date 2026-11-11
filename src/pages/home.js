@@ -68,7 +68,7 @@ function refreshHome() {
     _hmLesson = n;
     const p = _hmLessonProg(n);
     $('hm-hero-lbl').textContent = lbl;
-    $('hm-hero-ttl').textContent = 'الدرس ' + n;
+    $('hm-hero-ttl').textContent = COURSE.id === 'de' ? 'الدرس ' + n : LESSONS[n - 1].title;
     $('hm-hero-sub').innerHTML = LESSONS[n - 1].topic + ' · <span style="white-space:nowrap">' + p.l + ' من ' + p.n + ' كلمة</span>';
     $('hm-hero-num').textContent = n;
     $('hm-hero-bar').style.width = p.p + '%';
