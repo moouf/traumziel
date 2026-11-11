@@ -35,20 +35,24 @@ function playSfx(type) {
 // IMPROVED TTS SYSTEM
 // ────────────────────────────────────────────
 let _ttsVoice = null;
-function _getBestGermanVoice() {
+// Preferred device voices per course, best first (used when a word has no recorded clip)
+const VOICE_PRIORITIES = {
+  de: ['Google Deutsch', 'Microsoft Katja', 'Microsoft Hedda', 'Microsoft Stefan', 'Anna', 'Petra', 'Markus', 'Yannick', 'Eddy'],
+  tr: ['Google Türkçe', 'Microsoft Emel', 'Microsoft Ahmet', 'Microsoft Tolga', 'Yelda', 'Cem'],
+  ja: ['Google 日本語', 'Microsoft Nanami', 'Microsoft Ayumi', 'Microsoft Haruka', 'Microsoft Ichiro', 'Kyoko', 'Otoya', 'O-Ren'],
+};
+/** The best installed voice for the active course's language, or null. */
+function _getBestVoice() {
   const voices = window.speechSynthesis.getVoices();
   if(!voices.length) return null;
-  const priorities = [
-    'Google Deutsch','Microsoft Katja','Microsoft Hedda','Microsoft Stefan',
-    'Anna','Petra','Markus','Yannick','Eddy',
-  ];
-  for(const name of priorities) {
+  for(const name of VOICE_PRIORITIES[COURSE.id] || []) {
     const v = voices.find(v => v.name.includes(name));
     if(v) return v;
   }
-  return voices.find(v => v.lang === 'de-DE') || voices.find(v => v.lang === 'de-AT') || voices.find(v => v.lang === 'de-CH') || voices.find(v => v.lang.startsWith('de')) || null;
+  const lang = COURSE.speechLang, base = lang.slice(0, 2);
+  return voices.find(v => v.lang === lang) || voices.find(v => v.lang.replace('_', '-').startsWith(base)) || null;
 }
-function _initVoices() { _ttsVoice = _getBestGermanVoice(); }
+function _initVoices() { _ttsVoice = _getBestVoice(); }
 if(window.speechSynthesis.onvoiceschanged !== undefined) {
   window.speechSynthesis.onvoiceschanged = _initVoices;
 }
@@ -159,11 +163,11 @@ function spk(text, lang) {
   function _doSpeak() {
     try {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang || 'de-DE';
+      u.lang = lang || COURSE.speechLang;
       u.rate = slow ? DEVICE_SLOW : 0.88;
       u.pitch = 1.0;
       if(!lang) {
-        const v = _getBestGermanVoice() || _ttsVoice;
+        const v = _getBestVoice() || _ttsVoice;
         if(v) u.voice = v;
       }
       window.speechSynthesis.speak(u);

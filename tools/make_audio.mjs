@@ -14,9 +14,11 @@ const RATE = '-8%';                       // slightly slower, for learners
 const FORMAT = 'audio-24khz-48kbitrate-mono-mp3';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// The app's code and data: every .js file under src/, read as one text
+// The app's code and the German data (src/data/de), read as one text. Other courses have their own audio.
 const srcDir = path.join(root, 'src');
-const source = fs.readdirSync(srcDir, { recursive: true }).map(String).filter(f => f.endsWith('.js')).sort()
+const isGermanOrShared = f => f.endsWith('.js') && (!f.startsWith('data/') || f.startsWith('data/de/') || !f.slice(5).includes('/'));
+const source = fs.readdirSync(srcDir, { recursive: true }).map(f => String(f).split(path.sep).join('/'))
+  .filter(isGermanOrShared).sort()
   .map(f => fs.readFileSync(path.join(srcDir, f), 'utf8')).join('\n');
 
 function sliceFn(sig) {                   // the function, from its signature to the first } at the start of a line

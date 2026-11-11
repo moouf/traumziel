@@ -1,8 +1,12 @@
-// Saving and loading progress in localStorage (all keys start with "de_").
+// Saving and loading progress in localStorage.
+// The profile (name, avatar, theme, sound) is shared by every course and keeps its original "de_" keys.
+// Progress is per course: "<course>_lrnW", "<course>_xp", … German is "de_", so existing progress is untouched.
 
 // ────────────────────────────────────────────
 // STORAGE & HELPERS
 // ────────────────────────────────────────────
+/** localStorage key for a piece of the active course's progress. */
+function progressKey(name) { return COURSE.id + '_' + name; }
 function loadState() {
   try {
     userName = localStorage.getItem('de_userName')||'';
@@ -10,16 +14,16 @@ function loadState() {
     userAvaCfg = JSON.parse(localStorage.getItem('de_ava_cfg') || 'null');
     if(userAvaCfg) userAvaCfg = avaFix(userAvaCfg);
     if(!((userAvatar >= 0 && userAvatar < AVATARS.length) || (userAvatar === AVA_CUSTOM && userAvaCfg))) userAvatar = -1;
-    lrnW = new Set(JSON.parse(localStorage.getItem('de_lrnW')||'[]'));
-    revW = new Set(JSON.parse(localStorage.getItem('de_revW')||'[]'));
-    hist = JSON.parse(localStorage.getItem('de_hist')||'[]');
-    wordStats = JSON.parse(localStorage.getItem('de_stats')||'{}');
-    xp = Number(localStorage.getItem('de_xp')||0);
+    lrnW = new Set(JSON.parse(localStorage.getItem(progressKey('lrnW'))||'[]'));
+    revW = new Set(JSON.parse(localStorage.getItem(progressKey('revW'))||'[]'));
+    hist = JSON.parse(localStorage.getItem(progressKey('hist'))||'[]');
+    wordStats = JSON.parse(localStorage.getItem(progressKey('stats'))||'{}');
+    xp = Number(localStorage.getItem(progressKey('xp'))||0);
     let s = localStorage.getItem('de_sound');
     soundEnabled = s===null ? true : (s==='true');
     themeMode = localStorage.getItem('de_theme') || 'light';
-    for(let n = 1; n <= LESSON_COUNT; n++) bookQuizState.answers[n] = JSON.parse(localStorage.getItem('de_bqa' + bookQuizSuffix(n)) || '{}');
-    feAnswered = JSON.parse(localStorage.getItem('de_fea')||'{}');
+    for(let n = 1; n <= LESSON_COUNT; n++) bookQuizState.answers[n] = JSON.parse(localStorage.getItem(progressKey('bqa' + bookQuizSuffix(n))) || '{}');
+    feAnswered = JSON.parse(localStorage.getItem(progressKey('fea'))||'{}');
   } catch(e) {
     userName=''; userAvatar=-1; userAvaCfg=null; lrnW=new Set(); revW=new Set(); hist=[]; wordStats={}; xp=0; soundEnabled=true; themeMode='light'; bqAnswered={}; bq2Answered={}; bq3Answered={}; bq4Answered={}; bq5Answered={}; bq6Answered={}; bq7Answered={}; bq8Answered={}; bq9Answered={}; bq10Answered={}; bq11Answered={}; bq12Answered={}; feAnswered={};
   }
@@ -29,14 +33,14 @@ function saveState() {
     if(userName) localStorage.setItem('de_userName',userName);
     localStorage.setItem('de_avatar', String(userAvatar));
     if(userAvaCfg) localStorage.setItem('de_ava_cfg', JSON.stringify(userAvaCfg));
-    localStorage.setItem('de_lrnW',JSON.stringify([...lrnW]));
-    localStorage.setItem('de_revW',JSON.stringify([...revW]));
-    localStorage.setItem('de_hist',JSON.stringify(hist));
-    localStorage.setItem('de_stats',JSON.stringify(wordStats));
-    localStorage.setItem('de_xp',xp);
+    localStorage.setItem(progressKey('lrnW'),JSON.stringify([...lrnW]));
+    localStorage.setItem(progressKey('revW'),JSON.stringify([...revW]));
+    localStorage.setItem(progressKey('hist'),JSON.stringify(hist));
+    localStorage.setItem(progressKey('stats'),JSON.stringify(wordStats));
+    localStorage.setItem(progressKey('xp'),xp);
     localStorage.setItem('de_sound',soundEnabled);
-    for(let n = 1; n <= LESSON_COUNT; n++) localStorage.setItem('de_bqa' + bookQuizSuffix(n), JSON.stringify(bookQuizState.answers[n]));
-    localStorage.setItem('de_fea',JSON.stringify(feAnswered));
+    for(let n = 1; n <= LESSON_COUNT; n++) localStorage.setItem(progressKey('bqa' + bookQuizSuffix(n)), JSON.stringify(bookQuizState.answers[n]));
+    localStorage.setItem(progressKey('fea'),JSON.stringify(feAnswered));
     localStorage.setItem('de_theme', themeMode);
     if(!_tzApplying) {
       localStorage.setItem('de_updatedAt', String(Date.now()));

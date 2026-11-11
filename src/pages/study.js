@@ -36,9 +36,11 @@ function renderCard() {
   // ── FRONT: Arabic meaning (big) + German word (pill) ──
   document.getElementById('fmean').textContent=w.ar;
   document.getElementById('fword').textContent=w.de;
+  showWordReading('fword-rd', w);
 
   // ── BACK: German word big + Arabic below it ──
   document.getElementById('bword').textContent=w.de;
+  showWordReading('bword-rd', w);
   document.getElementById('bword-ar').textContent=w.ar;
 
   if(w.conj && w.conj.length) {

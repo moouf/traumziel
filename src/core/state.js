@@ -3,7 +3,7 @@
 
 // Book-quiz progress for every lesson: answers[n] = { questionIndex: chosenOption }, step[n] = question on screen.
 // The older per-lesson globals (bqAnswered, bq2Answered … bq12Step) stay available as live aliases of this store.
-const LESSON_COUNT = 12;
+const LESSON_COUNT = LESSONS.length;
 const bookQuizState = { answers: {}, step: {} };
 const bookQuizSuffix = n => (n === 1 ? '' : String(n)); // lesson 1 names carry no number (bqAnswered, de_bqa)
 for(let n = 1; n <= LESSON_COUNT; n++) {

@@ -4,11 +4,9 @@ function renderLessonsList() {
   const container = document.getElementById('lessons-list-container');
   const here = hmCurrentLesson(); // the avatar stands on this one
   let html = '';
-  // Per-lesson word lists; topic name and accent colour come from PD_LESSONS (single source of truth)
-  const LESSON_WORDS = [W, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12];
   const ACCENT_TINT = { '#6366f1': '#e0e7ff', '#ec4899': '#fce7f3', '#10b981': '#d1fae5', '#0ea5e9': '#e0f2fe', '#f59e0b': '#fef3c7' };
-  for(let i = 1; i <= LESSON_WORDS.length; i++) {
-    const words = LESSON_WORDS[i - 1], [topic, color] = PD_LESSONS[i - 1];
+  for(let i = 1; i <= LESSONS.length; i++) {
+    const { words, topic, color, title } = LESSONS[i - 1];
     const totalW = words.length, learnedW = words.filter(w => lrnW.has(w.de)).length;
     const pct = totalW ? Math.round(learnedW / totalW * 100) : 0;
     const countText = `${topic} · ${totalW} كلمة`;
@@ -18,7 +16,7 @@ function renderLessonsList() {
       ${i === here ? `<div class="ls-here${avaRound() ? ' round' : ''}" aria-hidden="true">${avaFigure('wave')}</div><span class="ls-here-tag">انت هنا</span>` : ''}
       <div class="ls-cat-ico" style="background:${iconBg}; font-size: 20px; font-weight: 900; color:${iconColor}">${i}</div>
       <div class="ls-cat-info">
-        <div class="ls-cat-name">Lesson ${i}</div>
+        <div class="ls-cat-name">${title}</div>
         <div class="ls-cat-count">${countText}</div>
         <div class="ls-cat-prog">
           <div class="ls-cat-bar"><div class="ls-cat-bar-f" style="width:${pct}%;background:${color}"></div></div>
@@ -61,6 +59,7 @@ function openLesson(num, from) {
   _lessonBack = (from === 's-profile' || from === 's-home') ? from : 's-lesson';
   if(_lessonBack !== 's-lesson') { const sc = document.querySelector('#' + from + ' .profbody, #' + from + ' .home-body'); _profScroll = sc ? sc.scrollTop : 0; }
   appState.currentLesson = num;
+  if(COURSE.id !== 'de') { courseOpenLesson(num); return; }
   if(num === 1) { currentCatSource='lesson1'; lastCatsScreen='s-lesson-cats'; goTo('s-lesson-cats'); }
   else if(num === 2) { currentCatSource='lesson2'; lastCatsScreen='s-lesson2-cats'; renderLesson2Cats(); goTo('s-lesson2-cats'); }
   else if(num === 3) { currentCatSource='lesson3'; lastCatsScreen='s-lesson3-cats'; renderLesson3Cats(); goTo('s-lesson3-cats'); }
@@ -203,7 +202,7 @@ function goToNextCat() {
 // Everything that differs between lessons lives in LESSON_PAGES; lessons 1 and 2 still have
 // their own code because their book quizzes have extra question types (spelling, speaking).
 // ────────────────────────────────────────────
-const LESSON_PAGES = {
+const LESSON_PAGES = COURSE.id !== 'de' ? {} : {
   3: { words: W3, cats: CATS3, bookQuiz: BOOK_QUIZ3, grammar: GR_DATA3, reading: _RD_L3,
        grammarSummary: '٣ قواعد — Artikel · Imperativ · Adjektiv',
        readingSummary: '٧ نصوص — مدن وفعاليات وفصول' },
@@ -281,8 +280,9 @@ function lessonStartArtikel(n) {
   startArtikelChallenge();
 }
 function lessonGrammarOpen(n, idx) {
-  grCurrent = LESSON_PAGES[n].grammar[idx];
-  _grBackScreen = `s-grammar${n}-list`;
+  const back = COURSE.id === 'de' ? `s-grammar${n}-list` : 's-course-list';
+  grCurrent = LESSONS[n - 1].grammar[idx];
+  _grBackScreen = back;
   document.getElementById('gr-screen-title').textContent = grCurrent.title;
   var h = '';
   grCurrent.sections.forEach(function(sec) {
@@ -294,6 +294,7 @@ function lessonGrammarOpen(n, idx) {
       h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
       sec.rules.forEach(function(r) {
         h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
+        if(r.rd) h += '<div class="gr-rd">' + r.rd + '</div>';
         h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
       });
       h += '</div>';
@@ -311,15 +312,15 @@ function lessonGrammarOpen(n, idx) {
     h += '</div>';
   });
   document.getElementById('gr-body').innerHTML = h;
-  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo(`s-grammar${n}-list`); };
+  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo(back); };
   goTo('s-grammar');
 }
 function lessonReadingOpen(n, textIdx) {
-  const item = LESSON_PAGES[n].reading[textIdx];
+  const item = LESSONS[n - 1].reading[textIdx];
   if(!item) return;
   _rdActiveDlg = [item];
   _rdDlgTitle = '📖 نص ' + item.scene + ' — ' + item.title;
-  _rdBackScreen = `s-rd${n}-menu`;
+  _rdBackScreen = COURSE.id === 'de' ? `s-rd${n}-menu` : 's-course-list';
   rdOpen();
 }
 // Open a lesson page (used by the "next lesson" buttons)

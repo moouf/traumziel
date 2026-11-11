@@ -37,7 +37,7 @@ function buddyQuizEnd(pct) {
 // Words answered correctly today: at 25, 50 and 100 (then every 50) the avatar appears to say it is proud of them
 function buddyCountWord(de) {
   const d = new Date(), day = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
-  let t = null; try { t = JSON.parse(localStorage.getItem('de_today') || 'null'); } catch(e) {}
+  let t = null; try { t = JSON.parse(localStorage.getItem(progressKey('today')) || 'null'); } catch(e) {}
   if(!t || t.d !== day || !Array.isArray(t.w)) t = { d: day, w: [], m: 0 };
   if(t.w.includes(de)) return;
   t.w.push(de);
@@ -45,7 +45,7 @@ function buddyCountWord(de) {
   if(n === dailyGoal()) setTimeout(() => buddySay('خلصت هدف النهارده! 🎯', `${wordsAr(n)} صح — عاش`, 'cheer', true), 350);
   else if(goal > t.m) setTimeout(() => buddySay('أنا مبسوط منك أوي! 🥳', `ذاكرت ${goal} كلمة النهارده`, 'cheer', true), 350);
   if(goal > t.m) t.m = goal;
-  try { localStorage.setItem('de_today', JSON.stringify(t)); } catch(e) {}
+  try { localStorage.setItem(progressKey('today'), JSON.stringify(t)); } catch(e) {}
   try { hmRenderGoal(); } catch(e) {}
 }
 (function() {

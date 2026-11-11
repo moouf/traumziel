@@ -1,12 +1,6 @@
 // Profile tab: progress dashboard, activity, and settings.
 
 // ── Profile: the dashboard ──
-const PD_LESSONS = [
-  ['التحيات والتعارف','#6366f1'], ['الهوايات والمهن','#ec4899'], ['المدينة والمواصلات','#10b981'],
-  ['الأكل والتسوق','#0ea5e9'], ['اليوم والعيلة','#f59e0b'], ['وقت الفراغ والمطعم','#ec4899'],
-  ['العمل والبنك','#0ea5e9'], ['الصحة والجسم','#10b981'], ['السكن والأثاث','#6366f1'],
-  ['الشغل والجامعة','#0ea5e9'], ['اللبس والتسوق','#ec4899'], ['الإجازة والسفر','#0ea5e9']
-];
 const PD_SESSION_TYPES = {
   wrong:['🔁','مراجعة الأخطاء'], learned_sel:['📚','مراجعة كلمات'], cat_quiz:['📝','اختبار قسم'],
   artikel:['🎯','تحدي الأدوات'], artikel_challenge:['🎯','تحدي الأدوات'], new:['✏️','اختبار كلمات'],
@@ -51,8 +45,7 @@ function renderProf() {
   const qN = hist.reduce((a, h) => a + (h.c || 0), 0);
   $('pd-acc').textContent = qN ? Math.round(hist.reduce((a, h) => a + (h.s || 0) * (h.c || 0), 0) / qN) + '%' : '—';
   $('pn-s').textContent = hist.length;
-  const bqs = [[BOOK_QUIZ,bqAnswered],[BOOK_QUIZ2,bq2Answered],[BOOK_QUIZ3,bq3Answered],[BOOK_QUIZ4,bq4Answered],[BOOK_QUIZ5,bq5Answered],[BOOK_QUIZ6,bq6Answered],
-               [BOOK_QUIZ7,bq7Answered],[BOOK_QUIZ8,bq8Answered],[BOOK_QUIZ9,bq9Answered],[BOOK_QUIZ10,bq10Answered],[BOOK_QUIZ11,bq11Answered],[BOOK_QUIZ12,bq12Answered]];
+  const bqs = LESSONS.map(l => [l.bookQuiz || [], bookQuizState.answers[l.n] || {}]);
   $('pd-bq').textContent = bqs.filter(([q, a]) => q.length && Object.keys(a || {}).length >= q.length).length + ' / ' + bqs.length;
   const feN = Object.keys(feAnswered || {}).length, feT = FINAL_EXAM.length;
   $('pd-fe').textContent = feN >= feT && feT ? Math.round(FINAL_EXAM.filter((q, i) => feAnswered[i] === q.a).length / feT * 100) + '%'
@@ -81,9 +74,9 @@ function renderProf() {
   }
 
   // Progress through the lessons
-  const LW = [W,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12];
+  const LW = LESSONS.map(l => l.words);
   let done = 0;
-  $('pd-lessons').innerHTML = PD_LESSONS.map(([title, color], i) => {
+  $('pd-lessons').innerHTML = LESSONS.map(({ topic: title, color }, i) => {
     const arr = LW[i] || [], n = arr.length, l = arr.filter(w => lrnW.has(w.de)).length;
     const p = n ? Math.round(l / n * 100) : 0, ok = n && l >= n;
     if(ok) done++;

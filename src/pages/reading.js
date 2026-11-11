@@ -1,6 +1,6 @@
 // Reading: dialogues with tap-to-translate words and read-aloud.
 
-var _rdW="",_rdTmr=null,_rdPlaying=false,_rdAllTokens=[],_rdActiveDlg=_RD,_rdDlgTitle="محادثة ١ — التحيات",_rdBackScreen='s-rd-menu';
+var _rdW="",_rdTmr=null,_rdPlaying=false,_rdAllTokens=[],_rdActiveDlg=[],_rdDlgTitle="محادثة ١ — التحيات",_rdBackScreen='s-rd-menu';
 function rdOpenDlg(n){
   _rdActiveDlg=(n===2)?_RD2:_RD;
   _rdDlgTitle=(n===2)?"محادثة ٢ — التعارف الرسمي":"محادثة ١ — التحيات";
@@ -27,6 +27,7 @@ function rdOpen(){
   }, 800);
   _rdActiveDlg.forEach(function(sc){
     h+='<div class="rd-scene">مشهد '+sc.scene+'</div>';
+    if(sc.audio) h+=bookTrackButton(sc.audio); // the textbook's own recording of this text
     sc.lines.forEach(function(ln){
       var tokens=ln.tokens||ln.de.split(" ").map(function(w){return {t:w,ar:"—"};});
       var tHtml=tokens.map(function(tk){
@@ -37,7 +38,7 @@ function rdOpen(){
         var sa=tk.ar.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
         return '<button class="'+cls+'" id="rdt'+gi+'" onclick="rdTap(this,\''+st+'\',\''+sa+'\',event)" type="button">'+tk.t+'</button>';
       }).join(" ");
-      h+='<div class="rd-line"><div class="rd-spk">'+ln.spk+'</div><div class="rd-de">'+tHtml+'</div><div class="rd-ar">'+ln.ar+'</div></div>';
+      h+='<div class="rd-line"><div class="rd-spk">'+ln.spk+'</div><div class="rd-de">'+tHtml+'</div>'+(ln.rd?'<div class="rd-rd" dir="ltr">'+ln.rd+'</div>':'')+'<div class="rd-ar">'+ln.ar+'</div></div>';
       lineIdx++;
     });
   });
@@ -64,8 +65,8 @@ function rdSpeak(){
   var slow=_spkSlow;
   function viaDevice(){
     var u=new SpeechSynthesisUtterance(_rdW);
-    u.lang="de-DE"; u.rate=slow?DEVICE_SLOW:0.85; u.pitch=1.05;
-    var v=_getBestGermanVoice()||_ttsVoice;
+    u.lang=COURSE.speechLang; u.rate=slow?DEVICE_SLOW:0.85; u.pitch=1.05;
+    var v=_getBestVoice()||_ttsVoice;
     if(v) u.voice=v;
     window.speechSynthesis.speak(u);
   }
@@ -105,8 +106,8 @@ function rdPlayFrom(startIdx){
     function done(){if(_rdPlaying)_rdTmr=setTimeout(nxt,400);}
     function viaDevice(){
       var u=new SpeechSynthesisUtterance(text);
-      u.lang="de-DE"; u.rate=1.0; u.pitch=1.05;
-      var v=_getBestGermanVoice()||_ttsVoice;
+      u.lang=COURSE.speechLang; u.rate=1.0; u.pitch=1.05;
+      var v=_getBestVoice()||_ttsVoice;
       if(v) u.voice=v;
       u.onend=done;
       window.speechSynthesis.speak(u);

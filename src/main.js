@@ -22,14 +22,16 @@ pruneStaleWords();
 applyTheme();
 if(document.getElementById('splash')) setTimeout(hideSplash, Math.max(400, 2500 - performance.now())); // the splash screen stays for 2.5 seconds
 // Lessons 1 and 2 keep their own book-quiz code, so their score screens are wrapped here to report the result
-[[1, 'showBqFinalScore', BOOK_QUIZ], [2, 'showBq2FinalScore', BOOK_QUIZ2]].forEach(([lesson, fn, quiz]) => {
-  const orig = window[fn];
-  window[fn] = function() {
-    const r = orig.apply(this, arguments);
-    bookQuizReport(lesson, quiz, bookQuizState.answers[lesson]);
-    return r;
-  };
-});
+if(COURSE.id === 'de') {
+  [[1, 'showBqFinalScore', BOOK_QUIZ], [2, 'showBq2FinalScore', BOOK_QUIZ2]].forEach(([lesson, fn, quiz]) => {
+    const orig = window[fn];
+    window[fn] = function() {
+      const r = orig.apply(this, arguments);
+      bookQuizReport(lesson, quiz, bookQuizState.answers[lesson]);
+      return r;
+    };
+  });
+}
 (function() { const v = document.getElementById('app-ver'); if(v) v.textContent = /^__/.test(window.APP_VERSION || '') ? 'تجريبي' : window.APP_VERSION; })();
 if(!userName) {
   renderAvaGrid('wlc-ava', _wlcAva, 'pickWelcomeAva');

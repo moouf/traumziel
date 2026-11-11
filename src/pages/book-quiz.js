@@ -126,7 +126,7 @@ function renderBqSpell(idx, q, bodyId, nextBtnId, quizKey) {
     ? `<div class="bq-feedback ${savedAns===word?'bq-fb-cor':'bq-fb-wrg'}">${savedAns===word?'✅ صح! '+word:'❌ الصحيح: '+word}</div>`
     : '';
 
-  const specKeys = ['ä','ö','ü','ß','Ä','Ö','Ü'].map(k =>
+  const specKeys = COURSE.specialKeys.map(k =>
     `<button class="spell-spec-key" onclick="insertBqSpecialChar('${k}','${quizKey}',${idx})">${k}</button>`
   ).join('');
 
@@ -510,25 +510,29 @@ window.ansBookQ = function(idx, chosen, correct, btn) {
   }
 };
 // ── Book quiz ──
+// One engine for every lesson that has no special question types (German lessons 3–12, all of Turkish and Japanese).
+// German lessons keep their own screen per lesson (ids "bq<n>-…"); the other courses share one screen ("bqc-…").
+function bookQuizOf(n) { return (LESSONS[n - 1] || {}).bookQuiz || []; }
+function bookQuizEl(n, part) { return document.getElementById(COURSE.id === 'de' ? `bq${n}-${part}` : `bqc-${part}`); }
 function bookQuizStart(n) {
-  bookQuizState.step[n] = Object.keys(bookQuizState.answers[n]).length < LESSON_PAGES[n].bookQuiz.length ? Object.keys(bookQuizState.answers[n]).length : 0;
+  bookQuizState.step[n] = Object.keys(bookQuizState.answers[n]).length < bookQuizOf(n).length ? Object.keys(bookQuizState.answers[n]).length : 0;
   bookQuizRender(n);
-  goTo(`s-bookquiz${n}`);
+  goTo(COURSE.id === 'de' ? `s-bookquiz${n}` : 's-course-bq');
 }
 function bookQuizRender(n) {
-  const total = LESSON_PAGES[n].bookQuiz.length;
+  const total = bookQuizOf(n).length;
   if(Object.keys(bookQuizState.answers[n]).length === total) { bookQuizShowScore(n); return; }
   while(bookQuizState.step[n] < total && bookQuizState.answers[n][bookQuizState.step[n]] !== undefined) bookQuizState.step[n]++;
   if(bookQuizState.step[n] >= total) { bookQuizShowScore(n); return; }
   bookQuizRenderStep(n, bookQuizState.step[n]);
 }
 function bookQuizRenderStep(n, idx) {
-  const total = LESSON_PAGES[n].bookQuiz.length;
-  const q = LESSON_PAGES[n].bookQuiz[idx];
+  const total = bookQuizOf(n).length;
+  const q = bookQuizOf(n)[idx];
   const pct = Math.round((idx / total) * 100);
-  document.getElementById(`bq${n}-progfill`).style.width = pct + '%';
-  document.getElementById(`bq${n}-counter`).textContent = `${idx + 1} / ${total}`;
-  document.getElementById(`bq${n}-next-btn`).style.display = 'none';
+  bookQuizEl(n, 'progfill').style.width = pct + '%';
+  bookQuizEl(n, 'counter').textContent = `${idx + 1} / ${total}`;
+  bookQuizEl(n, 'next-btn').style.display = 'none';
   const answered = bookQuizState.answers[n][idx] !== undefined;
   const ans = bookQuizState.answers[n][idx];
   let optsHtml = q.opts.map(o => {
@@ -537,14 +541,15 @@ function bookQuizRenderStep(n, idx) {
     return `<button class="${cls}" onclick="bookQuizAnswer(${n},${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
   }).join('');
   const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
-  document.getElementById(`bq${n}-body`).innerHTML = `<div class="bq-card fade-up">
+  bookQuizEl(n, 'body').innerHTML = `<div class="bq-card fade-up">
     <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
+    ${q.audio ? bookTrackButton(q.audio) : ''}
     <div class="bq-q">${bidiFix(q.q)}</div>
     <div class="bq-opts">${optsHtml}</div>
     ${fbHtml}
   </div>`;
   if(answered) {
-    const nextBtn = document.getElementById(`bq${n}-next-btn`);
+    const nextBtn = bookQuizEl(n, 'next-btn');
     nextBtn.textContent = (idx + 1 >= total) ? 'عرض النتيجة 🏆' : 'التالي 🚀';
     nextBtn.style.display = 'block';
   }
@@ -557,20 +562,20 @@ function bookQuizAnswer(n, idx, chosen, correct) {
   bookQuizRenderStep(n, idx);
 }
 function bookQuizNext(n) {
-  const total = LESSON_PAGES[n].bookQuiz.length;
+  const total = bookQuizOf(n).length;
   bookQuizState.step[n]++;
   if(bookQuizState.step[n] >= total) bookQuizShowScore(n);
-  else { bookQuizRenderStep(n, bookQuizState.step[n]); _resetScroll(`bq${n}-body`); }
+  else { bookQuizRenderStep(n, bookQuizState.step[n]); _resetScroll(bookQuizEl(n, 'body').id); }
 }
 function bookQuizShowScore(n) {
-  const total = LESSON_PAGES[n].bookQuiz.length;
-  const correct = Object.entries(bookQuizState.answers[n]).filter(([i,a])=>a===LESSON_PAGES[n].bookQuiz[i]?.a).length;
+  const total = bookQuizOf(n).length;
+  const correct = Object.entries(bookQuizState.answers[n]).filter(([i,a])=>a===bookQuizOf(n)[i]?.a).length;
   const wrong = total - correct;
   const pct = Math.round(correct / total * 100);
-  document.getElementById(`bq${n}-progfill`).style.width = '100%';
-  document.getElementById(`bq${n}-counter`).textContent = `${total} / ${total}`;
-  document.getElementById(`bq${n}-next-btn`).style.display = 'none';
-  document.getElementById(`bq${n}-body`).innerHTML = `<div class="bq-score-box fade-up">
+  bookQuizEl(n, 'progfill').style.width = '100%';
+  bookQuizEl(n, 'counter').textContent = `${total} / ${total}`;
+  bookQuizEl(n, 'next-btn').style.display = 'none';
+  bookQuizEl(n, 'body').innerHTML = `<div class="bq-score-box fade-up">
     <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
     <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
@@ -586,7 +591,7 @@ function bookQuizShowScore(n) {
     </div>
     <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bookQuizReset(${n})">ابدأ من أول وجديد 🔄</button>
   </div>`;
-  bookQuizReport(n, LESSON_PAGES[n].bookQuiz, bookQuizState.answers[n]);
+  bookQuizReport(n, bookQuizOf(n), bookQuizState.answers[n]);
 }
 function bookQuizReset(n) {
   bookQuizState.answers[n] = {};

@@ -25,6 +25,7 @@ function spellEligible(w) {
   return !w.de.includes(' ') && w.de.length >= 3 && w.de.length <= 13;
 }
 function useSpellMode() {
+  if(!COURSE.features.spelling) return false;
   // Every 3rd question (qi % 3 === 1), use spell mode if eligible
   return qi % 3 === 1;
 }
@@ -50,7 +51,7 @@ function renderSpellQ(w) {
   const tilesHtml = spellShuffled.map((ch, i) =>
     `<button class="spell-tile" data-idx="${i}" onclick="vibe(10); tapSpellTile(${i})">${ch}</button>`
   ).join('');
-  const specKeys = ['ä','ö','ü','ß','Ä','Ö','Ü'].map(k =>
+  const specKeys = COURSE.specialKeys.map(k =>
     `<button class="spell-spec-key" onclick="insertSpecialChar('${k}')">${k}</button>`
   ).join('');
 
@@ -252,6 +253,7 @@ function renderQ() {
     <div style="background:var(--card-bg);border-radius:24px;padding:22px 20px 16px;text-align:center;box-shadow:0 12px 35px rgba(99,102,241,0.1);border-top:4px solid #6366f1">
       <div style="font-size:11px;font-weight:800;color:#6366f1;background:var(--bg-tint);display:inline-block;padding:4px 12px;border-radius:100px;margin-bottom:12px">🔤 ما معنى هذه الكلمة؟</div>
       <div style="font-size:32px;font-weight:900;color:var(--text-primary);direction:ltr;line-height:1.3;letter-spacing:.5px">${w.de}</div>
+      ${wordReading(w) ? `<div class="word-rd q-rd" dir="ltr">${wordReading(w)}</div>` : ''}
       ${imgHtml}
       <button type="button" class="slowbtn" style="margin-top:10px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spkWord(window._qWord))">🐢 اسمعها أبطأ</button>
     </div>

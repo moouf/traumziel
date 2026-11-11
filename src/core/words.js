@@ -7,9 +7,23 @@ function catProgress(arr, key) {
 }
 // Arabic word counts: one word / two words / 3 words / 11 words (each takes a different noun form)
 function wordsAr(n) { return n === 1 ? 'كلمة واحدة' : n === 2 ? 'كلمتين' : (n >= 3 && n <= 10) ? n + ' كلمات' : n + ' كلمة'; }
-function getActiveW()    { return currentCatSource==='lesson2'?W2:currentCatSource==='lesson3'?W3:currentCatSource==='lesson4'?W4:currentCatSource==='lesson5'?W5:currentCatSource==='lesson6'?W6:currentCatSource==='lesson7'?W7:currentCatSource==='lesson8'?W8:currentCatSource==='lesson9'?W9:currentCatSource==='lesson10'?W10:currentCatSource==='lesson11'?W11:currentCatSource==='lesson12'?W12:W; }
-function getActiveCATS() { return currentCatSource==='lesson2'?CATS2:currentCatSource==='lesson3'?CATS3:currentCatSource==='lesson4'?CATS4:currentCatSource==='lesson5'?CATS5:currentCatSource==='lesson6'?CATS6:currentCatSource==='lesson7'?CATS7:currentCatSource==='lesson8'?CATS8:currentCatSource==='lesson9'?CATS9:currentCatSource==='lesson10'?CATS10:currentCatSource==='lesson11'?CATS11:currentCatSource==='lesson12'?CATS12:CATS; }
-function getAllCATS()     { return [...CATS,...CATS2,...CATS3,...CATS4,...CATS5,...CATS6,...CATS7,...CATS8,...CATS9,...CATS10,...CATS11,...CATS12]; }
+/** The lesson whose category is open (currentCatSource is "lesson<n>"). */
+function activeLesson() {
+  const n = parseInt(String(currentCatSource || '').replace('lesson', ''), 10);
+  return LESSONS[(n || 1) - 1] || LESSONS[0];
+}
+function getActiveW()    { return activeLesson().words; }
+function getActiveCATS() { return activeLesson().cats; }
+function getAllCATS()     { return LESSONS.flatMap(l => l.cats); }
+/** How to read a word, for scripts that need it (Japanese kana and romaji): "せんせい · sensei", or "". */
+function wordReading(w) { return [w && w.rd, w && w.ro].filter(Boolean).join(' · '); }
+/** Fills (or hides) a reading line under a word. */
+function showWordReading(id, w) {
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.textContent = wordReading(w);
+  el.style.display = el.textContent ? '' : 'none';
+}
 function sh(a) { return [...a].sort(()=>Math.random()-.5); }
 function getDifficulty(de) {
   let st=wordStats[de];
@@ -74,8 +88,7 @@ function findQuizWord(de) {
   return (typeof quizW !== 'undefined' && quizW.find(x => x.de === de)) || fullWordPool().find(x => x.de === de);
 }
 function lessonArrOf(w) {
-  const L = [W, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12];
-  return L.find(a => a.some(x => x.de === w.de)) || (w.isVerb ? ALL_VERBS_EXTRA : getActiveW());
+  return LESSONS.map(l => l.words).find(a => a.some(x => x.de === w.de)) || (w.isVerb ? ALL_VERBS_EXTRA : getActiveW());
 }
 function dedupeWords(arr) {
   // The same word can appear in more than one lesson. Keep it once (preferring the copy that has a conjugation)
@@ -88,9 +101,9 @@ function dedupeWords(arr) {
   return [...m.values()];
 }
 function lessonWordPool() {
-  return dedupeWords([...W, ...W2, ...W3, ...W4, ...W5, ...W6, ...W7, ...W8, ...W9, ...W10, ...W11, ...W12]);
+  return dedupeWords(LESSONS.flatMap(l => l.words));
 }
 function fullWordPool() {
-  return dedupeWords([...W, ...W2, ...W3, ...W4, ...W5, ...W6, ...W7, ...W8, ...W9, ...W10, ...W11, ...W12, ...ALL_VERBS_EXTRA]);
+  return dedupeWords([...LESSONS.flatMap(l => l.words), ...ALL_VERBS_EXTRA]);
 }
 const VERB_EXTRA_KEYS = new Set(ALL_VERBS_EXTRA.map(v => v.de));

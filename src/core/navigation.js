@@ -18,7 +18,7 @@ function goTo(id) {
   document.getElementById(id).classList.add('on');
   const nav=document.getElementById('main-nav');
   
-  const hideNav=['s-study','s-quiz','s-artikel-challenge','s-lesson','s-lesson-cats','s-lesson2-cats','s-lesson3-cats','s-lesson4-cats','s-lesson5-cats','s-lesson6-cats','s-lesson7-cats','s-lesson8-cats','s-lesson9-cats','s-lesson10-cats','s-lesson11-cats','s-lesson12-cats','s-lesson-placeholder','s-catdetail','s-bookquiz','s-bookquiz2','s-bookquiz3','s-bookquiz4','s-bookquiz5','s-bookquiz6','s-bookquiz7','s-bookquiz8','s-bookquiz9','s-bookquiz10','s-bookquiz11','s-bookquiz12','s-rd','s-rd-menu','s-rd2-menu','s-rd3-menu','s-rd4-menu','s-rd5-menu','s-rd6-menu','s-rd7-menu','s-rd8-menu','s-rd9-menu','s-rd10-menu','s-rd11-menu','s-rd12-menu','s-grammar','s-grammar-list','s-grammar2-list','s-grammar3-list','s-grammar4-list','s-grammar5-list','s-grammar6-list','s-grammar7-list','s-grammar8-list','s-grammar9-list','s-grammar10-list','s-grammar11-list','s-grammar12-list','s-grammar-quiz','s-final-exam-intro','s-final-exam','s-summary-cats','s-summary-detail'];
+  const hideNav=['s-study','s-quiz','s-artikel-challenge','s-lesson','s-lesson-cats','s-lesson2-cats','s-lesson3-cats','s-lesson4-cats','s-lesson5-cats','s-lesson6-cats','s-lesson7-cats','s-lesson8-cats','s-lesson9-cats','s-lesson10-cats','s-lesson11-cats','s-lesson12-cats','s-lesson-placeholder','s-catdetail','s-bookquiz','s-bookquiz2','s-bookquiz3','s-bookquiz4','s-bookquiz5','s-bookquiz6','s-bookquiz7','s-bookquiz8','s-bookquiz9','s-bookquiz10','s-bookquiz11','s-bookquiz12','s-rd','s-rd-menu','s-rd2-menu','s-rd3-menu','s-rd4-menu','s-rd5-menu','s-rd6-menu','s-rd7-menu','s-rd8-menu','s-rd9-menu','s-rd10-menu','s-rd11-menu','s-rd12-menu','s-grammar','s-grammar-list','s-grammar2-list','s-grammar3-list','s-grammar4-list','s-grammar5-list','s-grammar6-list','s-grammar7-list','s-grammar8-list','s-grammar9-list','s-grammar10-list','s-grammar11-list','s-grammar12-list','s-grammar-quiz','s-final-exam-intro','s-final-exam','s-summary-cats','s-summary-detail','s-course-lesson','s-course-list','s-course-bq'];
   nav.style.display = hideNav.includes(id)?'none':'flex';
 
   if(id==='s-home'){refreshHome();document.querySelectorAll('#main-nav .bi')[0].classList.add('on');}
@@ -28,10 +28,12 @@ function goTo(id) {
   if(id==='s-compete'){cpRender();document.querySelectorAll('#main-nav .bi')[3].classList.add('on');}
   
   if(id==='s-lesson') renderLessonsList();
+  if(id==='s-course-lesson') courseRenderLesson();
+  if(id==='s-course-list') courseRenderList();
   if(id==='s-lesson-cats') renderLessonCats();
   const _lm = /^s-lesson(\d+)-cats$/.exec(id);
   const _ln = id === 's-lesson-cats' ? 1 : (_lm ? +_lm[1] : 0);
-  if(_ln) { try { localStorage.setItem('de_last_lesson', _ln); } catch(e) {} }
+  if(_ln) { try { localStorage.setItem(progressKey('last_lesson'), _ln); } catch(e) {} }
   if(_lm && typeof window['renderLesson'+_lm[1]+'Cats'] === 'function') window['renderLesson'+_lm[1]+'Cats']();
   if((id==='s-grammar' && _from!=='s-grammar-quiz') || id==='s-summary-detail' || id==='s-rd') _resetScroll(id);
   if(id==='s-grammar') { const _qb = document.getElementById('gr-quiz-btn'); if(_qb) _qb.parentElement.style.display = (grCurrent && grCurrent.quiz && grCurrent.quiz.length) ? '' : 'none'; }

@@ -39,3 +39,18 @@
 .art-die{background:#fce7f3;color:#9d174d}
 .art-das{background:#dcfce7;color:#166534}
 .cd-footer{padding:12px 16px 18px;flex-shrink:0;display:flex;gap:10px}
+
+/* Reading line under a word (Japanese kana + romaji) */
+.word-rd{font-size:14px;font-weight:700;color:var(--text-secondary);margin-top:4px;letter-spacing:.2px}
+.fword-rd{color:rgba(255,255,255,.85)}
+.q-rd{font-size:15px;margin-top:2px}
+.rd-rd{font-size:12px;color:var(--text-secondary);margin:2px 0 4px;font-weight:600}
+.gr-rd{font-size:12px;color:var(--text-secondary);direction:ltr;text-align:left;margin:-2px 0 4px}
+html[data-course="ja"] .fword,html[data-course="ja"] .bword{font-family:'Hiragino Sans','Yu Gothic','Noto Sans JP',sans-serif}
+
+/* The textbook's own recording (reading texts and listening questions) */
+.book-track{display:flex;align-items:center;gap:10px;width:100%;margin:6px 0 12px;padding:12px 14px;border:1.5px solid rgba(6,182,212,.35);border-radius:16px;background:#ecfeff;color:#0e7490;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.book-track-ico{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#06b6d4;color:#fff;font-size:12px}
+.book-track.on{background:#cffafe;border-color:#06b6d4}
+html[data-theme="dark"] .book-track{background:rgba(6,182,212,.12);color:#67e8f9;border-color:rgba(6,182,212,.4)}
+.ls-cat-num{font-size:10px;font-weight:800;color:var(--text-tertiary)}

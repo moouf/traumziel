@@ -1,10 +1,13 @@
 // Builds the release folder (dist/) from the readable sources.
 //
-//   index.html + src/styles/*.css + src/data/*.js + src/app.js  ->  dist/index.html
+//   index.html + src/styles/*.css + src/**/*.js  ->  dist/index.html
+//   src/data/<course>/*.js                       ->  dist/courses/<course>.js
 //
 // The stylesheets and scripts that index.html loads from src/ are merged, minified and
-// inlined, so the published page is a single file again (same offline and auto-update
-// behaviour as before) and none of the readable source is shipped.
+// inlined, so the published page is a single file (same offline and auto-update behaviour
+// as before) and none of the readable source is shipped. The scripts form two inline blocks:
+// everything up to src/courses.js, then the app code, because courses.js writes the active
+// course's <script src="courses/<id>.js"> between them and that data must load first.
 // A fresh version string is stamped into index.html and sw.js, which is what makes
 // installed copies pick up the new release on their own.
 //
@@ -13,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { transformSync } from 'esbuild';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,6 +32,7 @@ const STATIC_DIRS = [{ name: 'icons', required: true }, { name: 'audio', require
 /** Matches the local stylesheets and scripts that index.html loads during development. */
 const STYLE_TAG = /<link rel="stylesheet" href="(src\/[^"]+\.css)">\n?/g;
 const SCRIPT_TAG = /<script src="(src\/[^"]+\.js)"><\/script>\n?/g;
+const COURSE_REGISTRY = 'src/courses.js';
 
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
 const write = (rel, text) => fs.writeFileSync(path.join(out, rel), text);
@@ -97,9 +102,45 @@ function buildIndex(version) {
   if (!html.includes(VERSION_PLACEHOLDER)) throw new Error(`index.html: ${VERSION_PLACEHOLDER} placeholder missing`);
   html = minifyMarkup(html);
   html = inlineSources(html, STYLE_TAG, minifyCss, css => `<style>${css}</style>`, '</style');
-  html = inlineSources(html, SCRIPT_TAG, minifyScript, js => `<script>${js}</script>`, '</script');
+  // Split the script tags right after the course registry (see the header comment)
+  const cut = html.indexOf(`<script src="${COURSE_REGISTRY}"></script>`);
+  if (cut === -1) throw new Error(`index.html: ${COURSE_REGISTRY} tag missing`);
+  const cutEnd = html.indexOf('\n', cut) + 1;
+  const toScript = js => `<script>${js}</script>`;
+  html = inlineSources(html.slice(0, cutEnd), SCRIPT_TAG, minifyScript, toScript, '</script')
+    + inlineSources(html.slice(cutEnd), SCRIPT_TAG, minifyScript, toScript, '</script');
   if (/(?:href|src)="src\//.test(html)) throw new Error('index.html still references src/ after the build');
   return html.replaceAll(VERSION_PLACEHOLDER, version);
+}
+
+// ── Courses ──────────────────────────────────────────────────────────────────
+
+/** Reads COURSES from src/courses.js by running it with stand-ins for the browser objects it touches. */
+function readCourses() {
+  const sandbox = {
+    window: { APP_VERSION: VERSION_PLACEHOLDER },
+    localStorage: { getItem: () => null, setItem() {} },
+    document: { write() {}, documentElement: { setAttribute() {} } },
+    location: { reload() {} },
+  };
+  vm.runInNewContext(read(COURSE_REGISTRY) + '\n;this.__courses = COURSES;', sandbox);
+  return sandbox.__courses;
+}
+
+/** One merged, minified data file per course: dist/courses/<id>.js */
+function buildCourses() {
+  fs.mkdirSync(path.join(out, 'courses'), { recursive: true });
+  const sizes = [];
+  for (const course of Object.values(readCourses())) {
+    // A course still being written (no data folder yet) is skipped; one with some files missing is an error
+    if (!fs.existsSync(path.join(root, 'src/data', course.id))) { sizes.push(`${course.id} not written yet`); continue; }
+    const files = course.files.map(f => `src/data/${course.id}/${f}.js`);
+    const missing = files.filter(f => !fs.existsSync(path.join(root, f)));
+    if (missing.length) throw new Error(`course ${course.id}: missing ${missing.join(', ')}`);
+    write(`courses/${course.id}.js`, minifyScript(files.map(read).join('\n')));
+    sizes.push(`${course.id} ${Math.round(fs.statSync(path.join(out, 'courses', course.id + '.js')).size / 1024)} KB`);
+  }
+  return sizes.join(', ');
 }
 
 // ── Build ────────────────────────────────────────────────────────────────────
@@ -109,6 +150,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
 write('index.html', buildIndex(version));
+const courseSizes = buildCourses();
 
 const serviceWorker = read('sw.js');
 if (!serviceWorker.includes(VERSION_PLACEHOLDER)) throw new Error(`sw.js: ${VERSION_PLACEHOLDER} placeholder missing`);
@@ -123,4 +165,4 @@ for (const { name, required } of STATIC_DIRS) {
 }
 
 const kb = file => Math.round(fs.statSync(path.join(out, file)).size / 1024) + ' KB';
-console.log(`Traumziel build ${version} -> dist/  (index.html ${kb('index.html')}, cloud.js ${kb('cloud.js')}, sw.js ${kb('sw.js')})`);
+console.log(`Traumziel build ${version} -> dist/  (index.html ${kb('index.html')}, cloud.js ${kb('cloud.js')}, sw.js ${kb('sw.js')}; courses: ${courseSizes})`);

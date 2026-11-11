@@ -17,7 +17,7 @@ function _runSpeech(targetDe, onSuccess, onFail) {
   if (!SR) { onFail('no-api'); return; }
 
   const r = new SR();
-  r.lang = 'de-DE';
+  r.lang = COURSE.speechLang;
   r.interimResults = false;
   r.maxAlternatives = 5;
   r.continuous = false;

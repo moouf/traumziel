@@ -13,7 +13,7 @@ function getGermanGreeting() {
 // ── Home screen ──
 let _hmLesson = 1, _hmAllDone = false, _hmWord = null;
 function _hmLessonProg(n) {
-  const arr = [W,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12][n - 1] || [];
+  const arr = (LESSONS[n - 1] || {}).words || [];
   const l = arr.filter(w => lrnW.has(w.de)).length;
   return { n: arr.length, l: l, p: arr.length ? Math.round(l / arr.length * 100) : 0, done: arr.length > 0 && l >= arr.length };
 }
@@ -51,10 +51,10 @@ function refreshHome() {
   const learned = pool.filter(w => lrnW.has(w.de)).length;
 
   // Continue where you stopped: the last opened lesson if it is not finished, otherwise the first unfinished lesson
-  let last = 0; try { last = +localStorage.getItem('de_last_lesson') || 0; } catch(e) {}
+  let last = 0; try { last = +localStorage.getItem(progressKey('last_lesson')) || 0; } catch(e) {}
   let n = 0, lbl = '';
-  if(last >= 1 && last <= 12 && !_hmLessonProg(last).done) { n = last; lbl = 'كمّل من حيث وقفت'; }
-  else { for(let i = 1; i <= 12; i++) if(!_hmLessonProg(i).done) { n = i; break; } lbl = (last || learned) ? 'الدرس الجاي' : 'ابدأ رحلتك'; }
+  if(last >= 1 && last <= LESSONS.length && !_hmLessonProg(last).done) { n = last; lbl = 'كمّل من حيث وقفت'; }
+  else { for(let i = 1; i <= LESSONS.length; i++) if(!_hmLessonProg(i).done) { n = i; break; } lbl = (last || learned) ? 'الدرس الجاي' : 'ابدأ رحلتك'; }
   _hmAllDone = !n;
   if(_hmAllDone) {
     $('hm-hero-lbl').textContent = 'خلصت كل الدروس';
@@ -69,7 +69,7 @@ function refreshHome() {
     const p = _hmLessonProg(n);
     $('hm-hero-lbl').textContent = lbl;
     $('hm-hero-ttl').textContent = 'الدرس ' + n;
-    $('hm-hero-sub').innerHTML = PD_LESSONS[n - 1][0] + ' · <span style="white-space:nowrap">' + p.l + ' من ' + p.n + ' كلمة</span>';
+    $('hm-hero-sub').innerHTML = LESSONS[n - 1].topic + ' · <span style="white-space:nowrap">' + p.l + ' من ' + p.n + ' كلمة</span>';
     $('hm-hero-num').textContent = n;
     $('hm-hero-bar').style.width = p.p + '%';
     $('hm-hero-pct').textContent = p.p + '%';
@@ -96,15 +96,15 @@ function refreshHome() {
   $('hc-wrong').classList.toggle('off', !wrongN);
   $('hc-lrn-sub').textContent = lrnN ? `${wordsAr(lrnN)} اتعلمتها` : 'لسه ما اتعلمتش كلمات';
   $('hc-learned').classList.toggle('off', !lrnN);
-  let lesDone = 0; for(let i = 1; i <= 12; i++) if(_hmLessonProg(i).done) lesDone++;
-  $('hm-les-sub').textContent = lesDone ? `خلصت ${lesDone} من 12 درس` : '12 درس من الكتاب';
+  let lesDone = 0; for(let i = 1; i <= LESSONS.length; i++) if(_hmLessonProg(i).done) lesDone++;
+  $('hm-les-sub').textContent = lesDone ? `خلصت ${lesDone} من ${LESSONS.length} درس` : `${LESSONS.length} درس من الكتاب`;
   updateXPUI();
 }
 // The lesson the user is on right now (same rule as "continue where you stopped"): the last opened lesson if unfinished, otherwise the first unfinished one
 // ── Daily goal ──
 const GOAL_STEPS = [10, 20, 30, 50], GOAL_DEFAULT = 20, GOAL_RING_LEN = 2 * Math.PI * 18;
 function todayWordCount() { // written by buddyCountWord
-  try { const t = JSON.parse(localStorage.getItem('de_today') || 'null'); return t && t.d === todayKey() && Array.isArray(t.w) ? t.w.length : 0; } catch(e) { return 0; }
+  try { const t = JSON.parse(localStorage.getItem(progressKey('today')) || 'null'); return t && t.d === todayKey() && Array.isArray(t.w) ? t.w.length : 0; } catch(e) { return 0; }
 }
 function dailyGoal() {
   let g = 0; try { g = +localStorage.getItem('de_goal'); } catch(e) {}
@@ -130,8 +130,8 @@ function hmRenderGoal() {
   $('hm-goal-streak-n').textContent = streak;
 }
 function hmCurrentLesson() {
-  let last = 0; try { last = +localStorage.getItem('de_last_lesson') || 0; } catch(e) {}
-  if(last >= 1 && last <= 12 && !_hmLessonProg(last).done) return last;
-  for(let i = 1; i <= 12; i++) if(!_hmLessonProg(i).done) return i;
+  let last = 0; try { last = +localStorage.getItem(progressKey('last_lesson')) || 0; } catch(e) {}
+  if(last >= 1 && last <= LESSONS.length && !_hmLessonProg(last).done) return last;
+  for(let i = 1; i <= LESSONS.length; i++) if(!_hmLessonProg(i).done) return i;
   return 0;
 }
