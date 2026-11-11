@@ -1,9 +1,9 @@
-# يسجّل كل الكلام الألماني في التطبيق بصوت Thorsten (Piper) على الجهاز، من غير حساب ولا مفتاح.
-# محتاج: python -m venv + pip install piper-tts lameenc + ملفات الصوت de_DE-thorsten-high من Hugging Face.
-#   <python> tools/make_audio_piper.py <voice.onnx> --sample=out.mp3   عينة قصيرة للسمع، مش بتلمس audio/
-#   <python> tools/make_audio_piper.py <voice.onnx> --limit=20          كام مقطع للتجربة
-#   <python> tools/make_audio_piper.py <voice.onnx>                     الكل (بيكمّل من مكان ما وقف، وبيسجّل الجديد بس)
-# قايمة الكلام والمفاتيح جاية من tools/make_audio.mjs عشان تطابق اللي التطبيق بيدور عليه.
+# Records every German phrase in the app with the Thorsten voice (Piper) on this machine, with no account or key.
+# Needs: python -m venv + pip install piper-tts lameenc + the de_DE-thorsten-high voice files from Hugging Face.
+#   <python> tools/make_audio_piper.py <voice.onnx> --sample=out.mp3   a short sample to listen to, does not touch audio/
+#   <python> tools/make_audio_piper.py <voice.onnx> --limit=20          a few clips as a trial
+#   <python> tools/make_audio_piper.py <voice.onnx>                     everything (resumes where it stopped, records only what is new)
+# The phrase list and the keys come from tools/make_audio.mjs, so they match what the app looks for.
 import json, math, os, subprocess, sys, tempfile, time
 from array import array
 from pathlib import Path
@@ -12,9 +12,9 @@ import lameenc
 from piper import PiperVoice, SynthesisConfig
 
 FOLDER = 'thorsten1'     # لو غيرنا الصوت أو السرعة: فولدر جديد عشان الموبايلات ماتفضلش على القديم
-LENGTH_SCALE = 1.08      # أبطأ سنة عشان اللي بيتعلم
-SENTENCE_GAP = 0.25      # ثواني سكوت بين الجمل جوه نفس المقطع
-TAIL = 0.12              # سكوت صغير في الآخر عشان آخر حرف مايتقطعش
+LENGTH_SCALE = 1.08      # slightly slower, for learners
+SENTENCE_GAP = 0.25      # seconds of silence between sentences inside one clip
+TAIL = 0.12              # a short silence at the end so the last sound is not cut off
 BITRATE = 48
 
 SAMPLE = ['Guten Morgen!', 'das Buch', 'die Straße', 'Entschuldigung', 'Ich komme aus Ägypten.',

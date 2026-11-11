@@ -1,16 +1,16 @@
-// يسجّل كل الكلام الألماني في التطبيق مرة واحدة بصوت Seraphina من Azure ويحطه في audio/
-//   node tools/make_audio.mjs --list     يعرض عدد المقاطع والحروف بس (من غير مفتاح)
-//   node tools/make_audio.mjs            يسجّل (محتاج AZURE_SPEECH_KEY و AZURE_SPEECH_REGION)
-//   node tools/make_audio.mjs --limit=20 يسجّل 20 مقطع بس عشان نسمعهم الأول
-// لو وقف في النص شغّله تاني: بيكمّل من مكان ما وقف. ولو اتغيرت كلمات في التطبيق بيسجّل الجديد بس.
-// الكلام والمفتاح (tzClipKey) بيتحسبوا بنفس كود التطبيق، عشان التطبيق يلاقي المقطع الصح.
+// Records every German phrase in the app once with Azure's Seraphina voice and puts it in audio/
+//   node tools/make_audio.mjs --list     only prints the number of clips and characters (no key needed)
+//   node tools/make_audio.mjs            records (needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION)
+//   node tools/make_audio.mjs --limit=20 records only 20 clips so we can listen first
+// If it stops midway, run it again: it resumes where it stopped. If words change in the app, only the new ones are recorded.
+// The text and the key (tzClipKey) are computed with the app's own code, so the app finds the right clip.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const VOICE = 'de-DE-SeraphinaMultilingualNeural';
-const FOLDER = 'seraphina1';              // لو غيرنا الصوت أو السرعة: فولدر جديد عشان الموبايلات ماتفضلش على القديم
-const RATE = '-8%';                       // أبطأ سنة عشان اللي بيتعلم
+const FOLDER = 'seraphina1';              // if the voice or speed changes: use a new folder, so phones do not stay on the old clips
+const RATE = '-8%';                       // slightly slower, for learners
 const FORMAT = 'audio-24khz-48kbitrate-mono-mp3';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,14 +19,14 @@ const srcDir = path.join(root, 'src');
 const source = fs.readdirSync(srcDir, { recursive: true }).map(String).filter(f => f.endsWith('.js')).sort()
   .map(f => fs.readFileSync(path.join(srcDir, f), 'utf8')).join('\n');
 
-function sliceFn(sig) {                   // الدالة من أول توقيعها لحد أول } في أول السطر
+function sliceFn(sig) {                   // the function, from its signature to the first } at the start of a line
   const a = source.indexOf(sig);
   if (a < 0) throw new Error('not found in src/: ' + sig);
   return source.slice(a, source.indexOf('\n}\n', a) + 2);
 }
 const { ttsClean, tzClipKey } = new Function(`${sliceFn('function ttsClean(t) {')}\n${sliceFn('function tzClipKey(t) {')}\nreturn { ttsClean, tzClipKey };`)();
 
-function readArray(start) {               // بيقرا [...] كاملة، ومايتلخبطش من الأقواس جوه النصوص والتعليقات
+function readArray(start) {               // reads a complete [...] and is not confused by brackets inside strings and comments
   let i = start, depth = 0, q = '';
   for (; i < source.length; i++) {
     const c = source[i];
@@ -41,7 +41,7 @@ function readArray(start) {               // بيقرا [...] كاملة، وم�
 const data = {};
 for (const m of source.matchAll(/(?:const|var)\s+(W\d*|ALL_VERBS_EXTRA|BOOK_QUIZ\d*|FINAL_EXAM|_RD(?:2|_L\d+)?)\s*=\s*\[/g)) data[m[1]] = readArray(m.index + m[0].length - 1);
 
-// كل اللي التطبيق بينطقه فعلاً — نفس منطق spk و spkWord وباقي الشاشات
+// Everything the app actually speaks: the same logic as spk, spkWord and the other screens
 const texts = new Set();
 const add = t => { if (t) texts.add(ttsClean(t)); };
 for (const [name, arr] of Object.entries(data)) {
@@ -58,7 +58,7 @@ const items = [...texts].map(text => ({ text, key: tzClipKey(text) }));
 if (new Set(items.map(x => x.key)).size !== items.length) throw new Error('two texts got the same key');
 const chars = items.reduce((n, x) => n + x.text.length, 0);
 console.log(`${items.length} clips, ${chars} characters, voice ${VOICE}`);
-const exportTo = (process.argv.find(a => a.startsWith('--export=')) || '').slice(9); // قايمة المقاطع لـ tools/make_audio_piper.py
+const exportTo = (process.argv.find(a => a.startsWith('--export=')) || '').slice(9); // the clip list for tools/make_audio_piper.py
 if (exportTo) { fs.writeFileSync(exportTo, JSON.stringify(items)); process.exit(0); }
 if (process.argv.includes('--list')) process.exit(0);
 
@@ -78,7 +78,7 @@ function writeManifest() {
   return keys.length;
 }
 
-const limit = Number((process.argv.find(a => a.startsWith('--limit=')) || '').slice(8)) || Infinity; // --limit=20 يجرّب كام مقطع الأول
+const limit = Number((process.argv.find(a => a.startsWith('--limit=')) || '').slice(8)) || Infinity; // --limit=20 tries a few clips first
 const todo = items.filter(x => !fs.existsSync(fileOf(x.key))).slice(0, limit);
 console.log(`${items.length - todo.length} not needed now, ${todo.length} to record`);
 let delay = 250, done = 0, failed = 0, streak = 0;

@@ -1,16 +1,16 @@
 // Quick review with the avatar, shown when the app opens.
 
-// ═════════ مراجعة سريعة مع الأفتار: كل ما التطبيق يتفتح بيسأل 3–6 أسئلة من الكلمات اللي اتذاكرت قبل كده ═════════
-// "اتذاكرت" = في اتعلمتها (lrnW) أو محتاجة مراجعة (revW). الصح والغلط بيتحسبوا زي أي اختبار
+// ═════════ Quick review with the avatar: on every launch it asks 3–6 questions from words studied before ═════════
+// "Studied" = in learned (lrnW) or needs review (revW). Right and wrong answers count as in any quiz
 const RV_SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
-const RV_BUSY = /^s-(welcome|study|quiz|artikel-challenge|bookquiz\d*|final-exam|grammar-quiz|rd)$/; // مانقاطعش مذاكرة
+const RV_BUSY = /^s-(welcome|study|quiz|artikel-challenge|bookquiz\d*|final-exam|grammar-quiz|rd)$/; // do not interrupt a study session
 let _rv = null, _rvHiddenAt = 0;
 const rvEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 function rvPool() {
   try { return fullWordPool().filter(w => w.cat !== 'buchstaben' && w.ar && (lrnW.has(w.de) || revW.has(w.de))); } catch(e) { return []; }
 }
-// اختيارات غلط: من نفس القسم الأول، وبعدين نفس الدرس، وبعدين كل الكلمات
-// ومن غير أي كلمة معناها قريب (زي "مرحباً" و"مرحباً / أهلاً (رسمي)") عشان مايبقاش فيه إجابتين صح
+// Wrong options: from the same category first, then the same lesson, then all words
+// and never a word with a close meaning (such as the two "hello" entries, plain and formal), so there are never two correct answers
 const rvParts = s => String(s || '').replace(/\(.*?\)/g, '').split(/[\/،,]/).map(t => t.replace(/[!؟?.]/g, '').trim()).filter(Boolean);
 function rvOthers(w, key, n) {
   const arr = lessonArrOf(w), out = [], mine = rvParts(w.ar);
@@ -24,7 +24,7 @@ function rvBuild(w) {
   if(Math.random() < 0.5) return { w, type: 'ar2de', ans: w.de, opts: sh([w.de, ...rvOthers(w, 'de', 3)]) };
   return { w, type: 'de2ar', ans: w.ar, opts: sh([w.ar, ...rvOthers(w, 'ar', 3)]) };
 }
-function rvSay(html, pose) { // الأفتار واقف بيتكلم — pose: wave / idle / cheer / thumb
+function rvSay(html, pose) { // The standing avatar talks. pose: wave / idle / cheer / thumb
   document.getElementById('rv-bubble').innerHTML = html;
   const f = document.getElementById('rv-fig');
   f.innerHTML = avaFigure(pose); f.classList.toggle('round', avaRound());
@@ -35,7 +35,7 @@ function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w)
 function rvMaybeStart(tries) {
   tries = tries || 0;
   if(!userName || _rv) return;
-  if(cpIntroDue()) { // رسالة المنافسة بتظهر مرة واحدة: الفتحة دي ليها والمراجعة المرة الجاية
+  if(cpIntroDue()) { // The competition announcement is shown once: this launch belongs to it, the review comes next time
     if(!_tzCloudKnown && tries < 20) setTimeout(() => rvMaybeStart(tries + 1), 1500);
     if(!_tzCloudKnown || _tzCloudOn) return;
   }
@@ -43,11 +43,11 @@ function rvMaybeStart(tries) {
   const cur = document.querySelector('.sc.on');
   if(window.inQuiz || !cur || RV_BUSY.test(cur.id)) return;
   const pool = rvPool();
-  if(pool.length < 3) return; // لسه ماذاكرش كفاية
-  const n = Math.min(pool.length, 3 + Math.floor(Math.random() * 4)); // من 3 لـ 6
+  if(pool.length < 3) return; // has not studied enough yet
+  const n = Math.min(pool.length, 3 + Math.floor(Math.random() * 4)); // from 3 to 6
   _rv = { qs: sh(pool).slice(0, n).map(rvBuild), i: -1, score: 0, res: [] };
   const hi = sh(['عامل إيه النهارده؟', 'ازيك؟ عامل إيه؟', 'وحشتني! عامل إيه؟', 'أخبارك إيه؟'])[0];
-  // علامة التعجب تيجي في آخر الجملة: لو الاسم إنجليزي الجملة كلها شمال لليمين، ولو عربي يمين لشمال
+  // The exclamation mark goes at the end of the sentence: with a Latin-script name the whole phrase is left-to-right, with an Arabic one right-to-left
   const hello = /[؀-ۿ]/.test(userName) ? `Hallo ${rvEsc(userName)}!` : `<bdi dir="ltr">Hallo ${rvEsc(userName)}!</bdi>`;
   rvSay(`${hello} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave');
   document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
@@ -66,7 +66,7 @@ function rvNext() {
   document.getElementById('rv-body').innerHTML = rvDots() + qHtml
     + `<div class="qopts">${q.opts.map((o, k) => `<button class="qo" dir="${q.type === 'de2ar' ? 'rtl' : 'ltr'}" onclick="rvAnswer(this, ${k})">${rvEsc(o)}</button>`).join('')}</div><div class="qfb" id="rv-fb"></div>`
     + `<button class="ava-sheet-close" onclick="vibe(); rvClose()">كمّل بعدين</button>`;
-  if(q.type === 'de2ar') spkWord(q.w); // في الأسئلة التانية النطق بيقول الإجابة — بنقوله بعد ما يجاوب
+  if(q.type === 'de2ar') spkWord(q.w); // In the other question types the speech gives the answer away, so it is spoken after they answer
 }
 function rvAnswer(btn, k) {
   const q = _rv && _rv.qs[_rv.i];
@@ -105,12 +105,12 @@ function rvEnd() {
 function rvClose() {
   const el = document.getElementById('rv-sheet');
   if(el) el.classList.remove('on');
-  if(_rv && _rv.i >= 0) tzRefreshScreen(); // لو قفل في النص: الإجابات اتحفظت خلاص
+  if(_rv && _rv.i >= 0) tzRefreshScreen(); // If it is closed midway, the answers are already saved
   _rv = null;
   try { window.speechSynthesis.cancel(); } catch(e) {}
 }
 window.addEventListener('load', () => setTimeout(rvMaybeStart, 1200));
-// ولو رجع للتطبيق بعد غياب طويل (التطبيق كان في الخلفية) يعتبر فتحة جديدة
+// And coming back after a long absence (the app was in the background) counts as a new launch
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'hidden') _rvHiddenAt = Date.now();
   else if(_rvHiddenAt && Date.now() - _rvHiddenAt >= 30 * 60 * 1000) { _rvHiddenAt = 0; setTimeout(rvMaybeStart, 800); }

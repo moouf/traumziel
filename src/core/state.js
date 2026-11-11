@@ -31,14 +31,14 @@ const appState = {
 let quizW = [], qi = 0, qs = 0, qBad = [], quizSkips = 0;
 let revTab = 'wrong', flipTimer = null, audioDelayTimer = null;
 let userName = '', quizInserted = new Set();
-let userAvatar = -1; // رقم الأفتار (0-5) أو -1 لو ما اختارش
+let userAvatar = -1; // avatar number (0-5), or -1 if none was chosen
 let sessionXP = 0, sessionNewLearned = 0, sessionMovedToRev = 0;
 // spell state
 let spellShuffled = [], tileHistory = [], spellCurrentWord = '';
 let currentCatKey = null, currentSpkWord = '', currentSpkObj = null;
 window.inQuiz = false;
-// ── الأفتار بتاع المستخدم ──
-// userAvatar: ‎-1 مااختارش · 0–7 واحد من المرسومين (AVATARS) · 99 عمله بنفسه بالأداة (userAvaCfg — ده اللي ليه جسم)
+// ── The user's avatar ──
+// userAvatar: -1 not chosen · 0–7 one of the hand-drawn ones (AVATARS) · 99 made in the maker (userAvaCfg, the one with a body)
 const AVA_CUSTOM = 99;
 let userAvaCfg = null;
 var feAnswered = {}, feStep = 0;

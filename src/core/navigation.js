@@ -37,7 +37,7 @@ function goTo(id) {
   if(id==='s-grammar') { const _qb = document.getElementById('gr-quiz-btn'); if(_qb) _qb.parentElement.style.display = (grCurrent && grCurrent.quiz && grCurrent.quiz.length) ? '' : 'none'; }
   if(id==='s-bookquiz') { bqStep = Object.keys(bqAnswered).length < BOOK_QUIZ.length ? Object.keys(bqAnswered).length : 0; renderBookQuiz(); }
 }
-// الرجوع من شاشة الدرس: لو اتفتح من "حسابي" يرجع لحسابي (في نفس المكان)، غير كده لقائمة الدروس
+// Going back from a lesson screen: if it was opened from the profile, return to the profile (same scroll position), otherwise to the lessons list
 var _lessonBack = 's-lesson', _profScroll = 0;
 function tzRefreshScreen() {
   paintAva(document.getElementById('home-ava'));
@@ -50,8 +50,8 @@ function tzRefreshScreen() {
   else if(on.id === 's-lesson') renderLessonsList();
   else if(on.id === 's-compete') cpRender();
 }
-// ── اختصارات الكيبورد للاب توب ──
-// Space = اقلب الكارت · 1-4 = اختار إجابة · Enter = التالي · Esc = رجوع
+// ── Keyboard shortcuts for laptops ──
+// Space = flip the card · 1-4 = pick an answer · Enter = next · Esc = back
 document.addEventListener('keydown', function(e) {
   if(e.ctrlKey || e.metaKey || e.altKey) return;
   const t = e.target;

@@ -7,7 +7,7 @@ function showWelcomeStep(step) {
   document.getElementById('wlc-step-auth').style.display = step === 'auth' ? '' : 'none';
   document.getElementById('wlc-step-profile').style.display = step === 'profile' ? '' : 'none';
 }
-// فيه تسجيل دخول محفوظ على الجهاز؟ (أو راجع لسه من صفحة Google) — بنبص في مكان ما Firebase بيحفظ الجلسة من غير ما نستنى تحميله
+// Is there a saved sign-in on this device (or are we just back from the Google page)? We look where Firebase stores the session, without waiting for it to load
 function tzHasSavedSession() {
   return new Promise(res => {
     const done = v => { if(done.d) return; done.d = true; res(v); };
@@ -16,7 +16,7 @@ function tzHasSavedSession() {
     try { for(let i = 0; i < localStorage.length; i++) if(/^firebase:authUser:/.test(localStorage.key(i))) return done(true); } catch(e) {}
     try {
       const rq = indexedDB.open('firebaseLocalStorageDb');
-      rq.onupgradeneeded = () => { try { rq.transaction.abort(); } catch(e) {} done(false); };   // مفيش قاعدة — مانعملهاش احنا
+      rq.onupgradeneeded = () => { try { rq.transaction.abort(); } catch(e) {} done(false); };   // no database: do not create it ourselves
       rq.onerror = () => done(false);
       rq.onsuccess = () => {
         const db = rq.result;
@@ -30,10 +30,10 @@ function tzHasSavedSession() {
     } catch(e) { done(false); }
   });
 }
-// أول ما شاشة الترحيب تفتح: لو مسجل دخول نستنى بياناته (لوجو + تحميل)، غير كده نوري تسجيل الدخول على طول
+// When the welcome screen opens: if signed in, wait for their data (logo + loading), otherwise show sign-in straight away
 async function tzDecideWelcomeStart() {
   const saved = await tzHasSavedSession();
-  if(_wlcStep !== 'wait') return;                 // cloud.js سبقنا وقرر خلاص
+  if(_wlcStep !== 'wait') return;                 // cloud.js got there first and already decided
   if(!saved) { showWelcomeStep('auth'); return; }
   setTimeout(() => { if(_wlcStep === 'wait') showWelcomeStep(window.TZCloud ? 'auth' : 'profile'); }, 8000);
 }

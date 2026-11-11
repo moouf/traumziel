@@ -1,6 +1,6 @@
 /* Account sheet and update notices. */
 
-/* ══ الحسابات + التحديثات ══ */
+/* ══ Accounts + updates ══ */
 .wlc-steps{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
 .wlc-wait{min-height:180px;justify-content:center}
 .wlc-spinner{width:34px;height:34px;border-radius:50%;border:3.5px solid var(--border-tint);border-top-color:#6C3BC5;animation:tzspin .8s linear infinite}

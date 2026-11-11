@@ -1,8 +1,8 @@
 // Competition tab: podium, ranking, and the one-time announcement.
 
-// ═════════ المنافسة: ترتيب كل اللي عندهم حساب بالنقط (XP) ═════════
-// البيانات دي جاية من مستخدمين تانيين: الاسم لازم يعدي على rvEsc، والأفتار على avaFix (cpCfg) قبل الرسم
-const CP_MAX_AGE = 120000; // مانجيبش الترتيب من النت أكتر من مرة كل دقيقتين (كل مرة حوالي 12 قراءة من Firestore)
+// ═════════ Competition: everyone with an account, ranked by points (XP) ═════════
+// This data comes from other users: the name must pass through rvEsc and the avatar through avaFix (cpCfg) before drawing
+const CP_MAX_AGE = 120000; // Do not fetch the ranking more than once every two minutes (each fetch costs about 12 Firestore reads)
 let _cp = null, _cpLoading = false, _cpAfterAuth = false;
 function cpSignedIn() { return !!(window.TZCloud && TZCloud.user); }
 function cpCfg(e) {
@@ -15,7 +15,7 @@ function cpAva(e) {
   if(a) return `<span class="cp-ava" style="background:${a.bg}">${avaSVG(e.avatar)}</span>`;
   return `<span class="cp-ava cp-ava-txt">${rvEsc([...String(e.name || '؟')][0].toUpperCase())}</span>`;
 }
-// واقف على المنصة: اللي عمل أفتاره بالأداة بجسمه، والمرسوم بيظهر وشه في دايرة
+// On the podium: an avatar made in the maker stands with its body, a hand-drawn one shows its face in a circle
 function cpFig(e, pose) {
   const c = cpCfg(e);
   return c ? `<div class="cp-fig">${avaDraw(c, { mode: 'body', pose })}</div>` : `<div class="cp-fig round">${cpAva(e)}</div>`;
@@ -25,10 +25,10 @@ function cpCol(e, place) {
   if(!e) return `<div class="cp-col p${place}"><div class="cp-fig round"><span class="cp-ava cp-ava-txt">؟</span></div><div class="cp-step"><b class="cp-num">${place}</b><span class="cp-name">—</span></div></div>`;
   return `<div class="cp-col p${place}${e.me ? ' me' : ''}">${place === 1 ? '<span class="cp-crown" aria-hidden="true">👑</span>' : ''}${cpFig(e, place === 1 ? 'cheer' : 'idle')}<div class="cp-step"><b class="cp-num">${e.rank}</b><bdi class="cp-name">${rvEsc(e.name)}</bdi>${cpXp(e.xp)}</div></div>`;
 }
-// الترتيب من اليمين: التاني · الأول في النص · التالت
+// Order from the right: second · first in the middle · third
 function cpPodium(top) { return `<div class="cp-podium">${cpCol(top[1], 2)}${cpCol(top[0], 1)}${cpCol(top[2], 3)}</div>`; }
 function cpBoardHtml(d) {
-  // اللي ليهم نفس النقط بياخدوا نفس الترتيب
+  // Users with the same points share the same rank
   const rows = d.rows.map(r => Object.assign({}, r));
   rows.forEach((r, i) => { r.rank = i && rows[i - 1].xp === r.xp ? rows[i - 1].rank : i + 1; });
   if(!rows.length) return `<div class="cp-center">لسه محدش دخل المنافسة — كن أول واحد! 💪</div>`;
@@ -60,7 +60,7 @@ async function cpRender(force) {
   } finally { _cpLoading = false; }
 }
 function cpJoin() { _cpAfterAuth = true; openAuthSheet('signup'); }
-// الرسالة بتظهر مرة واحدة لكل الناس — اللي عنده حساب: شوف انت الكام، واللي معندوش: سجّل وشوف ترتيبك
+// The announcement is shown once to everyone. With an account: see your rank. Without one: sign up and see your rank
 function cpIntroDue() { try { return !localStorage.getItem('de_cp_intro'); } catch(e) { return false; } }
 function cpIntroMaybe(tries) {
   tries = tries || 0;
@@ -70,7 +70,7 @@ function cpIntroMaybe(tries) {
     if(tries < 20) setTimeout(() => cpIntroMaybe(tries + 1), 1500);
     return;
   }
-  if(!_tzCloudOn) return; // الحسابات مش متاحة دلوقتي (مفيش نت): تظهر المرة الجاية
+  if(!_tzCloudOn) return; // Accounts are unavailable right now (offline): show it next time
   try { localStorage.setItem('de_cp_intro', '1'); } catch(e) {}
   const signed = cpSignedIn();
   document.getElementById('cp-sub').textContent = (signed ? 'شوف انت الكام في الترتيب 🔥' : 'سجّل بالإيميل وشوف ترتيبك الكام 🔥') + ' اسمك وأفتارك ونقطك هيظهروا في الترتيب، والإيميل لأ.';

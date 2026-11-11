@@ -31,7 +31,7 @@
 .lpct{font-size:11px;font-weight:800;color:var(--text-secondary)}
 .larr{color:var(--text-tertiary);transform:scaleX(-1)}
 
-/* ══ الشاشة الرئيسية ══ */
+/* ══ Home screen ══ */
 .hm-wrap{display:flex;flex-direction:column;gap:14px;padding:0 16px}
 .hm-top{display:flex;align-items:center;gap:12px}
 .hm-hello{flex:1;min-width:0}
@@ -40,7 +40,7 @@ html[data-theme="dark"] .hm-greet{color:#a5b4fc}
 .hm-name{font-size:24px;font-weight:900;color:var(--text-primary);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hm-sub{font-size:13.5px;font-weight:600;color:var(--text-secondary);margin-top:2px}
 .hm-ava{width:48px;height:48px;flex-shrink:0;border-radius:16px;border:0;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-family:inherit;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 8px 20px rgba(99,102,241,.3)}
-/* كمّل من حيث وقفت */
+/* Continue where you stopped */
 .hm-hero{position:relative;overflow:hidden;border-radius:28px;padding:20px;color:#fff;background:linear-gradient(135deg,#6366f1 0%,#7c3aed 100%);box-shadow:0 14px 34px rgba(99,102,241,.3);display:flex;flex-direction:column;gap:14px;min-width:0}
 .hm-hero::before,.hm-hero::after{content:'';position:absolute;border-radius:50%;pointer-events:none}
 .hm-hero::before{width:200px;height:200px;top:-90px;left:-70px;background:rgba(255,255,255,.1)}
@@ -60,7 +60,7 @@ html[data-theme="dark"] .hm-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
 .hm-hero-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:16px;background:#fff;color:#4f46e5;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.12);transition:transform .15s ease}
 .hm-hero-btn:active{transform:scale(.97)}
 .hm-hero-btn svg{width:18px;height:18px}
-/* كلمة النهارده */
+/* Word of the day */
 .hm-card{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:24px;padding:16px;box-shadow:0 6px 20px rgba(99,102,241,.06);min-width:0}
 .hm-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:15px;font-weight:800;color:var(--text-primary)}
 .hm-spk{width:40px;height:40px;flex-shrink:0;border-radius:14px;border:0;background:var(--bg-tint);color:#6366f1;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -71,7 +71,7 @@ html[data-theme="dark"] .hm-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
 .hm-word-exbox{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--card-soft);cursor:pointer}
 .hm-word-ex{font-size:14px;font-weight:700;color:var(--text-primary);direction:ltr;text-align:right;unicode-bidi:isolate;font-family:'Inter','thmanyah-sans',sans-serif}
 .hm-word-exar{font-size:12.5px;font-weight:600;color:var(--text-secondary);margin-top:3px}
-/* ابدأ من هنا */
+/* Start here */
 .hm-sec{font-size:15px;font-weight:800;color:var(--text-primary);margin:4px 4px -2px}
 .hm-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .hm-act{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:22px;padding:14px;font-family:inherit;color:inherit;text-align:right;cursor:pointer;box-shadow:0 6px 20px rgba(99,102,241,.05);min-width:0;transition:transform .15s ease,border-color .2s ease}
@@ -87,7 +87,7 @@ html[data-theme="dark"] .hm-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
   .hm-act:not(.off):hover{border-color:#a5b4fc}
   .hm-spk:hover,.hm-word-exbox:hover{filter:brightness(.96)}
 }
-/* الترتيب في الموبايل واللاب توب: كارت الدرس ← ابدأ من هنا ← كلمة النهارده */
+/* Order on phone and laptop: lesson card → start here → word of the day */
 .hm-word{order:3}
 @media (min-width:720px){
   .hm-wrap{gap:16px;padding:0 24px}

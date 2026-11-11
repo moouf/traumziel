@@ -1,6 +1,6 @@
 // Profile tab: progress dashboard, activity, and settings.
 
-// ── حسابي: الداش بورد ──
+// ── Profile: the dashboard ──
 const PD_LESSONS = [
   ['التحيات والتعارف','#6366f1'], ['الهوايات والمهن','#ec4899'], ['المدينة والمواصلات','#10b981'],
   ['الأكل والتسوق','#0ea5e9'], ['اليوم والعيلة','#f59e0b'], ['وقت الفراغ والمطعم','#ec4899'],
@@ -32,7 +32,7 @@ function renderProf() {
   $('prof-streak-lbl').textContent = (streak===0 || (streak>=3 && streak<=10)) ? 'أيام متتالية' : 'يوم متتالي';
   updateXPUI();
 
-  // التقدم في المستوى (نفس حساب الصفحة الرئيسية)
+  // Progress through the level (same calculation as the home screen)
   const pool = lessonWordPool(), total = pool.length;
   const learned = pool.filter(w => lrnW.has(w.de)).length;
   const rev = pool.filter(w => revW.has(w.de) && !lrnW.has(w.de)).length;
@@ -47,7 +47,7 @@ function renderProf() {
   $('pd-left').textContent = Math.max(0, total - learned - rev);
   $('pd-total').textContent = 'من ' + total + ' كلمة في المستوى كله';
 
-  // أرقام سريعة
+  // Quick numbers
   const qN = hist.reduce((a, h) => a + (h.c || 0), 0);
   $('pd-acc').textContent = qN ? Math.round(hist.reduce((a, h) => a + (h.s || 0) * (h.c || 0), 0) / qN) + '%' : '—';
   $('pn-s').textContent = hist.length;
@@ -58,7 +58,7 @@ function renderProf() {
   $('pd-fe').textContent = feN >= feT && feT ? Math.round(FINAL_EXAM.filter((q, i) => feAnswered[i] === q.a).length / feT * 100) + '%'
                          : feN ? feN + ' / ' + feT : 'لسه';
 
-  // نشاط آخر 7 أيام (عدد الأسئلة في اليوم)
+  // Activity over the last 7 days (questions per day)
   const DAYS = ['حد','اتنين','تلات','أربع','خميس','جمعة','سبت'];
   const per = {};
   hist.forEach(h => { if(h.ts) { const k = _pdDayKey(new Date(h.ts)); per[k] = (per[k] || 0) + (h.c || 0); } });
@@ -68,7 +68,7 @@ function renderProf() {
   $('pd-week').innerHTML = days.map(d => `<div class="pd-day${d.today ? ' today' : ''}"><div class="pd-day-n">${d.v || ''}</div><div class="pd-day-bar"><i style="height:${d.v ? Math.max(8, Math.round(d.v / mx * 100)) : 0}%"></i></div><div class="pd-day-l">${d.l}</div></div>`).join('');
   $('pd-week-total').textContent = wk ? _pdQs(wk) + ' الأسبوع ده' : 'مفيش نشاط لسه';
 
-  // آخر جلسات
+  // Recent sessions
   const ph = $('phist');
   if(!hist.length) {
     ph.innerHTML = `<div class="pd-empty">لسه ما ذاكرتش — يلا نبدأ! 💪<button class="pd-cta" onclick="vibe(); goTo('s-lesson')">ابدأ المذاكرة</button></div>`;
@@ -80,7 +80,7 @@ function renderProf() {
     }).join('');
   }
 
-  // التقدم في الدروس
+  // Progress through the lessons
   const LW = [W,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12];
   let done = 0;
   $('pd-lessons').innerHTML = PD_LESSONS.map(([title, color], i) => {

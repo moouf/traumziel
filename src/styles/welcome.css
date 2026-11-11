@@ -1,6 +1,6 @@
 /* Logo, splash screen and welcome screen. */
 
-/* ══ اللوجو + شاشة البداية ══ */
+/* ══ Logo + splash screen ══ */
 .tz-wm{display:block;width:100%;height:auto}
 .wlc-wm{width:min(250px,68vw);margin:4px 0 18px}
 .splash-wm{width:180px;animation:splashIn .6s cubic-bezier(.2,.9,.3,1.25) both}

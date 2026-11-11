@@ -171,7 +171,7 @@ const CATS2 = [
 
 // Textbook exercises quiz
 const BOOK_QUIZ2 = [
-  // ── أسئلة على الهوايات ───────────────────────
+  // ── Questions on hobbies ───────────────────────
   { type:"mc", section:"الهوايات — was machen Sie gern?",
     q:"ما معنى جملة 'Ich schwimme gern.'؟",
     opts:["أنا بشتغل كتير","أنا بحب أسبح","أنا بروح السينما","أنا بتعلم ألماني"],
@@ -189,7 +189,7 @@ const BOOK_QUIZ2 = [
     opts:["koche","kochen","kochst","kocht"],
     a:"koche" },
 
-  // ── أسئلة على الأفعال الجديدة ────────────────
+  // ── Questions on the new verbs ────────────────
   { type:"mc", section:"تصريف الأفعال — spielen / lesen / sprechen",
     q:"صرّف الفعل 'lesen' مع du — الصحيح هو؟",
     opts:["lese","lest","liest","lesen"],
@@ -211,7 +211,7 @@ const BOOK_QUIZ2 = [
     opts:["spiele","spielst","spielt","spielen"],
     a:"spielt" },
 
-  // ── أسئلة على أيام الأسبوع ───────────────────
+  // ── Questions on the days of the week ───────────────────
   { type:"mc", section:"Wochentage — أيام الأسبوع",
     q:"أنهي أيام في ألمانيا هي أيام العمل (Arbeitstage)؟",
     opts:["Samstag und Sonntag","Montag bis Freitag","Montag bis Samstag","Donnerstag و Freitag"],
@@ -229,7 +229,7 @@ const BOOK_QUIZ2 = [
     opts:["Im","Auf","Am","In"],
     a:"Am" },
 
-  // ── أسئلة على المهن ───────────────────────────
+  // ── Questions on professions ───────────────────────────
   { type:"mc", section:"Berufe — المهن",
     q:"ما هو المؤنث من 'der Arzt'؟",
     opts:["die Arztin","die Ärztin","das Ärztin","die Arzt"],
@@ -251,7 +251,7 @@ const BOOK_QUIZ2 = [
     opts:["يشتغل","يدرس في الجامعة","يسافر","يتعلم"],
     a:"يدرس في الجامعة" },
 
-  // ── أسئلة على الأرقام من ٢٠ ──────────────────
+  // ── Questions on numbers from 20 ──────────────────
   { type:"mc", section:"Zahlen ab 20 — الأرقام",
     q:"ما هو الرقم 30 بالألماني؟",
     opts:["zwanzig","dreißig","vierzig","fünfzig"],
@@ -269,7 +269,7 @@ const BOOK_QUIZ2 = [
     opts:["4000","400","40000","4000000"],
     a:"40000" },
 
-  // ── أسئلة على الجمع والأرتيكل ─────────────────
+  // ── Questions on plurals and articles ─────────────────
   { type:"mc", section:"Plural und Artikel — الجمع والأداة",
     q:"ما هو جمع 'das Auto'؟",
     opts:["die Autos","die Auto","der Autos","das Autos"],
@@ -287,7 +287,7 @@ const BOOK_QUIZ2 = [
     opts:["der","die","das","—"],
     a:"die" },
 
-  // ── أسئلة على التعبيرات ───────────────────────
+  // ── Questions on expressions ───────────────────────
   { type:"mc", section:"Wendungen — تعبيرات مهمة",
     q:"'Das geht leider nicht.' — متى نستخدم هذه الجملة؟",
     opts:["لما نعبر عن الموافقة","لما نعبر عن الرفض بأدب","لما نسأل عن المهنة","لما نتعرف على حد"],
@@ -301,7 +301,7 @@ const BOOK_QUIZ2 = [
     opts:["بخير جداً","ممتاز","ماشي / معقول","مش كويس"],
     a:"ماشي / معقول" },
 
-  // ── أسئلة على معلومات شخصية ──────────────────
+  // ── Questions on personal information ──────────────────
   { type:"mc", section:"Informationen zur Person — معلومات شخصية",
     q:"ما هو 'das Formular'؟",
     opts:["عنوان","قاموس","استمارة / نموذج","رقم البيت"],
@@ -315,7 +315,7 @@ const BOOK_QUIZ2 = [
     opts:["M و F","m و w","H و D","A و B"],
     a:"m و w" },
 
-  // ── تهجئة — Lesson 2 ─────────────────────────────────────────────────────
+  // ── Spelling: Lesson 2 ─────────────────────────────────────────────────────
   { type:"spell", section:"تهجئة — هجّي الكلمة",
     q:"هجّي: يسبح", de:"schwimmen" },
   { type:"spell", section:"تهجئة — هجّي الكلمة",
@@ -337,7 +337,7 @@ const BOOK_QUIZ2 = [
   { type:"spell", section:"تهجئة — هجّي الكلمة",
     q:"هجّي: الأسبوع", de:"Woche" },
 
-  // ── نطق — قول الكلمة ────────────────────────
+  // ── Speaking: say the word ────────────────────────
   { type:"speak", section:"نطق — قول الكلمة بصوت عالٍ",
     q:"قول الكلمة بالألماني:", ar:"يوم الاثنين", de:"Montag" },
   { type:"speak", section:"نطق — قول الكلمة بصوت عالٍ",

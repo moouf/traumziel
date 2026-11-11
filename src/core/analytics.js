@@ -1,6 +1,6 @@
 // Usage events. They are queued here and cloud.js forwards them to Google Analytics (published site only).
 
-// ═════════ إحصائيات الاستخدام — cloud.js بيبعتها لـ Google Analytics (على الموقع المنشور بس) ═════════
+// ═════════ Usage statistics: cloud.js sends them to Google Analytics (published site only) ═════════
 var _tzq = [];
 function tzTrack(name, params) {
   try {

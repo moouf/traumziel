@@ -19,7 +19,7 @@
 .hcnt{font-size:12px;color:var(--text-secondary);margin-top:4px}
 .hsc{font-size:15px;font-weight:900}
 
-/* ══ حسابي — الداش بورد ══ */
+/* ══ Profile: the dashboard ══ */
 .pd-wrap{display:flex;flex-direction:column;gap:14px;padding:0 16px}
 .pd-hero{position:relative;overflow:hidden;border-radius:28px;padding:22px 20px 18px;color:#fff;background:linear-gradient(135deg,#6366f1 0%,#7c3aed 100%);box-shadow:0 14px 34px rgba(99,102,241,.3)}
 .pd-hero::before,.pd-hero::after{content:'';position:absolute;border-radius:50%;pointer-events:none}
@@ -37,7 +37,7 @@ html[data-theme="dark"] .pd-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
 .pd-card{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:24px;padding:16px;box-shadow:0 6px 20px rgba(99,102,241,.06);display:flex;flex-direction:column;min-width:0}
 .pd-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;font-size:15px;font-weight:800;color:var(--text-primary)}
 .pd-muted{font-size:12px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
-/* حلقة التقدم */
+/* Progress ring */
 .pd-progress{flex-direction:row;align-items:center;gap:18px}
 .pd-ring{position:relative;width:116px;height:116px;flex-shrink:0}
 .pd-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
@@ -50,14 +50,14 @@ html[data-theme="dark"] .pd-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
 .pd-mini-row b{margin-inline-start:auto;font-size:15px;font-weight:900;color:var(--text-primary)}
 .pd-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .pd-mini-total{font-size:12px;font-weight:600;color:var(--text-secondary);border-top:1px dashed var(--border-soft);padding-top:9px}
-/* المربعات */
+/* Stat tiles */
 .pd-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .pd-tile{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:22px;padding:14px;box-shadow:0 6px 20px rgba(99,102,241,.05);min-width:0}
 .pd-tile-ico{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
 .pd-tile-ico svg{width:19px;height:19px}
 .pd-tile-val{font-size:22px;font-weight:900;color:var(--text-primary);line-height:1.2;direction:ltr;text-align:right}
 .pd-tile-lbl{font-size:12.5px;font-weight:700;color:var(--text-secondary);margin-top:3px}
-/* نشاط الأسبوع */
+/* Weekly activity */
 .pd-week{display:flex;gap:8px;height:128px}
 .pd-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px}
 .pd-day-n{font-size:11px;font-weight:800;color:var(--text-secondary);min-height:14px;line-height:14px}
@@ -67,7 +67,7 @@ html[data-theme="dark"] .pd-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
 .pd-day.today .pd-day-bar i{background:linear-gradient(180deg,#fbbf24,#f59e0b)}
 .pd-day-l{font-size:10.5px;font-weight:700;color:var(--text-secondary);white-space:nowrap}
 .pd-day.today .pd-day-l{color:var(--mid-text);font-weight:900}
-/* آخر جلسات */
+/* Recent sessions */
 .pd-sess{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-soft)}
 .pd-sess:first-child{padding-top:0}
 .pd-sess:last-child{border-bottom:0;padding-bottom:0}
@@ -81,7 +81,7 @@ html[data-theme="dark"] .pd-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
 .pd-score.bad{background:var(--tint-red);color:var(--bad-text)}
 .pd-empty{text-align:center;padding:8px 0 4px;font-size:14px;font-weight:700;color:var(--text-secondary)}
 .pd-cta{display:block;margin:12px auto 0;border:0;border-radius:14px;padding:10px 20px;min-height:44px;background:#6366f1;color:#fff;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
-/* الدروس */
+/* Lessons */
 .pd-lessons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .pd-les{display:flex;flex-direction:column;gap:7px;text-align:right;background:var(--card-soft);border:1px solid var(--border-soft);border-radius:16px;padding:12px;font-family:inherit;color:inherit;cursor:pointer;min-width:0;transition:transform .15s ease}
 .pd-les:active{transform:scale(.97)}
@@ -93,7 +93,7 @@ html[data-theme="dark"] .pd-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
 .pd-les-t{font-size:13px;font-weight:800;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pd-les-bar{height:6px;border-radius:99px;background:var(--border-soft);overflow:hidden}
 .pd-les-bar i{display:block;height:100%;border-radius:99px}
-/* الإعدادات */
+/* Settings */
 .pd-section-title{font-size:14px;font-weight:800;color:var(--text-secondary);margin:6px 4px 10px}
 .pd-list{background:var(--card-bg);border:1px solid var(--border-soft);border-radius:22px;overflow:hidden;margin-bottom:14px;box-shadow:0 6px 20px rgba(99,102,241,.05)}
 .pd-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:12px 16px;background:none;border:0;border-bottom:1px solid var(--border-soft);font-family:inherit;color:var(--text-primary);text-decoration:none;text-align:right;cursor:pointer}

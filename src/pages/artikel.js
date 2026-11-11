@@ -27,7 +27,7 @@ function startArtikelChallenge() {
     return;
   }
   
-  // 10 كلمات مختلفة: الأضعف الأول، والكلمات اللي ظهرت في آخر جولة تتأجل للآخر
+  // 10 different words: the weakest first, and words shown in the last round are pushed to the end
   const sortedNouns = shWeighted(allNouns);
   const recent = new Set(lastSeenArtWords);
   const pool = [...sortedNouns.filter(n => !recent.has(n.de)), ...sortedNouns.filter(n => recent.has(n.de))];

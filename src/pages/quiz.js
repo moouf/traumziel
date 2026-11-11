@@ -1,6 +1,6 @@
 // Quiz screen: meaning, spelling and speaking questions, and the result screen.
 
-// الخروج من اختبار شغال (قبل كده مكانش فيه أي طريقة للخروج غير إنك تكمّل)
+// Leaving a running quiz (before, the only way out was to finish it)
 function quitQuiz() {
   const left = quizW.length - qi;
   if(qi > 0 && left > 0 && !confirm('تخرج من الاختبار؟ الإجابات اللي فاتت اتسجلت، والأسئلة الباقية مش هتتحسب.')) return;
@@ -205,7 +205,7 @@ function checkSpell() {
   checkSpellAnswer(answer);
 }
 function renderQ() {
-  if(!window.inQuiz) return; // خرجنا من الاختبار قبل ما السؤال اللي بعده يظهر
+  if(!window.inQuiz) return; // we left the quiz before the next question appeared
   const qb=document.getElementById('qbody');
   const qp=document.getElementById('qprog');
   const qct=document.getElementById('qctr');
@@ -301,7 +301,7 @@ function fillResultBtns() {
 
   const { sessionType, entryPoint } = appState;
 
-  // review entry (جلسة من شاشة المراجعة)
+  // review entry (a session started from the Review tab)
   if (entryPoint === 'review') {
     el.innerHTML = hasMistakes
       ? btnReview + btnHome
@@ -309,7 +309,7 @@ function fillResultBtns() {
     return;
   }
 
-  // browse entry (اختبر نفسك من الكلمات)
+  // browse entry (test yourself from the Words tab)
   if (entryPoint === 'browse') {
     el.innerHTML = hasMistakes
       ? btnReview + btnHome
@@ -333,7 +333,7 @@ function fillResultBtns() {
     return;
   }
 
-  // study/quiz من الدرس
+  // study/quiz from a lesson
   if (hasMistakes) { el.innerHTML = btnReview + btnBackLesson; return; }
   if (btnNextCat)  { el.innerHTML = btnNextCat + btnHome;      return; }
   el.innerHTML = (isLesson1?btnLesson2:isLesson2?btnLesson3:isLesson3?btnLesson4:isLesson4?btnLesson5:isLesson5?btnLesson6:isLesson6?btnLesson7:isLesson7?btnLesson8:isLesson8?btnLesson9:isLesson9?btnLesson10:isLesson10?btnLesson11:isLesson11?btnLesson12:btnFinalExam)+btnHome;
@@ -389,7 +389,7 @@ function renderSpeakQInQuiz(w) {
     <div class="spell-fb" id="spell-fb"></div>`;
   spkWord(w);
 }
-// تخطي سؤال النطق — مش بيتحسب صح ولا غلط
+// Skip a speaking question: it counts neither right nor wrong
 function skipQuizSpeak() {
   window.speechSynthesis.cancel();
   quizSkips++; qi++; renderQ();

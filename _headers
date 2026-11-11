@@ -1,5 +1,5 @@
-# إعدادات الكاش لـ Cloudflare Pages
-# sw.js و index.html لازم يتشيك عليهم كل مرة عشان التحديثات توصل للمستخدمين على طول
+# Cache settings for Cloudflare Pages
+# sw.js and index.html must be revalidated every time, so updates reach users straight away
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
 /

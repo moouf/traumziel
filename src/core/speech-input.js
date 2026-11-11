@@ -28,7 +28,7 @@ function _runSpeech(targetDe, onSuccess, onFail) {
   // Auto-timeout: if phone gives no result within 8s → fallback
   const timeout = setTimeout(() => {
     if (!resultFired) {
-      resultFired = true; // يمنع إن onend ينادي onFail تاني بعد الـ abort
+      resultFired = true; // stops onend from calling onFail again after the abort
       try { r.abort(); } catch(e) {}
       if (!ended) onFail('timeout');
     }

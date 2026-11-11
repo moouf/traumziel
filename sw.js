@@ -1,8 +1,8 @@
 // ═══════════════════════════════════════════════════════════════
 // Traumziel — Service Worker
-// • بيخلي التطبيق يشتغل من غير نت (بعد أول مرة)
-// • التحديثات بتنزل لوحدها: كل فتحة بتجيب آخر نسخة من النت، ولو مفيش نت
-//   (أو النت بطيء) بتفتح النسخة المحفوظة. VERSION بيتغير مع كل نشر (tools/build.mjs)
+// • Lets the app work offline (after the first visit)
+// • Updates install on their own: every launch fetches the latest version from the network, and with no network
+//   (or a slow one) the saved copy opens. VERSION changes with every release (tools/build.mjs)
 // ═══════════════════════════════════════════════════════════════
 const VERSION = '__APP_VERSION__';
 const CACHE = 'traumziel-' + VERSION;
@@ -10,14 +10,14 @@ const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'cloud.js', 'firebase-config.js', 'privacy.html',
   'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
 ];
-const AUDIO_CACHE = 'tz-audio';     // المقاطع مابتتغيرش: كاش لوحده مايتمسحش مع كل إصدار
-const SLOW_NET_MS = 3500; // بعدها نفتح من النسخة المحفوظة بدل ما المستخدم يستنى
+const AUDIO_CACHE = 'tz-audio';     // Clips never change: a cache of their own that is not cleared with each release
+const SLOW_NET_MS = 3500; // after this, open from the saved copy instead of making the user wait
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
-// الصفحات القديمة (قبل التحديث التلقائي) لسه فيها زرار "حدّث دلوقتي" — لو داسوا عليه نفتحلهم النسخة الجديدة
+// Old pages (from before auto-update) still have an "update now" button. If it is pressed, open the new version for them
 self.addEventListener('message', e => {
   if (e.data === 'SKIP_WAITING' && e.source && 'navigate' in e.source) e.source.navigate(e.source.url).catch(() => {});
 });
@@ -30,7 +30,7 @@ self.addEventListener('activate', e => {
   );
 });
 
-// من النت الأول (وبنحدّث النسخة المحفوظة)؛ ولو مفيش نت أو النت بطيء: من النسخة المحفوظة
+// Network first (and refresh the saved copy). With no network or a slow one: the saved copy
 function networkFirst(req, key) {
   const net = fetch(req).then(res => {
     if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {}); }
@@ -47,13 +47,13 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;           // Firebase / Google: من النت عادي
-  if (url.pathname.startsWith('/__/')) return;               // صفحات تسجيل الدخول
-  if (url.pathname.includes('/icons/')) {                    // الأيقونات مابتتغيرش: من النسخة المحفوظة
+  if (url.origin !== self.location.origin) return;           // Firebase / Google: straight from the network
+  if (url.pathname.startsWith('/__/')) return;               // sign-in pages
+  if (url.pathname.includes('/icons/')) {                    // Icons never change: from the saved copy
     e.respondWith(caches.match(req, { ignoreSearch: true }).then(r => r || fetch(req)));
     return;
   }
-  if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {   // اللي اتسمع مرة يشتغل من غير نت
+  if (url.pathname.includes('/audio/') && url.pathname.endsWith('.mp3')) {   // anything heard once plays offline
     e.respondWith(caches.open(AUDIO_CACHE).then(c => c.match(req).then(r => r || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }))));
     return;
   }

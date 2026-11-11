@@ -1,6 +1,6 @@
 // Accounts and sync. cloud.js calls these functions and they call window.TZCloud.
 
-// ═════════ الحساب والمزامنة — cloud.js بيستخدم الدوال دي ═════════
+// ═════════ Account and sync: cloud.js uses these functions ═════════
 var _tzApplying = false, _tzCloudOn = false, _authMode = 'signin';
 function tzGetState() {
   return { v: 1, userName, userAvatar, avaCfg: userAvaCfg, lrnW: [...lrnW], revW: [...revW], hist, wordStats, xp,
@@ -42,8 +42,8 @@ function tzRefreshAccountUI() {
   const have = document.getElementById('wlc-have-acc');
   if(have) have.style.display = (_tzCloudOn && !u) ? '' : 'none';
 }
-// cloud.js: الحسابات جاهزة (أو مش متاحة)
-// شاشة الترحيب بتبدأ بخطوة تسجيل الدخول على طول؛ لو الحسابات مش متاحة (مفيش نت مثلاً) ننقل لخطوة الاسم والأفتار
+// cloud.js: accounts are ready (or unavailable)
+// The welcome screen starts on the sign-in step. If accounts are unavailable (no network, for example) move on to the name and avatar step
 var _tzCloudKnown = false, _tzCloudWaiters = [];
 function tzWaitCloud(ms) {
   return new Promise(res => { if(_tzCloudKnown) return res(); _tzCloudWaiters.push(res); setTimeout(res, ms); });
@@ -53,13 +53,13 @@ function tzOnCloudReady(enabled, signedIn) {
   _tzCloudKnown = true;
   _tzCloudWaiters.splice(0).forEach(f => f());
   if(document.getElementById('s-welcome').classList.contains('on')) {
-    if(!_tzCloudOn) showWelcomeStep('profile');                       // مفيش حسابات (مفيش نت) → نكمل كضيف
+    if(!_tzCloudOn) showWelcomeStep('profile');                       // no accounts (offline) → continue as a guest
     else if(!signedIn && _wlcStep === 'wait') showWelcomeStep('auth');
-    else if(signedIn && _wlcStep !== 'profile') showWelcomeStep('wait'); // مسجل دخول → نستنى بياناته
+    else if(signedIn && _wlcStep !== 'profile') showWelcomeStep('wait'); // signed in → wait for their data
   }
   tzRefreshAccountUI();
 }
-// cloud.js: المستخدم دخل / خرج
+// cloud.js: the user signed in / signed out
 function tzOnAuthChanged(u, first) {
   tzRefreshAccountUI();
   if(!u) { if(_wlcStep === 'wait' && document.getElementById('s-welcome').classList.contains('on')) showWelcomeStep('auth'); return; }
@@ -83,7 +83,7 @@ function tzOnAuthError(m) {
   else tzToast(m);
 }
 async function openAuthSheet(mode) {
-  if(!window.TZCloud) await tzWaitCloud(8000);   // لسه بيحمّل؟ نستنى شوية بدل ما نطلع خطأ
+  if(!window.TZCloud) await tzWaitCloud(8000);   // Still loading? Wait a little instead of showing an error
   if(!window.TZCloud) { tzToast('الحسابات مش متاحة دلوقتي — اتأكد من النت، أو جرّب من غير حساب'); return; }
   _authMode = mode || 'signin';
   renderAuthMode();

@@ -10,14 +10,14 @@ function getGermanGreeting() {
   if(h >= 18 && h < 22) return 'Guten Abend';     // 18–21
   return 'Gute Nacht';                             // 22–4
 }
-// ── الشاشة الرئيسية ──
+// ── Home screen ──
 let _hmLesson = 1, _hmAllDone = false, _hmWord = null;
 function _hmLessonProg(n) {
   const arr = [W,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12][n - 1] || [];
   const l = arr.filter(w => lrnW.has(w.de)).length;
   return { n: arr.length, l: l, p: arr.length ? Math.round(l / arr.length * 100) : 0, done: arr.length > 0 && l >= arr.length };
 }
-// يفتح شاشة من الرئيسية وزرار الرجوع فيها يرجع للرئيسية
+// Opens a screen from home, and its back button returns to home
 function hmGo(id) {
   _lessonBack = 's-home';
   const hb = document.querySelector('#s-home .home-body'); _profScroll = hb ? hb.scrollTop : 0;
@@ -50,7 +50,7 @@ function refreshHome() {
   const pool = lessonWordPool();
   const learned = pool.filter(w => lrnW.has(w.de)).length;
 
-  // كمّل من حيث وقفت: آخر درس فتحته لو لسه ما خلصش، وإلا أول درس لسه ما خلصش
+  // Continue where you stopped: the last opened lesson if it is not finished, otherwise the first unfinished lesson
   let last = 0; try { last = +localStorage.getItem('de_last_lesson') || 0; } catch(e) {}
   let n = 0, lbl = '';
   if(last >= 1 && last <= 12 && !_hmLessonProg(last).done) { n = last; lbl = 'كمّل من حيث وقفت'; }
@@ -76,7 +76,7 @@ function refreshHome() {
     $('hm-hero-btn-lbl').textContent = p.l ? 'كمّل المذاكرة' : 'ابدأ الدرس';
   }
 
-  // كلمة النهارده (بتتغير كل يوم)
+  // Word of the day (changes daily)
   const wp = pool.filter(w => w.cat !== 'buchstaben' && w.ex && w.exar && w.de.length <= 30 && !/[|👉]/.test(w.ex));
   const dayNum = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
   _hmWord = wp.length ? wp[(dayNum * 7919) % wp.length] : null;
@@ -89,7 +89,7 @@ function refreshHome() {
     $('hm-word-exar').textContent = _hmWord.exar;
   }
 
-  // ابدأ من هنا
+  // Start here
   const allW = fullWordPool();
   const wrongN = allW.filter(w => revW.has(w.de)).length, lrnN = allW.filter(w => lrnW.has(w.de)).length;
   $('hc-wrong-sub').textContent = wrongN ? `${wordsAr(wrongN)} محتاجة مراجعة` : 'مفيش أخطاء — شغل جامد';
@@ -100,7 +100,7 @@ function refreshHome() {
   $('hm-les-sub').textContent = lesDone ? `خلصت ${lesDone} من 12 درس` : '12 درس من الكتاب';
   updateXPUI();
 }
-// الدرس اللي المستخدم فيه دلوقتي (نفس "كمّل من حيث وقفت"): آخر درس فتحه لو لسه ما خلصش، وإلا أول درس لسه ما خلصش
+// The lesson the user is on right now (same rule as "continue where you stopped"): the last opened lesson if unfinished, otherwise the first unfinished one
 // ── Daily goal ──
 const GOAL_STEPS = [10, 20, 30, 50], GOAL_DEFAULT = 20, GOAL_RING_LEN = 2 * Math.PI * 18;
 function todayWordCount() { // written by buddyCountWord

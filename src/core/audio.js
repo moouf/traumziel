@@ -69,8 +69,8 @@ function _warmTTS() {
 ['touchstart','mousedown','keydown'].forEach(function(ev){
   document.addEventListener(ev, _warmTTS, { once: true, passive: true });
 });
-// ── صوت Seraphina المتسجل: كل الكلام الألماني متسجل مرة واحدة في audio/ (tools/make_audio.mjs) ──
-// لو المقطع مش متسجل أو مش عارف يتحمل: بيرجع لصوت الجهاز زي الأول. المقطع بيتحمل وقت ما يتطلب بس
+// ── Recorded German voice: every German phrase is recorded once into audio/ (tools/make_audio_piper.py) ──
+// If a clip is not recorded or fails to load, the device voice is used as before. A clip is only downloaded when it is needed
 function tzClipKey(t) {
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
   for(let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
@@ -79,19 +79,19 @@ function tzClipKey(t) {
   return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
 }
 var _clips = null, _clipSeq = 0, _clipUrl = '', _clipEl = null;
-// زرار 🐢: نفس النطق أبطأ عشان اللي بيتعلم يستوعب الكلمة ويقولها (المتسجل بيتبطأ من غير ما الصوت يتغير)
+// 🐢 button: the same pronunciation, slower, so the learner can take the word in and repeat it (the recording is slowed down without changing its pitch)
 const CLIP_SLOW = 0.65, DEVICE_SLOW = 0.55;
 var _spkSlow = false;
-// الشاشات اللي بتنطق أول كلمة وبعدين تفتح (الكروت والاختبارات): goTo مايقطعش الكلام اللي لسه بادئ
+// Screens that speak their first word and then open (cards and quizzes): goTo must not cut off speech that has only just started
 var _spkJustStarted = false;
 function spkSlowly(fn) { _spkSlow = true; tzTrack('slow_listen'); try { fn(); } finally { _spkSlow = false; } }
 const CLIP_SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
 function clipEl() { if(!_clipEl) _clipEl = new Audio(); return _clipEl; }
 fetch('audio/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _clips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
-// الآيفون: من غير ده الصوت بيتكتم لما زرار الصامت يبقى مقفول
+// iPhone: without this, sound is muted when the silent switch is on
 try { if(navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {}
-// الموبايل بيسمح بالصوت من غير ضغطة بس بعد ما العنصر اشتغل مرة بضغطة.
-// بنحاول مع كل لمسة لحد ما ينجح، لأن لمسة السكرول مابتتحسبش
+// Phones allow sound without a tap only after the element has been played once from a tap.
+// We retry on every touch until it works, because a scroll touch does not count
 var _clipUnlocked = false;
 function clipUnlock() {
   if(_clipUnlocked) return;
@@ -102,7 +102,7 @@ function clipUnlock() {
   if(p) p.then(() => { _clipUnlocked = true; if(el.src === CLIP_SILENT) el.pause(); }).catch(() => {});
 }
 ['touchend','click','keydown'].forEach(ev => document.addEventListener(ev, clipUnlock, true));
-// بيرجع false لو المقطع مش متسجل. ولو حصلت مشكلة وهو بيتحمل بينادي fallback
+// Returns false if the clip is not recorded. If loading fails, it calls fallback
 function tzClipPlay(text, onend, fallback) {
   if(!_clips) return false;
   const key = tzClipKey(text);
@@ -122,7 +122,7 @@ function tzClipPlay(text, onend, fallback) {
   }).catch(fail);
   return true;
 }
-// أي مكان بيسكّت الصوت بيسكّت المقطع كمان
+// Anything that silences speech also stops the clip
 (function() {
   const cancel = window.speechSynthesis.cancel;
   window.speechSynthesis.cancel = function() {
@@ -131,7 +131,7 @@ function tzClipPlay(text, onend, fallback) {
     return cancel.apply(window.speechSynthesis, arguments);
   };
 })();
-// تنضيف النص قبل النطق: الرموز زي / و | و ... والإيموجي بيقراها الصوت بصوت عالي
+// Cleans the text before speaking: the voice would read symbols such as / | ... and emoji out loud
 function ttsClean(t) {
   return String(t)
     .replace(/\p{Extended_Pictographic}|\uFE0F/gu, '')
@@ -184,7 +184,7 @@ document.addEventListener('visibilitychange', () => {
   if(document.hidden) { try { window.speechSynthesis.cancel(); } catch(e){} }
 });
 // Phonetic chunks — speak example word (not the cluster text itself)
-// because TTS reads "sch" as "s-c-h", but "Schule" → correct ش sound
+// because TTS reads "sch" as "s-c-h", but "Schule" → correct "sh" sound
 const CHUNK_SET = new Set(['ch','sch','ei','ie','eu','äu','au','sp','st','ck','tz']);
 function spkWord(w, useExample) {
   if(!w || !w.de) return;

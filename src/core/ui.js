@@ -1,6 +1,6 @@
 // Small UI helpers shared by every screen: theme, haptics, animations, XP display, toasts, text formatting.
 
-// كل شاشة جديدة تتفتح من أولها — قبل كده كانت بتفتح عند مكان السكرول القديم
+// Every newly opened screen starts at the top. Before, it opened at the previous scroll position
 function _resetScroll(id) {
   const el = document.getElementById(id);
   const sc = el && (el.classList.contains('sc') ? el : el.closest('.sc'));
@@ -66,7 +66,7 @@ function _btn(cls, label, fn) {
 }
 function getQTypeName(type) { return {mc:"اختيار متعدد",fill:"أكمل الفراغ",conj:"تصريف فعل",sentence:"رتّب الجملة",spell:"تهجئة ✏️",speak:"نطق 🎤"}[type]||type; }
 // ── Format bilingual question text ──
-// يعزل الكلام الألماني جوه الجمل العربي — عشان علامات الترقيم (? ! .) والاقتباس متطلعش في الناحية الغلط
+// Isolates German text inside Arabic sentences, so punctuation (? ! .) and quotes do not end up on the wrong side
 function bidiFix(text) {
   if(text == null) return text;
   text = String(text);

@@ -1,11 +1,11 @@
 // The avatar standing in the corner, encouraging the learner after answers and milestones.
 
-// ═════════ الأفتار واقف بيكلّم المستخدم: مع كل إجابة، ولما يخلص اختبار، ولما يذاكر كلمات كتير في يوم ═════════
+// ═════════ The avatar stands and talks to the user: after every answer, at the end of a quiz, and after many words studied in a day ═════════
 const B_OK = ['برافو! 👏', 'أيوه كده! 🔥', 'جامد جداً! 💪', 'صح! ماشي حلو 🌟', 'عاش! كمّل كده 🚀', 'ممتاز! 😍', 'الله ينوّر! ✨', 'في الجون! ⚽'];
 const B_BAD = ['ولا يهمك! 💙', 'عادي، كلنا بنغلط 🤍', 'المرة الجاية هتجيبها 💪', 'ولا يهمك، الغلط بيعلّم 😉', 'ركّز وهتجيبها 🙌', 'قرّبت! جرّب تاني 💫'];
 const B_STREAK = { 3: '3 صح ورا بعض! مولّع 🔥', 5: '5 ورا بعض! مفيش حاجة توقفك 💥', 10: '10 ورا بعض!! أسطورة 🏆' };
 let _bTimer = 0, _bStreak = 0, _bKey = '';
-function buddyBlocked() { // مش فوق مراجعة الأفتار ولا أداة الأفتار ولا شاشة الترحيب
+function buddyBlocked() { // Not on top of the avatar review, the avatar maker or the welcome screen
   const on = id => { const e = document.getElementById(id); return !!e && e.classList.contains('on'); };
   return on('rv-sheet') || on('ava-maker') || on('s-welcome') || !!document.getElementById('splash');
 }
@@ -18,7 +18,7 @@ function buddySay(text, sub, pose, big) {
   fig.classList.remove('jump', 'tilt'); void fig.offsetWidth; fig.classList.add(pose === 'cheer' ? 'jump' : 'tilt');
   document.getElementById('buddy-bubble').innerHTML = text + (sub ? `<small>${sub}</small>` : '');
   el.classList.toggle('big', !!big);
-  const nav = document.getElementById('main-nav'); // لو الشريط اللي تحت ظاهر يقف فوقه
+  const nav = document.getElementById('main-nav'); // If the bottom bar is visible, stand above it
   el.style.bottom = nav && nav.getClientRects().length ? 'calc(env(safe-area-inset-bottom,0px) + 84px)' : '';
   el.classList.add('on');
   clearTimeout(_bTimer); _bTimer = setTimeout(buddyHide, big ? 5200 : 1700);
@@ -34,7 +34,7 @@ function buddyQuizEnd(pct) {
   else if(pct >= 60) buddySay(`حلو أوي! 👏 ${pct}%`, 'شوية مراجعة وتبقى 100%', 'cheer', true);
   else buddySay(`ولا يهمك! 💪 ${pct}%`, 'راجع غلطاتك وجرّب تاني، أنا معاك', 'thumb', true);
 }
-// عدد الكلمات اللي جاوبها صح النهارده: عند 25 و50 و100 (وبعدها كل 50) الأفتار يطلع يقوله إنه مبسوط منه
+// Words answered correctly today: at 25, 50 and 100 (then every 50) the avatar appears to say it is proud of them
 function buddyCountWord(de) {
   const d = new Date(), day = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
   let t = null; try { t = JSON.parse(localStorage.getItem('de_today') || 'null'); } catch(e) {}
@@ -49,7 +49,7 @@ function buddyCountWord(de) {
   try { hmRenderGoal(); } catch(e) {}
 }
 (function() {
-  // كل إجابة في التطبيق بتشغّل صوت صح أو غلط — من هنا بنعرف نشجّعه
+  // Every answer in the app plays a right or wrong sound. That is our hook for cheering them on
   const ps = playSfx;
   window.playSfx = function(type) {
     try { if((type === 'cor' || type === 'wrg') && !buddyBlocked()) buddyOnAnswer(type === 'cor'); } catch(e) {}
@@ -57,7 +57,7 @@ function buddyCountWord(de) {
   };
   const us = updateStats;
   window.updateStats = function(de, ok) { const r = us.apply(this, arguments); if(ok) { try { buddyCountWord(de); } catch(e) {} } return r; };
-  // آخر الاختبارات: الأفتار يطلع يقول النتيجة ويشجّعه (اختبارات الكتاب في آخر الملف)
+  // End of a quiz: the avatar appears, says the result and encourages them (book quizzes are handled at the end of the file)
   const after = (name, fn) => { const o = window[name]; if(typeof o !== 'function') return; window[name] = function() { const r = o.apply(this, arguments); try { fn.apply(this, arguments); } catch(e) {} return r; }; };
   after('fillResultBtns', () => { const total = Math.max(1, Math.max(quizW.length, qi) - quizSkips); buddyQuizEnd(Math.round(qs / total * 100)); });
   after('endArtikelSession', aborted => { if(!aborted && artAnswered) buddyQuizEnd(Math.round(artQs / artAnswered * 100)); });

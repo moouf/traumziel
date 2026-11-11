@@ -1,6 +1,6 @@
 // Fallbacks for browsers without speech synthesis (some in-app browsers), so the app never stops on a missing API.
 
-// لو المتصفح (زي بعض متصفحات التطبيقات) مافيهوش نطق، التطبيق كان بيقف كله — بديل صامت
+// If the browser has no speech synthesis (some in-app browsers), the whole app used to stop. This is a silent stand-in
 if(!window.speechSynthesis) {
   window.speechSynthesis = { speak:function(){}, cancel:function(){}, pause:function(){}, resume:function(){}, getVoices:function(){ return []; }, speaking:false, onvoiceschanged:null };
 }

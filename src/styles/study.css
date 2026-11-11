@@ -78,7 +78,7 @@
 
 .spkbtn{background:var(--card-bg);border:1px solid rgba(99,102,241,0.1);border-radius:16px;padding:10px 22px;color:var(--text-quaternary);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 6px 15px rgba(99,102,241,0.06);transition:all .25s ease;flex-shrink:0}
 .spkbtn:hover{background:var(--bg-tint);transform:translateY(-2px)}
-/* زرار 🐢: نفس النطق بس أبطأ */
+/* 🐢 button: the same pronunciation, only slower */
 .spk-row{display:flex;align-items:center;justify-content:center;gap:10px}
 .slowbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 14px;border:1px solid rgba(99,102,241,.2);border-radius:14px;background:var(--bg-tint);color:#4f46e5;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;flex-shrink:0}
 .slowbtn:active{transform:scale(.95)}

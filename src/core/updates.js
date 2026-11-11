@@ -1,9 +1,9 @@
 // Service worker registration and silent auto-update of an open page.
 
-// ═════════ التحديثات: بتنزل لوحدها من غير ما نسأل المستخدم ═════════
-// كل فتحة بتجيب آخر نسخة من النت (sw.js). ولو الصفحة المفتوحة طلعت أقدم من اللي نزل
-// (التطبيق فضل مفتوح، أو النت كان بطيء) بنعمل reload في وقت مايضايقش:
-// أول ما يفتح وهو لسه في الرئيسية، أو والتطبيق في الخلفية — وأبداً مش في نص اختبار أو مذاكرة
+// ═════════ Updates: installed on their own, without asking the user ═════════
+// Every launch fetches the latest version from the network (sw.js). If the open page turns out to be older than what was downloaded
+// (the app stayed open, or the network was slow) we reload at a moment that does not disturb the user:
+// right after launch while still on the home screen, or while the app is in the background. Never in the middle of a quiz or a study session
 (function() {
   if(!('serviceWorker' in navigator) || !window.isSecureContext) return;
   const BUSY = /^s-(study|quiz|artikel-challenge|bookquiz\d*|final-exam|grammar-quiz|rd)$/;
@@ -17,17 +17,17 @@
   const tryReload = () => {
     if(!outdated || reloading || !safe()) return;
     let last = 0; try { last = +sessionStorage.getItem('tz_upd_at') || 0; } catch(e) {}
-    if(Date.now() - last < 60000) return; // لسه عاملين reload — مانلفّش في دايرة
+    if(Date.now() - last < 60000) return; // we have just reloaded, do not loop
     const cur = document.querySelector('.sc.on').id;
     if(document.visibilityState !== 'hidden' && !(performance.now() < 20000 && (cur === 's-home' || cur === 's-welcome'))) return;
     reloading = true;
     tzTrack('app_auto_update');
-    try { sessionStorage.setItem('tz_upd_at', String(Date.now())); } catch(e) {} // من غير شاشة البداية تاني
+    try { sessionStorage.setItem('tz_upd_at', String(Date.now())); } catch(e) {} // without the splash screen again
     location.reload();
   };
   navigator.serviceWorker.addEventListener('controllerchange', async () => {
     try {
-      // نستنى النسخة الجديدة تخلص (هي اللي بتمسح الكاش القديم) وبعدين نشوف الصفحة دي أقدم منها ولا لأ
+      // Wait for the new version to finish installing (it is the one that clears the old cache), then check whether this page is older than it
       const c = navigator.serviceWorker.controller;
       if(c && c.state !== 'activated') await new Promise(r => c.addEventListener('statechange', () => { if(c.state === 'activated' || c.state === 'redundant') r(); }));
       outdated = !(await caches.keys()).includes('traumziel-' + window.APP_VERSION);

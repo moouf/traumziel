@@ -2,7 +2,7 @@
 
 function renderLessonsList() {
   const container = document.getElementById('lessons-list-container');
-  const here = hmCurrentLesson(); // الأفتار واقف عليه
+  const here = hmCurrentLesson(); // the avatar stands on this one
   let html = '';
   // Per-lesson word lists; topic name and accent colour come from PD_LESSONS (single source of truth)
   const LESSON_WORDS = [W, W2, W3, W4, W5, W6, W7, W8, W9, W10, W11, W12];

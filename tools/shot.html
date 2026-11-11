@@ -1,12 +1,12 @@
 <!doctype html>
-<!-- لقطات تسويقية: بيفتح التطبيق ببيانات تجريبية ويوصل لشاشة معينة
+<!-- Marketing screenshots: opens the app with sample data and goes to a given screen
      ?screen=welcome|home|profile|lessons|review|cheer|maker  &theme=light|dark
-     &name=الاسم  &ava=0..7 (أفتار مرسوم) أو c0..c7 (نفس الشكل بس متعمل بالأداة وليه جسم)
-     review = الأفتار طالع يسلّم ويسأل · cheer = بيشجّع بعد إجابة صح · maker = أداة الأفتار على تاب اللبس -->
+     &name=<name>  &ava=0..7 (hand-drawn avatar) or c0..c7 (same look, but made in the maker and with a body)
+     review = the avatar waving and asking · cheer = cheering after a correct answer · maker = the avatar maker on the clothes tab -->
 <meta charset="utf-8">
 <title>shot</title>
-<!-- مقاس موبايل ثابت (390×844) فوق على الشمال؛ الصورة بتتقص عليه بعدين -->
-<!-- ?pad=47 بيسيب مكان لشريط الساعة والبطارية فوق (لصور الموبايل) -->
+<!-- A fixed phone size (390×844) at the top left; the image is cropped to it afterwards -->
+<!-- ?pad=47 leaves room for the clock and battery bar at the top (for phone screenshots) -->
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{position:absolute;top:0;left:0;border:0;width:390px;height:844px;display:block}</style>
 <iframe id="f"></iframe>
 <script>
@@ -17,14 +17,14 @@ const f = document.getElementById('f');
 const pad = +(q.get('pad') || 0);
 if (pad) {
   f.style.top = pad + 'px'; f.style.height = (844 - pad) + 'px';
-  document.body.style.background = theme === 'dark' ? '#000000' : '#eef2ff';   // لون أعلى الصفحة في التطبيق
+  document.body.style.background = theme === 'dark' ? '#000000' : '#eef2ff';   // the colour of the top of the page in the app
   document.body.style.width = '390px'; document.body.style.height = '844px';
 }
 f.addEventListener('load', () => setTimeout(setup, 1500));
 f.src = '../index.html';
 function setup() {
   const W = f.contentWindow;
-  // لقطة ثابتة: من غير أنيميشن ولا مؤشر كتابة
+  // A still shot: no animation and no text cursor
   const st = W.document.createElement('style');
   st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}';
   W.document.head.appendChild(st);

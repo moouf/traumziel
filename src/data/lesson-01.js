@@ -130,7 +130,7 @@ const W = [
   {de:"achtzehn", ar:"١٨ — ثمانية عشر",cat:"zahlen",ex:"Mit achtzehn ist man erwachsen.",exar:"الواحد بيكبر لما يوصل تمنتاشر."},
   {de:"neunzehn", ar:"١٩ — تسعة عشر",cat:"zahlen",ex:"Neunzehn Grad heute.",       exar:"تسعتاشر درجة النهارده."},
   {de:"zwanzig",  ar:"٢٠ — عشرون", cat:"zahlen", ex:"Ich lerne zwanzig Wörter.",   exar:"بذاكر عشرين كلمة."},
-  // ── BUCHSTABEN (الأبجدية والنطق) ─────────────────────────────────────────
+  // ── BUCHSTABEN (alphabet and pronunciation) ─────────────────────────────────────────
   {de:"A — a", ar:"اسمه: آ (طويلة) — مثل: Arzt دكتور", cat:"buchstaben", ex:"Arzt", exar:"دكتور"},
   {de:"B — b", ar:"اسمه: بيه — مثل: Buch كتاب", cat:"buchstaben", ex:"Buch", exar:"كتاب"},
   {de:"C — c", ar:"اسمه: تسيه — نادر في ألماني أصيل، غالباً في كلمات أجنبية", cat:"buchstaben", ex:"Computer", exar:"كمبيوتر"},
@@ -368,7 +368,7 @@ const BOOK_QUIZ = [
     opts:["Ich lerne Deutsch.","Ich komme aus Deutschland.","Ich spreche Deutsch.","Ich heiße Deutsch."],
     a:"Ich spreche Deutsch." },
 
-  // ── تهجئة — Lesson 1 ─────────────────────────────────────────────────────
+  // ── Spelling: Lesson 1 ─────────────────────────────────────────────────────
   { type:"spell", section:"تهجئة — هجّي الكلمة",
     q:"هجّي: أهلاً (تحية غير رسمية)", de:"Hallo" },
   { type:"spell", section:"تهجئة — هجّي الكلمة",
@@ -386,7 +386,7 @@ const BOOK_QUIZ = [
   { type:"spell", section:"تهجئة — هجّي الكلمة",
     q:"هجّي: خمسة عشر", de:"fünfzehn" },
 
-  // ── نطق — قول الكلمة ────────────────────────
+  // ── Speaking: say the word ────────────────────────
   { type:"speak", section:"نطق — قول الكلمة بصوت عالٍ",
     q:"قول الكلمة بالألماني:", ar:"مرحباً", de:"Hallo" },
   { type:"speak", section:"نطق — قول الكلمة بصوت عالٍ",

@@ -40,7 +40,7 @@ function saveState() {
     localStorage.setItem('de_theme', themeMode);
     if(!_tzApplying) {
       localStorage.setItem('de_updatedAt', String(Date.now()));
-      if(window.TZCloud && TZCloud.user) TZCloud.schedulePush(); // مزامنة مع الحساب (بعد ثانيتين ونص)
+      if(window.TZCloud && TZCloud.user) TZCloud.schedulePush(); // sync with the account (after two and a half seconds)
     }
   } catch(e) { /* localStorage blocked in sandboxed iframe — data kept in memory */ }
 }
@@ -48,10 +48,10 @@ async function clearMyData() {
   const u = window.TZCloud && TZCloud.user;
   if(!confirm(u ? 'متأكد إنك عايز تمسح كل تقدمك من الجهاز ومن حسابك وتبدأ من الصفر؟' : 'متأكد إنك عايز تمسح كل تقدمك وتبدأ من الصفر؟')) return;
   if(u) { try { await TZCloud.deleteData(); await TZCloud.signOut({skipPush: true}); } catch(e) {} }
-  try { const a = localStorage.getItem('de_a2hs'), c = localStorage.getItem('de_cp_intro'); localStorage.clear(); if(a) localStorage.setItem('de_a2hs', a); if(c) localStorage.setItem('de_cp_intro', c); } catch(e) {} // الرسايل اللي بتظهر مرة واحدة ماترجعش تاني
+  try { const a = localStorage.getItem('de_a2hs'), c = localStorage.getItem('de_cp_intro'); localStorage.clear(); if(a) localStorage.setItem('de_a2hs', a); if(c) localStorage.setItem('de_cp_intro', c); } catch(e) {} // one-time messages must not come back
   location.reload();
 }
-// تنضيف كلمات محفوظة من نسخ قديمة اتغير اسمها (زي "der Name, -n") — عشان العدّادات تبقى مظبوطة
+// Removes saved words from older versions whose name has changed (such as "der Name, -n"), so the counters stay correct
 function pruneStaleWords() {
   try {
     const keys = new Set(fullWordPool().map(w => w.de));

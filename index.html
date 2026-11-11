@@ -43,10 +43,10 @@
   <div class="tz-motto">عِلْمٍ يُنْتَفَعُ بِهِ</div>
 </div>
 <script>
-// شاشة البداية: بتظهر بس لو المستخدم فتح الأبلكيشن قبل كده (عنده اسم محفوظ) — ومش بعد reload التحديث التلقائي
+// Splash screen: shown only if the user has opened the app before (a saved name exists), and not after an auto-update reload
 function hideSplash(){var s=document.getElementById('splash');if(!s||s.classList.contains('out'))return;s.classList.add('out');setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s);},500);}
 try{if(!localStorage.getItem('de_userName')||Date.now()-(+sessionStorage.getItem('tz_upd_at')||0)<30000){var _s0=document.getElementById('splash');_s0.parentNode.removeChild(_s0);}}catch(e){var _s1=document.getElementById('splash');if(_s1)_s1.parentNode.removeChild(_s1);}
-setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
+setTimeout(hideSplash,4500); // safety net: it must never stay on screen
 </script>
 <div class="pw">
 <div class="phone">
@@ -154,7 +154,7 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
   <div class="home-body">
     <div class="hm-wrap">
 
-      <!-- الترحيب -->
+      <!-- Greeting -->
       <div class="hm-top hm-full">
         <div class="hm-hello">
           <div class="hm-greet" id="home-greet">Hallo</div>
@@ -164,7 +164,7 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
         <button class="hm-ava" id="home-ava" onclick="vibe(); goTo('s-profile')" aria-label="حسابي">؟</button>
       </div>
 
-      <!-- كمّل من حيث وقفت -->
+      <!-- Continue where you stopped -->
       <div class="hm-hero">
         <div class="hm-hero-row">
           <div class="hm-hero-txt">
@@ -191,7 +191,7 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
         <span class="hm-goal-streak" id="hm-goal-streak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.500 2 1.600 3 3.500 3 5.500a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.500 2.500 0 0 0 2.500 2.500z"/></svg><b id="hm-goal-streak-n">0</b></span>
       </button>
 
-      <!-- كلمة النهارده -->
+      <!-- Word of the day -->
       <div class="hm-card hm-word">
         <div class="hm-card-head">
           <span>كلمة النهارده ✨</span>
@@ -208,7 +208,7 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
         </div>
       </div>
 
-      <!-- ابدأ من هنا -->
+      <!-- Start here -->
       <div class="hm-sec hm-full">ابدأ من هنا</div>
       <div class="hm-actions hm-full">
         <button class="hm-act" onclick="vibe(); goTo('s-lesson')">
@@ -553,7 +553,7 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
   <div class="profbody">
     <div class="pd-wrap">
 
-      <!-- الهيدر: الاسم + الـ streak + XP -->
+      <!-- Header: name + streak + XP -->
       <div class="pd-hero pd-full">
         <div class="pd-hero-top">
           <button class="pd-ava-btn" onclick="vibe(); openAvaSheet()" aria-label="غيّر الأفتار"><div class="pd-ava" id="prof-ava">؟</div><span class="pd-ava-edit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span></button>
@@ -568,7 +568,7 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
         </div>
       </div>
 
-      <!-- التقدم في المستوى كله -->
+      <!-- Progress through the whole level -->
       <div class="pd-card pd-progress">
         <div class="pd-ring">
           <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -587,7 +587,7 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
         </div>
       </div>
 
-      <!-- أرقام سريعة -->
+      <!-- Quick numbers -->
       <div class="pd-tiles">
         <div class="pd-tile">
           <div class="pd-tile-ico" style="background:var(--tint-green);color:#22c55e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
@@ -607,25 +607,25 @@ setTimeout(hideSplash,4500); // أمان: ماتفضلش ظاهرة أبداً
         </div>
       </div>
 
-      <!-- نشاط الأسبوع -->
+      <!-- Weekly activity -->
       <div class="pd-card">
         <div class="pd-card-head"><span>نشاطك آخر 7 أيام 📅</span><span class="pd-muted" id="pd-week-total"></span></div>
         <div class="pd-week" id="pd-week"></div>
       </div>
 
-      <!-- آخر جلسات -->
+      <!-- Recent sessions -->
       <div class="pd-card">
         <div class="pd-card-head"><span>آخر جلسات ⏳</span></div>
         <div id="phist"></div>
       </div>
 
-      <!-- التقدم في الدروس -->
+      <!-- Progress through the lessons -->
       <div class="pd-card pd-full">
         <div class="pd-card-head"><span>تقدمك في الدروس 📚</span><span class="pd-muted" id="pd-lessons-done"></span></div>
         <div class="pd-lessons" id="pd-lessons"></div>
       </div>
 
-      <!-- الإعدادات -->
+      <!-- Settings -->
       <div class="pd-full pd-settings">
         <div>
         <div class="pd-section-title">الإعدادات ⚙️</div>

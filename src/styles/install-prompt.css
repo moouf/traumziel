@@ -1,6 +1,6 @@
 /* "Add to home screen" sheet. */
 
-/* ══ ضيف التطبيق على الشاشة الرئيسية (موبايل وتابلت بس) ══ */
+/* ══ Add the app to the home screen (phones and tablets only) ══ */
 .a2hs-box{align-items:center;text-align:center}
 .a2hs-box > button{width:100%}
 .a2hs-box .wlc-btn{padding:16px}

@@ -15,7 +15,7 @@ function pickProfileAva(i) {
   setTimeout(closeAvaSheet, 220);
 }
 document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAvaSheet(); });
-// ── أداة عمل الأفتار (زي سناب شات): البشرة والوش والشعر والعيون واللبس... ──
+// ── Avatar maker (like Snapchat): skin, face, hair, eyes, clothes... ──
 const AVM_TABS = [
   ['skin', 'البشرة', AVA_SKINS], ['face', 'الوش'], ['hair', 'الشعر'], ['hairC', 'لون الشعر', AVA_HAIR_COLORS],
   ['eyes', 'العيون'], ['eyeC', 'لون العيون', AVA_EYE_COLORS], ['brows', 'الحواجب'], ['nose', 'المناخير'], ['mouth', 'البُق'],
@@ -23,9 +23,9 @@ const AVM_TABS = [
   ['top', 'اللبس'], ['topC', 'لون اللبس', AVA_CLOTH_COLORS], ['bottom', 'تحت'], ['bottomC', 'لون اللي تحت', AVA_CLOTH_COLORS],
   ['shoes', 'الجزمة', AVA_SHOE_COLORS], ['bg', 'الخلفية', AVA_BGS]
 ];
-const AVM_FACE_PARTS = ['eyes', 'eyeC', 'brows', 'nose', 'mouth', 'glasses']; // بتتعرض مقرّبة على الوش
+const AVM_FACE_PARTS = ['eyes', 'eyeC', 'brows', 'nose', 'mouth', 'glasses']; // shown zoomed in on the face
 let _avm = null;
-function avmTabs() { // بنخبي اللي مالوش لازمة: الشعر تحت الحجاب، لون غطا الراس من غير غطا، اللي تحت مع الفستان
+function avmTabs() { // Hide what does not apply: hair under a hijab, head-covering colour with no covering, bottoms with a dress
   const c = _avm.cfg;
   return AVM_TABS.filter(([k]) => !((k === 'hair' || k === 'hairC') && c.head === 'hijab') && !(k === 'headC' && (c.head === 'none' || c.head === 'strawberry')) && !((k === 'bottom' || k === 'bottomC') && c.top === 'dress'));
 }

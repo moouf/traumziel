@@ -1,16 +1,16 @@
 // Avatar drawing: the hand-drawn avatars and the full-body avatar built from the user's choices.
 
-// ═════════ الأفتار: رسم أفتار بجسم كامل من إعدادات (زي سناب شات) ═════════
-// كل أفتار = object فيه شكل الوش والشعر والعيون واللبس... وavaDraw بيرسمه SVG
-// mode 'head' = الوش والكتاف بس (للدواير الصغيرة) · 'body' = واقف بجسمه كله · 'face' و'outfit' = صور الاختيارات في أداة الأفتار
-// pose: idle (واقف) · cheer (فرحان وإيده فوق) · wave (بيسلّم) · thumb (ولا يهمك 👍)
+// ═════════ Avatar: draws a full-body avatar from settings (like Snapchat) ═════════
+// Each avatar is an object holding the face shape, hair, eyes, clothes... and avaDraw renders it as SVG
+// mode 'head' = face and shoulders only (for the small circles) · 'body' = standing, full body · 'face' and 'outfit' = the option thumbnails in the avatar maker
+// pose: idle (standing) · cheer (happy, arms up) · wave (waving hello) · thumb (never mind 👍)
 const AVA_SKINS = ['#fbd9c0', '#f6c8a6', '#ecb48c', '#d9a27a', '#b87a50', '#8f5a3a', '#6a3f27'];
 const AVA_HAIR_COLORS = ['#141010', '#3b2a20', '#6b4423', '#9a6534', '#d8a85a', '#b5532a', '#9ca3af', '#be185d'];
 const AVA_EYE_COLORS = ['#3b2314', '#6b4423', '#b5793a', '#3d7a5c', '#3f7fbf', '#6b7280'];
 const AVA_CLOTH_COLORS = ['#6366f1', '#ec4899', '#ef4444', '#f59e0b', '#10b981', '#0ea5e9', '#7f1d3a', '#1f2937', '#9ca3af', '#ffffff', '#a16207', '#f472b6'];
 const AVA_SHOE_COLORS = ['#ffffff', '#1f2937', '#7c4a2a', '#ef4444', '#6366f1'];
 const AVA_BGS = ['#c4b5fd', '#f9a8d4', '#beb7fe', '#fcd34d', '#fca5a5', '#99e6cf', '#f6a530', '#93c5fd', '#d1d5db'];
-// الاختيارات اللي بتظهر في أداة عمل الأفتار (id + اسم بالعربي)
+// The options shown in the avatar maker (id + Arabic label)
 const AVA_OPTS = {
   face: [['round', 'مدوّر'], ['oval', 'طويل'], ['wide', 'عريض'], ['chubby', 'خدود']],
   hair: [['short', 'قصير'], ['curly', 'كيرلي'], ['spiky', 'واقف'], ['buzz', 'محلوق'], ['afro', 'أفرو'], ['long', 'طويل'], ['wavy', 'مموّج'], ['bob', 'بوب'], ['ponytail', 'ديل حصان'], ['bun', 'كعكة'], ['bald', 'أصلع']],
@@ -26,7 +26,7 @@ const AVA_OPTS = {
   bottom: [['pants', 'بنطلون'], ['skirt', 'جيبة']]
 };
 const AVA_DEFAULT = { skin: '#f6c8a6', face: 'round', hair: 'short', hairC: '#3b2a20', brows: 'soft', eyes: 'round', eyeC: '#6b4423', nose: 'button', mouth: 'smile', beard: 'none', glasses: 'none', head: 'none', headC: '#9ca3af', extra: 'none', top: 'tshirt', topC: '#6366f1', bottom: 'pants', bottomC: '#1f2937', shoes: '#ffffff', bg: '#c4b5fd' };
-// نقط بداية في أداة الأفتار — شبه الأفتارات التمانية المرسومة (نفس الترتيب)
+// Starting points for the avatar maker, resembling the eight hand-drawn avatars (same order)
 const AVA_PRESETS = [
   { skin: '#ecb48c', hair: 'curly', hairC: '#3b2a20', eyeC: '#3b2314', glasses: 'round', mouth: 'grin', top: 'hoodie', topC: '#6366f1', bottomC: '#1f2937', bg: '#c4b5fd' },
   { skin: '#fbd9c0', hair: 'long', hairC: '#141010', eyes: 'lash', brows: 'arched', eyeC: '#6b4423', extra: 'earrings', top: 'sweater', topC: '#ec4899', bottom: 'skirt', bottomC: '#1f2937', bg: '#f9a8d4' },
@@ -37,7 +37,7 @@ const AVA_PRESETS = [
   { skin: '#fbd9c0', face: 'chubby', hair: 'bun', hairC: '#9a6534', eyeC: '#6b4423', extra: 'bow', mouth: 'open', top: 'dress', topC: '#f9a8d4', shoes: '#ec4899', bg: '#99e6cf' },
   { skin: '#d9a27a', hair: 'long', hairC: '#141010', eyes: 'lash', brows: 'arched', eyeC: '#3b2314', top: 'sweater', topC: '#0ea5e9', bottom: 'pants', bottomC: '#1f2937', bg: '#f6a530' }
 ].map(p => Object.assign({}, AVA_DEFAULT, p));
-function avaFix(c) { // أي إعدادات ناقصة أو قديمة ترجع للافتراضي
+function avaFix(c) { // Any missing or outdated setting falls back to the default
   const o = Object.assign({}, AVA_DEFAULT, c && typeof c === 'object' ? c : {});
   for(const k of Object.keys(AVA_OPTS)) if(!AVA_OPTS[k].some(x => x[0] === o[k])) o[k] = AVA_DEFAULT[k];
   for(const k of ['skin', 'hairC', 'eyeC', 'headC', 'topC', 'bottomC', 'shoes', 'bg']) if(typeof o[k] !== 'string' || !/^#[0-9a-f]{6}$/i.test(o[k])) o[k] = AVA_DEFAULT[k];
@@ -52,7 +52,7 @@ function avaRandom() {
   if(Math.random() < .6) o.glasses = 'none';
   return avaFix(Object.assign(o, { skin: pick(AVA_SKINS), hairC: pick(AVA_HAIR_COLORS.slice(0, 7)), eyeC: pick(AVA_EYE_COLORS), headC: pick(AVA_CLOTH_COLORS), topC: pick(AVA_CLOTH_COLORS), bottomC: pick(AVA_CLOTH_COLORS), shoes: pick(AVA_SHOE_COLORS), bg: pick(AVA_BGS) }));
 }
-function avaShade(hex, p) { // p موجب = أفتح، سالب = أغمق
+function avaShade(hex, p) { // positive p = lighter, negative = darker
   const n = parseInt(hex.slice(1), 16), t = p < 0 ? 0 : 255, a = Math.abs(p);
   const ch = s => Math.round((t - ((n >> s) & 255)) * a + ((n >> s) & 255));
   return '#' + ((1 << 24) + (ch(16) << 16) + (ch(8) << 8) + ch(0)).toString(16).slice(1);
@@ -66,7 +66,7 @@ function avaDraw(cfg, opt) {
   const hijab = c.head === 'hijab', longTop = c.top === 'dress';
   const mouth = pose === 'cheer' || pose === 'wave' ? (c.mouth === 'open' ? 'open' : 'grin') : pose === 'thumb' ? 'smile' : c.mouth;
   const g = [];
-  // ── تدرجات الألوان ──
+  // ── Colour gradients ──
   g.push(`<defs><radialGradient id="s${u}" cx="42%" cy="36%" r="72%"><stop offset="0" stop-color="${Sl}"/><stop offset=".62" stop-color="${S}"/><stop offset="1" stop-color="${Sd}"/></radialGradient>`
     + `<linearGradient id="h${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${Hl}"/><stop offset="1" stop-color="${Hd}"/></linearGradient>`
     + `<linearGradient id="c${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${avaShade(HC, .18)}"/><stop offset="1" stop-color="${HCd}"/></linearGradient>`
@@ -74,7 +74,7 @@ function avaDraw(cfg, opt) {
   const gBack = []; // back hair is collected separately: it sits behind the body but moves with the head
   {
     const g = gBack;
-    // ── الشعر من ورا (الطويل بينزل ورا الكتاف) ──
+    // ── Back hair (long hair falls behind the shoulders) ──
     if(!hijab) {
       const back = {
         long: 'M24 50 Q22 22 50 19 Q78 22 76 50 L79 112 Q50 118 21 112 Z',
@@ -156,7 +156,7 @@ function avaDraw(cfg, opt) {
   g.push(`<ellipse cx="50" cy="55" rx="${F[0]}" ry="${F[1]}" fill="url(#s${u})"/><ellipse cx="44" cy="43" rx="9" ry="5.5" fill="#fff" opacity=".2"/>`);
   if(c.face === 'chubby') g.push(`<ellipse cx="33.5" cy="66" rx="7" ry="6" fill="${S}"/><ellipse cx="66.5" cy="66" rx="7" ry="6" fill="${S}"/>`);
   if(c.extra === 'earrings' && !hijab) g.push(`<circle cx="${50 - F[0] - 4.2}" cy="65.5" r="1.9" fill="#f5c542" stroke="#c99a1c" stroke-width=".6"/><circle cx="${50 + F[0] + 4.2}" cy="65.5" r="1.9" fill="#f5c542" stroke="#c99a1c" stroke-width=".6"/>`);
-  // ── الدقن ──
+  // ── Beard ──
   const beard = {
     stubble: `<path d="M29 60 Q30 82 50 85 Q70 82 71 60 Q67 76 50 78 Q33 76 29 60 Z" fill="${H}" opacity=".22"/>`,
     mustache: `<path d="M42 67.4 Q46 64.6 50 66.6 Q54 64.6 58 67.4 Q54 69 50 68.2 Q46 69 42 67.4 Z" fill="${H}"/>`,
@@ -164,10 +164,10 @@ function avaDraw(cfg, opt) {
     beard: `<path d="M27 55 Q26.5 76 37 83 Q44 89 50 89 Q56 89 63 83 Q73.5 76 73 55 Q71 64 64.5 67.5 Q58 64.6 50 66 Q42 64.6 35.5 67.5 Q29 64 27 55 Z" fill="${H}"/>`
   }[c.beard];
   if(beard) g.push(beard);
-  // ── الخدود والنمش ──
+  // ── Cheeks and freckles ──
   g.push(`<ellipse cx="35" cy="65.5" rx="4.6" ry="2.9" fill="#ff7b7b" opacity="${['#8f5a3a', '#6a3f27', '#b87a50'].includes(S) ? .18 : .28}"/><ellipse cx="65" cy="65.5" rx="4.6" ry="2.9" fill="#ff7b7b" opacity="${['#8f5a3a', '#6a3f27', '#b87a50'].includes(S) ? .18 : .28}"/>`);
   if(c.extra === 'freckles') [[34, 62], [37, 64.4], [33, 65.6], [66, 62], [63, 64.4], [67, 65.6]].forEach(([x, y]) => g.push(`<circle cx="${x}" cy="${y}" r=".75" fill="${Sd}" opacity=".9"/>`));
-  // ── العيون ──
+  // ── Eyes ──
   const eye = (x, side) => {
     const lid = `M${x - 5.6} 54.8 Q${x} 48.6 ${x + 5.6} 54.8`, oc = x + side * 5.2;
     if(c.eyes === 'smile') return `<path d="M${x - 4.6} 57.2 Q${x} 51.6 ${x + 4.6} 57.2" fill="none" stroke="#3a2a22" stroke-width="1.9" stroke-linecap="round"/>`;
@@ -178,12 +178,12 @@ function avaDraw(cfg, opt) {
     return e;
   };
   g.push('<g class="ava-eyes">' + eye(41, -1) + eye(59, 1) + '</g>');
-  // ── الحواجب ──
+  // ── Eyebrows ──
   const bc = hijab ? '#3b2a20' : (c.hair === 'bald' ? Sd : avaShade(H, -.1));
   const brow = { soft: ['M35.5 48 Q41 44 46.5 47', 2.5], straight: ['M35.5 47.4 L46.5 46.6', 3], arched: ['M35.5 48.6 Q40 42.6 46.5 46.6', 2.2], thick: ['M35 48 Q41 43.4 47 46.4', 3.7] }[c.brows];
   const by = pose === 'thumb' ? 'translate(0 -.8)' : '';
   g.push(`<g transform="${by}"><path d="${brow[0]}" fill="none" stroke="${bc}" stroke-width="${brow[1]}" stroke-linecap="round"/><path d="${brow[0]}" transform="translate(100 0) scale(-1 1)" fill="none" stroke="${bc}" stroke-width="${brow[1]}" stroke-linecap="round"/></g>`);
-  // ── المناخير والبق ──
+  // ── Nose and mouth ──
   g.push({ button: `<path d="M47.8 63.6 Q50 66.2 52.2 63.6" fill="none" stroke="${Sd}" stroke-width="1.5" stroke-linecap="round"/>`, round: `<ellipse cx="50" cy="64" rx="2.4" ry="1.6" fill="${Sd}" opacity=".55"/>`, line: `<path d="M50.4 57.5 Q48.4 62.6 51 64.4" fill="none" stroke="${Sd}" stroke-width="1.4" stroke-linecap="round"/>` }[c.nose]);
   g.push({
     smile: '<path d="M43.5 69.4 Q50 74.9 56.5 69.4" fill="none" stroke="#a8463e" stroke-width="2.2" stroke-linecap="round"/>',
@@ -191,7 +191,7 @@ function avaDraw(cfg, opt) {
     grin: '<path d="M42.5 68.6 Q50 70.6 57.5 68.6 Q56.2 77.4 50 77.4 Q43.8 77.4 42.5 68.6 Z" fill="#7a2e2e"/><path d="M43.7 69.3 Q50 71.1 56.3 69.3 L55.9 71.4 Q50 72.8 44.1 71.4 Z" fill="#fff"/><ellipse cx="50" cy="75.3" rx="3.4" ry="1.6" fill="#e86b6b"/>',
     open: '<path d="M45 69 Q50 70.6 55 69 Q54.4 76.4 50 76.4 Q45.6 76.4 45 69 Z" fill="#7a2e2e"/><ellipse cx="50" cy="74.6" rx="2.8" ry="1.4" fill="#e86b6b"/>'
   }[mouth]);
-  // ── الشعر من قدام ──
+  // ── Front hair ──
   if(!hijab) {
     const hl = d => `<path d="${d}" fill="none" stroke="#fff" stroke-width="1.8" opacity=".22" stroke-linecap="round"/>`;
     const front = {
@@ -208,13 +208,13 @@ function avaDraw(cfg, opt) {
     }[c.hair];
     if(front) g.push(front);
   }
-  // ── غطا الراس ──
+  // ── Head covering ──
   if(hijab) g.push(`<path d="M25.6 57 Q23.4 26 50 23.6 Q76.6 26 74.4 57 Q72.2 33 50 30.4 Q27.8 33 25.6 57 Z" fill="${avaShade(HC, .08)}"/><path d="M27 64 Q31 82 50 86.5 Q69 82 73 64 Q72.6 78 66 84 Q50 92 34 84 Q27.4 78 27 64 Z" fill="${HCd}" opacity=".55"/><path d="M33 27 Q42 22.6 50 23" fill="none" stroke="#fff" stroke-width="1.8" opacity=".25" stroke-linecap="round"/>`);
   if(c.head === 'cap') g.push(`<path d="M25.5 45 Q25 18.5 50 17.5 Q75 18.5 74.5 45 Q62 38.5 50 38.5 Q38 38.5 25.5 45 Z" fill="url(#c${u})"/><path d="M24 45.5 Q50 34.5 76 45.5 Q76.5 50 72 48.6 Q50 40.6 28 48.6 Q23.5 50 24 45.5 Z" fill="${HCd}"/><circle cx="50" cy="18.6" r="2" fill="${HCd}"/>`);
   if(c.head === 'beanie') g.push(`<path d="M25 46 Q24 15 50 14 Q76 15 75 46 Z" fill="url(#c${u})"/><rect x="23.5" y="40" width="53" height="9" rx="4.5" fill="${HCd}"/><circle cx="50" cy="12.5" r="5" fill="${avaShade(HC, .35)}"/>`);
   if(c.head === 'strawberry') g.push(`<path d="M24.5 46 Q22.5 13 50 12 Q77.5 13 75.5 46 Z" fill="#f05a8a"/><path d="M24.5 46 Q22.5 13 50 12" fill="none" stroke="#fff" stroke-width="2" opacity=".25"/>${[[34, 26], [44, 19], [56, 19], [66, 26], [39, 35], [50, 28], [61, 35], [30, 37], [70, 37]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="1.2" ry="1.8" fill="#ffe08a"/>`).join('')}<path d="M23 42 Q50 36 77 42 L77 48.5 Q50 42.5 23 48.5 Z" fill="#5cc46a"/><path d="M50 12 Q46 4 40 5 Q44 10 50 12 Q55 4 61 6 Q56 10 50 12 Z" fill="#3fa34d"/>`);
   if(c.extra === 'bow') g.push(`<g transform="translate(${c.hair === 'bun' ? '50 26' : '66 27'})"><path d="M0 0 L-7 -4 Q-9 0 -7 4 Z M0 0 L7 -4 Q9 0 7 4 Z" fill="#ec4899"/><circle r="2.2" fill="#db2777"/></g>`);
-  // ── النضارة ──
+  // ── Glasses ──
   if(c.glasses !== 'none') {
     const gl = c.glasses, col = gl === 'thin' ? '#c99a1c' : '#1a1a1a', w = gl === 'thin' ? 1.2 : 2.2, fill = gl === 'sun' ? '#1f2937' : '#fff', fo = gl === 'sun' ? .9 : .14;
     const lens = x => gl === 'round' || gl === 'thin' ? `<circle cx="${x}" cy="56" r="7.2" fill="${fill}" fill-opacity="${fo}" stroke="${col}" stroke-width="${w}"/>` : `<rect x="${x - 7.6}" y="50.2" width="15.2" height="11.2" rx="3" fill="${fill}" fill-opacity="${fo}" stroke="${col}" stroke-width="${w}"/>`;
@@ -232,9 +232,9 @@ function avaSVG(i) {
   return a.svg.replace(/__U__/g, 'av' + (++_avaUid));
 }
 function myAvaCfg() { return userAvatar === AVA_CUSTOM && userAvaCfg ? userAvaCfg : null; }
-function buddyCfg() { return myAvaCfg() || AVA_PRESETS[5]; } // لو لسه مااختارش أفتار
+function buddyCfg() { return myAvaCfg() || AVA_PRESETS[5]; } // when no avatar has been chosen yet
 function avaRound() { return userAvatar >= 0 && userAvatar < AVATARS.length; }
-// الأفتار وهو بيتكلم: المتعمل بالأداة واقف بجسمه، والمرسوم بيظهر وشه في دايرة
+// The avatar while it talks: one made in the maker stands with its body, a hand-drawn one shows its face in a circle
 function avaFigure(pose) {
   if(avaRound()) return `<div class="ava-fig-round" style="background:${AVATARS[userAvatar].bg}">${avaSVG(userAvatar)}</div>`;
   return avaDraw(buddyCfg(), { mode: 'body', pose: pose || 'idle' });
@@ -245,7 +245,7 @@ function renderAvaGrid(id, sel, pickFn) {
   const tile = (i, bg, svg, label) => `<button type="button" class="ava-opt${i === sel ? ' on' : ''}" style="background:${bg}" role="radio" aria-checked="${i === sel}" aria-label="${label}" onclick="vibe(15); ${pickFn}(${i})">${svg}</button>`;
   el.innerHTML = (userAvaCfg ? tile(AVA_CUSTOM, avaBg(userAvaCfg), avaDraw(userAvaCfg), 'الأفتار بتاعك') : '') + AVATARS.map((a, i) => tile(i, a.bg, avaSVG(i), 'أفتار ' + (i + 1))).join('');
 }
-// الأفتار مكان أول حرف من الاسم (ولو ما اختارش أفتار يفضل الحرف)
+// The avatar replaces the first letter of the name (the letter stays if no avatar was chosen)
 function paintAva(el) {
   if(!el) return;
   const c = myAvaCfg(), a = AVATARS[userAvatar];

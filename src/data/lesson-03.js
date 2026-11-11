@@ -118,7 +118,7 @@ const CATS3 = [
 
 // Textbook exercises quiz
 const BOOK_QUIZ3 = [
-  // ── جولة في المدينة ──
+  // ── A tour of the city ──
   { type:"mc", section:"جولة في المدينة", q:"ما الـ Artikel الصحيح لكلمة Rathaus؟", opts:["der","die","das","den"], a:"das" },
   { type:"mc", section:"جولة في المدينة", q:"ما الـ Artikel الصحيح لكلمة Brücke؟", opts:["der","die","das","den"], a:"die" },
   { type:"mc", section:"جولة في المدينة", q:"ما الـ Artikel الصحيح لكلمة Bahnhof؟", opts:["der","die","das","den"], a:"der" },
@@ -128,14 +128,14 @@ const BOOK_QUIZ3 = [
   { type:"mc", section:"جولة في المدينة", q:"ما معنى: Das Rathaus ist sehr alt.", opts:["البلدية سريعة","البلدية كبيرة","البلدية قديمة","البلدية جميلة"], a:"البلدية قديمة" },
   { type:"mc", section:"جولة في المدينة", q:"'Da sieht man den Hafen.' — ما معناها؟", opts:["الميناء بعيد","من هنا بتشوف الميناء","الميناء مغلق","روح الميناء"], a:"من هنا بتشوف الميناء" },
 
-  // ── المقاييس ──
+  // ── Measurements ──
   { type:"mc", section:"المقاييس والأوصاف", q:"Der Turm ist 132 Meter _____.", opts:["lang","breit","hoch","groß"], a:"hoch" },
   { type:"mc", section:"المقاييس والأوصاف", q:"Die Brücke ist 12 Kilometer _____.", opts:["hoch","breit","lang","alt"], a:"lang" },
   { type:"mc", section:"المقاييس والأوصاف", q:"Das Haus ist über 100 Jahre _____.", opts:["hoch","lang","breit","alt"], a:"alt" },
   { type:"mc", section:"المقاييس والأوصاف", q:"Das Rathaus ist 111 Meter _____.", opts:["hoch","lang","breit","alt"], a:"breit" },
   { type:"mc", section:"المقاييس والأوصاف", q:"ما معنى: Der Hafen ist sehr groß.", opts:["الميناء سريع","الميناء جميل","الميناء كبير","الميناء قديم"], a:"الميناء كبير" },
 
-  // ── الـ Artikel ──
+  // ── Articles ──
   { type:"mc", section:"الـ Artikel — bestimmt / unbestimmt / kein", q:"Das ist ___ Hafen. (مجهول، مذكر)", opts:["ein","eine","der","das"], a:"ein" },
   { type:"mc", section:"الـ Artikel — bestimmt / unbestimmt / kein", q:"Das ist ___ Kirche. (مجهول، مؤنث)", opts:["ein","einen","eine","die"], a:"eine" },
   { type:"mc", section:"الـ Artikel — bestimmt / unbestimmt / kein", q:"Das ist ___ Rathaus. (نفي، محايد)", opts:["kein","keine","nicht","ein"], a:"kein" },
@@ -143,32 +143,32 @@ const BOOK_QUIZ3 = [
   { type:"mc", section:"الـ Artikel — bestimmt / unbestimmt / kein", q:"___ Brücke heißt Alsterbrücke. (معروف)", opts:["Eine","Ein","Die","Der"], a:"Die" },
   { type:"mc", section:"الـ Artikel — bestimmt / unbestimmt / kein", q:"Nein, das ist ___ Museum, das ist ein Theater.", opts:["kein","keine","nicht","ein"], a:"kein" },
 
-  // ── وسائل المواصلات ──
+  // ── Means of transport ──
   { type:"mc", section:"وسائل المواصلات", q:"ما الـ Artikel الصحيح لكلمة U-Bahn؟", opts:["der","die","das","den"], a:"die" },
   { type:"mc", section:"وسائل المواصلات", q:"ما الـ Artikel الصحيح لكلمة Flugzeug؟", opts:["der","die","das","den"], a:"das" },
   { type:"mc", section:"وسائل المواصلات", q:"Der Zug fährt _____ Berlin.", opts:["in","nach","zu","von"], a:"nach" },
   { type:"mc", section:"وسائل المواصلات", q:"ما معنى 'zu Fuß gehen'؟", opts:["يركب الأتوبيس","يركب الدراجة","يمشي على قدميه","يسوق عربية"], a:"يمشي على قدميه" },
 
-  // ── الاتجاهات ──
+  // ── Directions ──
   { type:"mc", section:"الاتجاهات والطريق", q:"ما معنى 'geradeaus'؟", opts:["يمين","شمال","على طول","وراء"], a:"على طول" },
   { type:"mc", section:"الاتجاهات والطريق", q:"Imperativ mit Sie — أي جملة صحيحة؟", opts:["Sie gehen links.","Geh links!","Gehen Sie links.","Geht links."], a:"Gehen Sie links." },
   { type:"mc", section:"الاتجاهات والطريق", q:"_____ Sie zuerst rechts und dann geradeaus.", opts:["Machen","Gehen","Nehmen","Zeigen"], a:"Gehen" },
   { type:"mc", section:"الاتجاهات والطريق", q:"ما معنى 'Ja, genau.'؟", opts:["لأ، خطأ","أيوه، بالظبط","مش متأكد","شكراً"], a:"أيوه، بالظبط" },
 
-  // ── الفعاليات ──
+  // ── Events ──
   { type:"mc", section:"الفعاليات والترفيه", q:"ما الـ Artikel الصحيح لكلمة Konzert؟", opts:["der","die","das","den"], a:"das" },
   { type:"mc", section:"الفعاليات والترفيه", q:"ما معنى 'das Ticket'؟", opts:["الفندق","التذكرة","الجسر","المهرجان"], a:"التذكرة" },
   { type:"mc", section:"الفعاليات والترفيه", q:"ما الـ Artikel الصحيح لكلمة Festival؟", opts:["der","die","das","den"], a:"das" },
   { type:"mc", section:"الفعاليات والترفيه", q:"'Findest du das Konzert gut?' — ما معناها؟", opts:["امتى الحفلة؟","فين الحفلة؟","بتحب الحفلة؟","كام التذكرة؟"], a:"بتحب الحفلة؟" },
 
-  // ── الفصول والشهور ──
+  // ── Seasons and months ──
   { type:"mc", section:"الفصول والشهور", q:"ما الفصل الذي يأتي بعد الصيف؟", opts:["der Frühling","der Winter","der Herbst","der Januar"], a:"der Herbst" },
   { type:"mc", section:"الفصول والشهور", q:"'Im _____ ist es sehr kalt.' (الشتاء)", opts:["Sommer","Herbst","Frühling","Winter"], a:"Winter" },
   { type:"mc", section:"الفصول والشهور", q:"أنهي شهر هو الشهر الثالث؟", opts:["der Februar","der März","der April","der Januar"], a:"der März" },
   { type:"mc", section:"الفصول والشهور", q:"'Ich fotografiere gern im Winter.' — ما معناها؟", opts:["بحب أسبح في الشتاء","بحب أصوّر في الشتاء","بحب أقرأ في الشتاء","بحب أطبخ في الشتاء"], a:"بحب أصوّر في الشتاء" },
   { type:"mc", section:"الفصول والشهور", q:"في أنهي شهر يبدأ الربيع؟", opts:["في يناير","في مارس","في يوليو","في أكتوبر"], a:"في مارس" },
 
-  // ── تعبيرات مهمة ──
+  // ── Important expressions ──
   { type:"mc", section:"تعبيرات مهمة", q:"ما معنى 'Entschuldigung'؟", opts:["شكراً","مع السلامة","معلش / آسف","أهلاً"], a:"معلش / آسف" },
   { type:"mc", section:"تعبيرات مهمة", q:"'Das ist ganz einfach.' — ما معناها؟", opts:["ده صعب جداً","ده مش صح","ده سهل جداً","ده كبير جداً"], a:"ده سهل جداً" },
   { type:"mc", section:"تعبيرات مهمة", q:"'Vielen Dank!' — ما معناها؟", opts:["مع السلامة","شكراً جزيلاً","أهلاً وسهلاً","آسف"], a:"شكراً جزيلاً" },

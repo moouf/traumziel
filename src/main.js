@@ -20,7 +20,7 @@ for(const n of Object.keys(LESSON_PAGES).map(Number)) {
 loadState();
 pruneStaleWords();
 applyTheme();
-if(document.getElementById('splash')) setTimeout(hideSplash, Math.max(400, 2500 - performance.now())); // شاشة البداية 2.5 ثانية
+if(document.getElementById('splash')) setTimeout(hideSplash, Math.max(400, 2500 - performance.now())); // the splash screen stays for 2.5 seconds
 // Lessons 1 and 2 keep their own book-quiz code, so their score screens are wrapped here to report the result
 [[1, 'showBqFinalScore', BOOK_QUIZ], [2, 'showBq2FinalScore', BOOK_QUIZ2]].forEach(([lesson, fn, quiz]) => {
   const orig = window[fn];

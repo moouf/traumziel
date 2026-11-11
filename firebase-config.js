@@ -1,6 +1,6 @@
 // ═══════════════════════════════════════════════════════════════
-// إعدادات Firebase (مشروع traumziel)
-// القيم دي مش سرية (عادي تبقى في الكود)؛ الحماية الحقيقية في Firestore Rules (firestore.rules).
+// Firebase settings (project traumziel)
+// These values are not secret (it is fine for them to be in the code). The real protection is in the Firestore rules (firestore.rules).
 // ═══════════════════════════════════════════════════════════════
 export const firebaseConfig = {
   apiKey: 'AIzaSyC35T8OoGr5bhGCRV5U_FQlpNoliVUDJ80',

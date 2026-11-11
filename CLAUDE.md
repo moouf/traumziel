@@ -5,13 +5,17 @@
 
 ## الملفات
 
-- **الكود اتقسم (10 نوفمبر 2026، المرحلة الأولى)** — المستخدم طلب كود منظم، كل صفحة في ملفها، كومنتات إنجليزي، وكود مضغوط على الموقع:
-  - `index.html` (حوالي 1800 سطر) — HTML كل الشاشات بس، وبيحمّل ملفات `src/` بـ `<link>` و`<script src>` عادية (مش modules، عشان الـ `onclick` اللي في الـ HTML بتنادي دوال global).
-  - `src/styles/app.css` الستايل كله، و`src/styles/fonts.css` الخطوط base64 — **ماتقراش fonts.css** (كل سطر حوالي 100 ألف حرف).
-  - `src/data/lesson-01.js` … `lesson-12.js` — بيانات كل درس (`W`، `CATS`، `BOOK_QUIZ`، القراءة `_RD…`، القواعد `GR_DATA`). و`verbs.js` و`avatars.js` و`final-exam.js` و`summary.js`. **بيانات بس من غير أي كود**، وبتتحمّل قبل `app.js`.
-  - `src/app.js` (حوالي 6 آلاف سطر) — كل المنطق. **لسه هيتقسم**: المرحلة 2 الحاجات المشتركة (الصوت، الحفظ، التنقل) في `src/core/`، والمرحلة 3 كل صفحة في `src/pages/` وتوحيد دوال الدروس الـ 12 المتكررة.
-  - أي ملف جديد: كومنتات إنجليزي. الكومنتات العربي القديمة بتتترجم مع تقسيم كل جزء.
-  - "في index.html" في باقي الملف ده معناها دلوقتي `src/app.js` (أو `src/data/` للبيانات).
+- **الكود متقسم (10–11 نوفمبر 2026)** — المستخدم طلب كود منظم، كل صفحة في ملفها، كومنتات إنجليزي، وكود مضغوط على الموقع:
+  - `index.html` (حوالي 1800 سطر) — HTML كل الشاشات بس، وبيحمّل ملفات `src/` بـ `<link>` و`<script src>` عادية (مش modules، عشان الـ `onclick` اللي في الـ HTML بتنادي دوال global). **ترتيب التاجات هو ترتيب التحميل**.
+  - `src/data/` — بيانات بس من غير كود: `lesson-01.js` … `lesson-12.js` (`W`، `CATS`، `BOOK_QUIZ`، القراءة `_RD…`، القواعد `GR_DATA`) و`verbs.js` و`avatars.js` و`final-exam.js` و`summary.js`.
+  - `src/core/` — المشترك: `state.js` (المتغيرات العامة)، `storage.js` (`loadState`/`saveState`)، `words.js`، `audio.js` (`spk`، المقاطع، `playSfx`)، `ui.js`، `navigation.js` (`goTo`)، `avatar.js` (الرسم)، `speech-input.js`، `updates.js`، `analytics.js`، `polyfills.js`.
+  - `src/pages/` — ملف لكل صفحة: `home` `lessons` `category` `study` `quiz` `book-quiz` `artikel` `browse` `review` `profile` `avatar-maker` `account` `welcome` `install-prompt` `avatar-review` `buddy` `compete` `reading` `grammar` `summary` `final-exam`.
+  - `src/main.js` — تشغيل التطبيق، بيتحمّل آخر حاجة.
+  - `src/styles/` — ستايل لكل صفحة بنفس الأسماء، و`base.css` الأول و`responsive.css` الآخر. **الترتيب مهم**: `question-types.css` لازم بعد `book-quiz.css`. `fonts.css` خطوط base64 — **ماتقراهوش** (كل سطر حوالي 100 ألف حرف).
+  - كل الكومنتات إنجليزي (اتترجمت كلها يوم 11 نوفمبر). أي كومنت جديد يتكتب إنجليزي.
+  - الملفات classic scripts بتشارك global scope واحد: كود بيشتغل وقت التحميل مايقدرش ينادي دالة في ملف بيتحمّل بعده. الكود اللي بيربط الحاجات ببعض مكانه `main.js`.
+  - لسه ماتعملش: تحويلها لـ ES modules وشيل الـ `onclick` من الـ HTML (ده اللي يخلي أسماء الدوال كمان تتضغط).
+  - "في index.html" في باقي الملف ده معناها دلوقتي ملفات `src/`.
 - `cloud.js` — Firebase Auth (Google + إيميل) ومزامنة Firestore وAnalytics. لو مفيش نت أو مفيش إعدادات التطبيق بيكمل على الجهاز بس.
 - `sw.js` — offline + **تحديث تلقائي من غير رسالة** (المستخدم طلب كده). بيجيب كل حاجة من النت الأول، ولو مفيش نت أو النت أبطأ من 3.5 ثانية بيفتح النسخة المحفوظة. الأيقونات بس من الكاش. الإصدار الجديد بيتفعّل لوحده (`skipWaiting`).
   - في index.html (بلوك "التحديثات"): لو الصفحة المفتوحة أقدم من آخر نسخة، بتعمل reload بس في وقت آمن: إما في أول 20 ثانية والمستخدم في الرئيسية، أو والتطبيق في الخلفية. وأبداً مش في اختبار أو مذاكرة أو والنافذة مفتوحة. بعد الـ reload ده شاشة البداية مش بتظهر (`sessionStorage.tz_upd_at`).

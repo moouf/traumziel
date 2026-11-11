@@ -24,11 +24,11 @@ html[data-theme="dark"]{
   --exar:#c4b5fd;
 }
 html[data-theme="dark"] body{background:var(--page-bg)}
-/* عناوين الكروت الملونة (بنفسجي/أزرق غامق) كانت باهتة على الخلفية الغامقة */
+/* Coloured card titles (purple / dark blue) were too faint on the dark background */
 html[data-theme="dark"] .ls-cat-name[style*="color:#"]{filter:brightness(1.6)}
-/* أرقام الدروس في قائمة الدروس كانت باهتة في الوضع الليلي */
+/* Lesson numbers in the lessons list were too faint in dark mode */
 html[data-theme="dark"] #lessons-list-container .ls-cat-ico{color:#f5f5f5!important}
-/* علامة + في الأرقام (+15 XP) كانت بتتقلب لـ 15+ */
+/* The + sign in numbers (+15 XP) was being flipped to 15+ */
 .qstat .val{direction:ltr;unicode-bidi:isolate}
 html[data-theme="dark"] .rd-scene{color:#a5b4fc}
 html[data-theme="dark"] .conj-table td:last-child{color:#93c5fd}
@@ -39,18 +39,18 @@ html[data-theme="dark"] .gr-rule{border-right-color:#6366f1}
 html[data-theme="dark"] .spell-badge{background:rgba(139,92,246,0.2);color:#c4b5fd}
 html[data-theme="dark"] .bimg-wrap{background:var(--card-soft)}
 html[data-theme="dark"] .bimg-wrap::after{background:linear-gradient(to bottom,transparent,var(--card-bg))}
-/* مربعات الأيقونات الملونة (ألوان فاتحة مكتوبة جوه الكود) — نغمّقها في الوضع الليلي مع الحفاظ على لونها */
+/* Coloured icon boxes (light colours written inline in the markup): darken them in dark mode while keeping their hue */
 html[data-theme="dark"] .ls-cat-ico[style*="background:#"],html[data-theme="dark"] .lico[style*="background:#"],html[data-theme="dark"] .sico[style*="background:#"],html[data-theme="dark"] .ls-cat-bar[style*="background:#"]{background-image:linear-gradient(rgba(28,28,30,.8),rgba(28,28,30,.8))!important}
 html{scroll-behavior:smooth}
 body{font-family:'Inter','thmanyah-sans',sans-serif;background:var(--page-bg);color:var(--text-primary);direction:rtl;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:background .3s ease}
 
-/* ── خط ثمانية على كل النصوص العربية ── */
-/* العناوين الكبيرة — thmanyah-display */
+/* ── Thmanyah typeface on all Arabic text ── */
+/* Large headings: thmanyah-display */
 .fmean, .ls-cat-name, .wlc-title, .home-greet,
 .bword, .sec-title, .rev-empty-txt {
   font-family: 'thmanyah-display', 'thmanyah-sans', 'Cairo', sans-serif;
 }
-/* النصوص العادية — thmanyah sans */
+/* Body text: thmanyah-sans */
 .fcat, .fhint, .cd-ar, .war, .riar, .bq-q, .bexar,
 .ls-cat-count, .ls-sub, .hn-label, .sec-sub,
 .rtab, .prof-name, .wlc-sub, .cpill,
