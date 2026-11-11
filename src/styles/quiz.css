@@ -1,0 +1,48 @@
+/* Quiz screen: meaning questions and the spelling challenge. */
+
+/* QUIZ */
+.qbody{flex:1;padding:0 20px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;overflow-x:hidden;padding-bottom:24px;position:relative;-webkit-overflow-scrolling:touch}
+.qwcard{background:var(--card-bg);border-radius:28px;padding:36px 24px;text-align:center;box-shadow:0 15px 40px rgba(99,102,241,0.1);border-top:5px solid #6366f1}
+.qde{font-size:30px;font-weight:900;color:var(--text-primary);direction:ltr}
+.qopts{display:flex;flex-direction:column;gap:12px}
+.qo{background:var(--card-bg);border:2px solid rgba(99,102,241,0.1);border-radius:20px;padding:16px 20px;min-height:52px;color:var(--text-quaternary);font-size:16px;font-weight:700;cursor:pointer;text-align:center;font-family:'Inter','thmanyah-sans',sans-serif;transition:all .25s ease;box-shadow:0 6px 15px rgba(99,102,241,0.04);position:relative;width:100%;display:flex;align-items:center;justify-content:center;unicode-bidi:plaintext}
+.qo.cor{background:#dcfce7;border-color:#22c55e;color:#166534}
+.qo.wrg{background:#fee2e2;border-color:#ef4444;color:#991b1b}
+.qfb{text-align:center;font-size:18px;font-weight:800;min-height:26px;transition:color .25s ease}
+.qresult{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 20px;gap:20px}
+.qtitle{font-size:24px;font-weight:900;color:var(--text-primary);text-align:center}
+.qstat-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:10px}
+.qstat{background:var(--card-soft);border:1px solid var(--border-soft);border-radius:16px;padding:16px;text-align:center;box-shadow:0 4px 6px rgba(0,0,0,0.02)}
+.qstat .val{font-size:24px;font-weight:900;color:#6366f1}
+.qstat .lbl{font-size:12px;color:#64748b;font-weight:700;margin-top:4px}
+.qwbox{width:100%;background:var(--tint-red);border-radius:24px;padding:20px;border:1px solid #fecaca}
+.qwtitle{font-size:14px;font-weight:800;color:#ef4444;letter-spacing:.02em;margin-bottom:12px;text-align:center}
+.qwchip{display:inline-flex;background:var(--card-bg);border:1px solid #fecaca;border-radius:100px;padding:8px 16px;font-size:13px;color:#ef4444;font-weight:700;margin:4px;direction:ltr;unicode-bidi:isolate}
+.qbtns{display:flex;flex-direction:column;gap:12px;width:100%;margin-top:12px}
+
+/* ARTIKEL CHALLENGE UI additions */
+.art-streak-box { display:flex; align-items:center; justify-content:center; gap:6px; background:var(--card-bg); border:2px solid #f59e0b; border-radius:100px; padding:6px 14px; font-size:13px; font-weight:800; color:#b45309; box-shadow:0 4px 15px rgba(245,158,11,0.15); transition:all 0.3s ease; }
+.art-streak-box.high { background:#fef3c7; transform:scale(1.05); }
+.art-hint-box { background:#fef9c3; border:1px dashed #eab308; border-radius:14px; padding:12px; font-size:13px; font-weight:700; color:#854d0e; text-align:center; margin-bottom:14px; display:none; }
+.art-feedback { padding:14px; border-radius:16px; font-size:14px; font-weight:800; text-align:center; margin-top:14px; display:none; animation:fi .25s ease; direction:rtl; }
+.art-feedback.cor { background:#dcfce7; color:#166534; border:1px solid #22c55e; }
+.art-feedback.wrg { background:#fee2e2; color:#991b1b; border:1px solid #ef4444; }
+
+
+/* ── SPELL CHALLENGE ── */
+.spell-badge{background:#ede9fe;color:#7c3aed;border-radius:100px;padding:4px 12px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;gap:4px;margin-bottom:8px}
+.spell-card{background:var(--card-bg);border-radius:28px;padding:24px 20px;text-align:center;box-shadow:0 15px 40px rgba(99,102,241,0.1);border-top:5px solid #8b5cf6}
+.spell-ar{font-size:22px;font-weight:900;color:var(--text-primary);line-height:1.4}
+.spell-slots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:18px;min-height:52px;align-items:center;direction:ltr!important;unicode-bidi:bidi-override}
+.spell-slot{width:36px;height:46px;border-radius:10px;border:2.5px solid var(--border-tint);background:var(--card-soft);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:var(--text-primary);direction:ltr;transition:all .2s ease;font-family:'Inter','thmanyah-sans',sans-serif}
+.spell-slot.filled{border-color:#6366f1;background:var(--bg-tint);color:#4338ca;transform:scale(1.05)}
+.spell-slot.cor{border-color:#22c55e!important;background:#dcfce7!important;color:#166534!important;transform:scale(1.05)}
+.spell-slot.wrg{border-color:#ef4444!important;background:#fee2e2!important;color:#991b1b!important}
+.spell-tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 0;direction:ltr!important;unicode-bidi:bidi-override}
+.spell-tile{min-width:44px;height:52px;border-radius:13px;border:2px solid rgba(99,102,241,0.15);background:var(--card-bg);font-size:19px;font-weight:900;color:var(--text-primary);cursor:pointer;font-family:'Inter','thmanyah-sans',sans-serif;padding:0 12px;box-shadow:0 4px 12px rgba(99,102,241,0.08);transition:all .2s ease;direction:ltr;display:inline-flex;align-items:center;justify-content:center}
+.spell-tile:hover{background:var(--bg-tint);border-color:#6366f1;transform:translateY(-3px);box-shadow:0 8px 20px rgba(99,102,241,0.15)}
+.spell-tile:active{transform:scale(.9)}
+.spell-tile.used{opacity:0!important;pointer-events:none;transform:scale(.4)!important;transition:all .15s ease}
+.spell-back-btn{background:var(--card-soft);border:none;border-radius:12px;padding:11px 20px;font-size:14px;font-weight:800;color:var(--text-secondary);cursor:pointer;font-family:'Inter','thmanyah-sans',sans-serif;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.spell-back-btn:hover{background:var(--border-soft);color:var(--text-quin)}
+.spell-fb{text-align:center;font-size:17px;font-weight:800;min-height:26px;transition:color .25s ease;margin-top:6px}

@@ -1,0 +1,30 @@
+/* Quick review with the avatar. */
+
+/* ══ مراجعة سريعة مع الأفتار (كل ما التطبيق يتفتح) ══ */
+.rv-box{gap:16px}
+.rv-head{display:flex;align-items:flex-start;gap:12px}
+.rv-fig{width:66px;height:146px;flex-shrink:0;margin-top:-6px;animation:rvPop .45s cubic-bezier(.2,.9,.3,1.3) both}
+.rv-fig svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.14))}
+.rv-fig.talk > *{animation:avaSpeak .45s ease;transform-origin:50% 100%}
+.rv-fig.round{width:70px;height:70px;margin-top:0}
+@keyframes rvPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes rvTalk{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}65%{transform:rotate(5deg)}}
+.rv-bubble{flex:1;margin-top:4px;padding:12px 16px;border-radius:20px;border-top-right-radius:6px;background:var(--bg-tint);color:var(--text-primary);font-size:15.5px;font-weight:800;line-height:1.65}
+.rv-bubble small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--text-secondary)}
+.rv-body{display:flex;flex-direction:column;gap:12px}
+.rv-body > button{width:100%}
+.rv-body .wlc-btn{padding:16px}
+.rv-dots{display:flex;justify-content:center;gap:6px}
+.rv-dots i{width:8px;height:8px;border-radius:50%;background:var(--border-tint)}
+.rv-dots i.on{background:#6366f1}
+.rv-dots i.ok{background:#22c55e}
+.rv-dots i.bad{background:#ef4444}
+.rv-q{display:flex;align-items:center;justify-content:center;gap:10px;padding:16px;border-radius:20px;background:var(--card-soft);color:var(--text-primary);font-size:26px;font-weight:900;line-height:1.35;text-align:center}
+.rv-q.ar{font-size:21px}
+.rv-q .blank{color:#6366f1}
+.rv-spk{width:40px;height:40px;flex-shrink:0;border:0;border-radius:12px;background:var(--bg-tint);color:#6366f1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.rv-spk svg{width:20px;height:20px}
+.rv-body .qopts{gap:10px}
+.rv-body .qo{min-height:48px;padding:12px 16px;font-size:15px;font-weight:800}
+.rv-score{font-size:40px;font-weight:900;color:#6366f1;text-align:center;line-height:1.2}
+.rv-score small{display:block;font-size:14px;font-weight:700;color:var(--text-secondary)}

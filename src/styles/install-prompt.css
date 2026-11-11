@@ -1,0 +1,14 @@
+/* "Add to home screen" sheet. */
+
+/* ══ ضيف التطبيق على الشاشة الرئيسية (موبايل وتابلت بس) ══ */
+.a2hs-box{align-items:center;text-align:center}
+.a2hs-box > button{width:100%}
+.a2hs-box .wlc-btn{padding:16px}
+.a2hs-ico{width:72px;height:72px;border-radius:18px;box-shadow:0 8px 24px rgba(99,102,241,.25);margin-bottom:-6px}
+.a2hs-sub{margin-top:-10px;font-size:14px;font-weight:600;line-height:1.7;color:var(--text-secondary)}
+.a2hs-steps{width:100%;display:flex;flex-direction:column;gap:8px;text-align:right}
+.a2hs-step{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card-soft);color:var(--text-primary);font-size:14px;font-weight:700;line-height:1.6}
+.a2hs-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#6366f1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.a2hs-step svg{width:19px;height:19px;vertical-align:-4px;color:#6366f1}
+.a2hs-step bdi{white-space:nowrap;font-family:'Inter',sans-serif;font-size:13px}
+html[data-theme="dark"] .a2hs-step svg{color:#a5b4fc}

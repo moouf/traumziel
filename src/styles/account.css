@@ -1,0 +1,30 @@
+/* Account sheet and update notices. */
+
+/* ══ الحسابات + التحديثات ══ */
+.wlc-steps{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
+.wlc-wait{min-height:180px;justify-content:center}
+.wlc-spinner{width:34px;height:34px;border-radius:50%;border:3.5px solid var(--border-tint);border-top-color:#6C3BC5;animation:tzspin .8s linear infinite}
+@keyframes tzspin{to{transform:rotate(360deg)}}
+.wlc-step{width:100%;display:flex;flex-direction:column;align-items:center}
+.auth-btn{width:100%;min-height:56px;display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:12px;border-radius:18px;border:1.5px solid var(--border-soft);background:var(--card-bg);color:var(--text-primary);font-family:inherit;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 18px rgba(99,102,241,.08);transition:transform .15s ease}
+.auth-btn:active{transform:scale(.98)}
+.auth-btn svg{width:22px;height:22px;flex-shrink:0}
+.auth-or{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 10px;color:var(--text-secondary);font-size:13px;font-weight:700}
+.auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:var(--border-soft)}
+.auth-link{min-height:44px;padding:10px;border:0;background:none;color:#6366f1;font-family:inherit;font-size:14.5px;font-weight:800;cursor:pointer}
+html[data-theme="dark"] .auth-link{color:#a5b4fc}
+.auth-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:-8px}
+.auth-note{margin-top:8px;font-size:12px;line-height:1.6;color:var(--text-secondary);text-align:center}
+.auth-note a{color:inherit}
+.auth-box input{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--border-soft);background:var(--card-soft);color:var(--text-primary);font-family:'Inter','thmanyah-sans',sans-serif;font-size:16px;outline:none}
+.auth-box input:focus{border-color:#6366f1}
+.auth-box input::placeholder{text-align:right}
+.auth-err{min-height:18px;margin-top:-8px;font-size:13px;font-weight:700;color:var(--bad-text);text-align:center}
+.auth-err.ok{color:var(--ok-text)}
+.auth-box .wlc-btn{max-width:none;padding:16px}
+.auth-box .wlc-btn:disabled{opacity:.6}
+.pd-row-sub{display:block;margin-top:2px;font-size:12px;font-weight:600;color:var(--text-secondary);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-version{margin:-4px 0 6px;font-size:12px;font-weight:600;color:var(--text-tertiary);text-align:center}
+.tz-toast{position:fixed;left:50%;bottom:110px;z-index:4500;width:max-content;max-width:calc(100% - 40px);padding:12px 18px;border-radius:14px;background:#111827;color:#fff;font-size:14px;font-weight:700;text-align:center;opacity:0;transform:translate(-50%,20px);transition:all .3s ease;pointer-events:none}
+.tz-toast.on{opacity:1;transform:translate(-50%,0)}
+html[data-theme="dark"] .tz-toast{background:#f5f5f5;color:#111}

@@ -1,0 +1,9 @@
+/* Visible keyboard focus and reduced motion. */
+
+/* ══ Accessibility: visible keyboard focus, and honour the system "reduce motion" setting ══ */
+:focus-visible{outline:3px solid #6366f1;outline-offset:2px}
+input:focus-visible,textarea:focus-visible{outline:none}
+html[data-theme="dark"] :focus-visible{outline-color:#a5b4fc}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;animation-delay:0s!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

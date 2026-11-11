@@ -1,0 +1,28 @@
+/* Logo, splash screen and welcome screen. */
+
+/* ══ اللوجو + شاشة البداية ══ */
+.tz-wm{display:block;width:100%;height:auto}
+.wlc-wm{width:min(250px,68vw);margin:4px 0 18px}
+.splash-wm{width:180px;animation:splashIn .6s cubic-bezier(.2,.9,.3,1.25) both}
+html[data-theme="dark"] .tz-wm path{fill:#8b5cf6}
+.splash{position:fixed;inset:0;z-index:5000;display:flex;flex-direction:row;direction:ltr;align-items:center;justify-content:center;gap:10px;background:#fff;transition:opacity .45s ease;cursor:pointer}
+html[data-theme="dark"] .splash{background:#000}
+.splash.out{opacity:0;pointer-events:none}
+@keyframes splashIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes splashUp{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+
+/* WELCOME */
+#s-welcome{display:none;position:absolute;inset:0;z-index:999;background:linear-gradient(145deg,var(--page-grad-a) 0%,var(--page-grad-b) 100%);flex-direction:column;align-items:center;justify-content:center;padding:40px 24px;border-radius:0}
+#s-welcome.on{display:flex}
+@keyframes wlcbounce{from{transform:translateY(0)}to{transform:translateY(-8px)}}
+.wlc-emoji{font-size:64px;margin-bottom:12px;animation:wlcbounce 1s ease infinite alternate}
+.wlc-title{font-size:24px;font-weight:900;color:var(--text-primary);text-align:center;margin-bottom:2px;line-height:1.3}
+.wlc-flag{width:84px;height:52px;border-radius:12px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.18);margin-bottom:22px;animation:wlcbounce 1s ease infinite alternate}
+.wlc-flag svg{display:block;width:100%;height:100%}
+.wlc-brand{font-family:'thmanyah-display','Inter',sans-serif;font-size:clamp(38px,11vw,54px);font-weight:900;line-height:1.15;text-align:center;letter-spacing:-.5px;background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:16px}
+.wlc-tag{font-size:16px;font-weight:800;color:var(--text-secondary);text-align:center;margin-bottom:14px}
+.wlc-sub{font-size:16px;color:var(--text-secondary);text-align:center;margin-bottom:28px;font-weight:600;line-height:1.5}
+.wlc-inp{width:100%;background:var(--card-bg);border:2px solid rgba(99,102,241,0.2);border-radius:18px;padding:18px 20px;font-size:17px;font-weight:700;color:var(--text-primary);font-family:'Inter','thmanyah-sans',sans-serif;outline:none;text-align:center;box-shadow:0 8px 25px rgba(99,102,241,0.08);transition:all .25s ease;margin-bottom:16px}
+.wlc-inp:focus{border-color:#6366f1;box-shadow:0 8px 25px rgba(99,102,241,0.2)}
+.wlc-btn{width:100%;background:#6366f1;color:#fff;border:none;border-radius:18px;padding:20px;font-size:17px;font-weight:800;cursor:pointer;font-family:'Inter','thmanyah-sans',sans-serif;box-shadow:0 8px 25px rgba(99,102,241,0.35);transition:all .25s ease}
+.wlc-btn:disabled{opacity:.5;cursor:not-allowed}
