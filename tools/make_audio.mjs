@@ -14,14 +14,14 @@ const RATE = '-8%';                       // أبطأ سنة عشان اللي �
 const FORMAT = 'audio-24khz-48kbitrate-mono-mp3';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// The app's code and data: every data file plus the logic, read as one text 
-const dataDir = path.join(root, 'src', 'data');
-const source = [...fs.readdirSync(dataDir).sort().map(f => path.join(dataDir, f)), path.join(root, 'src', 'app.js')]
-  .map(f => fs.readFileSync(f, 'utf8')).join('\n');
+// The app's code and data: every .js file under src/, read as one text
+const srcDir = path.join(root, 'src');
+const source = fs.readdirSync(srcDir, { recursive: true }).map(String).filter(f => f.endsWith('.js')).sort()
+  .map(f => fs.readFileSync(path.join(srcDir, f), 'utf8')).join('\n');
 
 function sliceFn(sig) {                   // الدالة من أول توقيعها لحد أول } في أول السطر
   const a = source.indexOf(sig);
-  if (a < 0) throw new Error('not found in index.source: ' + sig);
+  if (a < 0) throw new Error('not found in src/: ' + sig);
   return source.slice(a, source.indexOf('\n}\n', a) + 2);
 }
 const { ttsClean, tzClipKey } = new Function(`${sliceFn('function ttsClean(t) {')}\n${sliceFn('function tzClipKey(t) {')}\nreturn { ttsClean, tzClipKey };`)();

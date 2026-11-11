@@ -1,0 +1,124 @@
+// Quick review with the avatar, shown when the app opens.
+
+// ═════════ مراجعة سريعة مع الأفتار: كل ما التطبيق يتفتح بيسأل 3–6 أسئلة من الكلمات اللي اتذاكرت قبل كده ═════════
+// "اتذاكرت" = في اتعلمتها (lrnW) أو محتاجة مراجعة (revW). الصح والغلط بيتحسبوا زي أي اختبار
+const RV_SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+const RV_BUSY = /^s-(welcome|study|quiz|artikel-challenge|bookquiz\d*|final-exam|grammar-quiz|rd)$/; // مانقاطعش مذاكرة
+let _rv = null, _rvHiddenAt = 0;
+const rvEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+function rvPool() {
+  try { return fullWordPool().filter(w => w.cat !== 'buchstaben' && w.ar && (lrnW.has(w.de) || revW.has(w.de))); } catch(e) { return []; }
+}
+// اختيارات غلط: من نفس القسم الأول، وبعدين نفس الدرس، وبعدين كل الكلمات
+// ومن غير أي كلمة معناها قريب (زي "مرحباً" و"مرحباً / أهلاً (رسمي)") عشان مايبقاش فيه إجابتين صح
+const rvParts = s => String(s || '').replace(/\(.*?\)/g, '').split(/[\/،,]/).map(t => t.replace(/[!؟?.]/g, '').trim()).filter(Boolean);
+function rvOthers(w, key, n) {
+  const arr = lessonArrOf(w), out = [], mine = rvParts(w.ar);
+  const add = list => { for(const x of sh(list)) { if(out.length >= n) return; if(x.de === w.de || !x[key] || out.includes(x[key]) || rvParts(x.ar).some(p => mine.includes(p))) continue; out.push(x[key]); } };
+  add(arr.filter(x => x.cat === w.cat)); add(arr); add(fullWordPool());
+  return out;
+}
+function rvBuild(w) {
+  const g = wordGender(w);
+  if(g && w.de.startsWith(g + ' ') && Math.random() < 0.3) return { w, type: 'art', ans: g, opts: ['der', 'die', 'das'] };
+  if(Math.random() < 0.5) return { w, type: 'ar2de', ans: w.de, opts: sh([w.de, ...rvOthers(w, 'de', 3)]) };
+  return { w, type: 'de2ar', ans: w.ar, opts: sh([w.ar, ...rvOthers(w, 'ar', 3)]) };
+}
+function rvSay(html, pose) { // الأفتار واقف بيتكلم — pose: wave / idle / cheer / thumb
+  document.getElementById('rv-bubble').innerHTML = html;
+  const f = document.getElementById('rv-fig');
+  f.innerHTML = avaFigure(pose); f.classList.toggle('round', avaRound());
+  f.classList.remove('talk'); void f.offsetWidth; f.classList.add('talk');
+}
+function rvDots() { return `<div class="rv-dots">${_rv.qs.map((_, k) => `<i class="${k < _rv.i ? (_rv.res[k] ? 'ok' : 'bad') : k === _rv.i ? 'on' : ''}"></i>`).join('')}</div>`; }
+function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w); }
+function rvMaybeStart(tries) {
+  tries = tries || 0;
+  if(!userName || _rv) return;
+  if(cpIntroDue()) { // رسالة المنافسة بتظهر مرة واحدة: الفتحة دي ليها والمراجعة المرة الجاية
+    if(!_tzCloudKnown && tries < 20) setTimeout(() => rvMaybeStart(tries + 1), 1500);
+    if(!_tzCloudKnown || _tzCloudOn) return;
+  }
+  if(document.getElementById('splash') || document.querySelector('.ava-sheet.on')) { if(tries < 20) setTimeout(() => rvMaybeStart(tries + 1), 1500); return; }
+  const cur = document.querySelector('.sc.on');
+  if(window.inQuiz || !cur || RV_BUSY.test(cur.id)) return;
+  const pool = rvPool();
+  if(pool.length < 3) return; // لسه ماذاكرش كفاية
+  const n = Math.min(pool.length, 3 + Math.floor(Math.random() * 4)); // من 3 لـ 6
+  _rv = { qs: sh(pool).slice(0, n).map(rvBuild), i: -1, score: 0, res: [] };
+  const hi = sh(['عامل إيه النهارده؟', 'ازيك؟ عامل إيه؟', 'وحشتني! عامل إيه؟', 'أخبارك إيه؟'])[0];
+  // علامة التعجب تيجي في آخر الجملة: لو الاسم إنجليزي الجملة كلها شمال لليمين، ولو عربي يمين لشمال
+  const hello = /[؀-ۿ]/.test(userName) ? `Hallo ${rvEsc(userName)}!` : `<bdi dir="ltr">Hallo ${rvEsc(userName)}!</bdi>`;
+  rvSay(`${hello} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave');
+  document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
+  document.getElementById('rv-sheet').classList.add('on');
+  tzTrack('avatar_review_shown', { questions: n });
+}
+function rvNext() {
+  if(!_rv) return;
+  _rv.i++;
+  if(_rv.i >= _rv.qs.length) { rvEnd(); return; }
+  const q = _rv.qs[_rv.i];
+  rvSay(`${q.type === 'art' ? 'der ولا die ولا das؟ 🤔' : q.type === 'ar2de' ? 'إزاي تقولها بالألماني؟' : 'فاكر معناها إيه؟'}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'idle');
+  const qHtml = q.type === 'art' ? `<div class="rv-q" dir="ltr"><span class="blank">___</span> ${rvEsc(q.w.de.slice(q.ans.length + 1))}</div>`
+    : q.type === 'ar2de' ? `<div class="rv-q ar">${rvEsc(q.w.ar)}</div>`
+    : `<div class="rv-q" dir="ltr"><span>${rvEsc(q.w.de)}</span><button class="rv-spk" onclick="vibe(); rvSpeak()" aria-label="استمع">${RV_SPK}</button><button type="button" class="slowbtn" style="min-height:40px;padding:0 11px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(rvSpeak)">🐢</button></div>`;
+  document.getElementById('rv-body').innerHTML = rvDots() + qHtml
+    + `<div class="qopts">${q.opts.map((o, k) => `<button class="qo" dir="${q.type === 'de2ar' ? 'rtl' : 'ltr'}" onclick="rvAnswer(this, ${k})">${rvEsc(o)}</button>`).join('')}</div><div class="qfb" id="rv-fb"></div>`
+    + `<button class="ava-sheet-close" onclick="vibe(); rvClose()">كمّل بعدين</button>`;
+  if(q.type === 'de2ar') spkWord(q.w); // في الأسئلة التانية النطق بيقول الإجابة — بنقوله بعد ما يجاوب
+}
+function rvAnswer(btn, k) {
+  const q = _rv && _rv.qs[_rv.i];
+  if(!q || q.done) return;
+  q.done = true;
+  const opts = [...document.querySelectorAll('#rv-body .qo')], fb = document.getElementById('rv-fb'), ok = q.opts[k] === q.ans;
+  opts.forEach(b => b.style.pointerEvents = 'none');
+  _rv.res[_rv.i] = ok;
+  updateStats(q.w.de, ok);
+  if(ok) {
+    playSfx('cor'); vibe(30); btn.classList.add('flash-green');
+    _rv.score++; xp += 10; updateXPUI(); showFloatingXP(btn);
+    lrnW.add(q.w.de); revW.delete(q.w.de);
+    fb.style.color = 'var(--ok-text)'; fb.textContent = sh(msgs)[0];
+    rvSay(`${sh(B_OK)[0]}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'cheer');
+  } else {
+    playSfx('wrg'); vibe([30, 50, 30]); btn.classList.add('shake', 'wrg');
+    opts.forEach((b, j) => { if(q.opts[j] === q.ans) b.classList.add('flash-green'); });
+    revW.add(q.w.de); lrnW.delete(q.w.de);
+    fb.style.color = 'var(--bad-text)'; fb.textContent = '❌ الصح: ' + q.ans;
+    rvSay(`${sh(B_BAD)[0]}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'thumb');
+  }
+  if(q.type !== 'de2ar') spkWord(q.w);
+  saveState();
+  setTimeout(rvNext, ok ? 1200 : 2000);
+}
+function rvEnd() {
+  const n = _rv.qs.length, s = _rv.score, pct = Math.round(s / n * 100);
+  hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: n, s: pct, type: 'avatar_review', score: s, total: n });
+  saveState();
+  tzTrack('avatar_review_complete', { questions: n, score_pct: pct });
+  rvSay(`${s === n ? 'برافو عليك! جاوبت كله صح 🎉' : s * 2 >= n ? 'حلو أوي! 👏' : 'ولا يهمك! 💪'}<small>${s === n ? 'نشوفك المرة الجاية 👋' : 'الكلمات اللي غلطت فيها راحت للمراجعة'}</small>`, s * 2 >= n ? 'cheer' : 'thumb');
+  document.getElementById('rv-body').innerHTML = rvDots() + `<div class="rv-score">${s} / ${n}<small dir="ltr">+${s * 10} XP 🔥</small></div><button class="wlc-btn" onclick="vibe(); rvClose()">يلا نكمل</button>`;
+  tzRefreshScreen();
+}
+function rvClose() {
+  const el = document.getElementById('rv-sheet');
+  if(el) el.classList.remove('on');
+  if(_rv && _rv.i >= 0) tzRefreshScreen(); // لو قفل في النص: الإجابات اتحفظت خلاص
+  _rv = null;
+  try { window.speechSynthesis.cancel(); } catch(e) {}
+}
+window.addEventListener('load', () => setTimeout(rvMaybeStart, 1200));
+// ولو رجع للتطبيق بعد غياب طويل (التطبيق كان في الخلفية) يعتبر فتحة جديدة
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'hidden') _rvHiddenAt = Date.now();
+  else if(_rvHiddenAt && Date.now() - _rvHiddenAt >= 30 * 60 * 1000) { _rvHiddenAt = 0; setTimeout(rvMaybeStart, 800); }
+});
+document.addEventListener('keydown', e => {
+  const el = document.getElementById('rv-sheet');
+  if(!el || !el.classList.contains('on')) return;
+  if(e.key === 'Escape') { rvClose(); return; }
+  const n = parseInt(e.key, 10), opts = document.querySelectorAll('#rv-body .qo');
+  if(n >= 1 && n <= opts.length) { e.preventDefault(); opts[n - 1].click(); }
+});

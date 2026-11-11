@@ -1,0 +1,44 @@
+// Shared app state: the user, their progress, and the session that is currently running.
+// Declared first so every other file can read and update it.
+
+// Book-quiz progress for every lesson: answers[n] = { questionIndex: chosenOption }, step[n] = question on screen.
+// The older per-lesson globals (bqAnswered, bq2Answered … bq12Step) stay available as live aliases of this store.
+const LESSON_COUNT = 12;
+const bookQuizState = { answers: {}, step: {} };
+const bookQuizSuffix = n => (n === 1 ? '' : String(n)); // lesson 1 names carry no number (bqAnswered, de_bqa)
+for(let n = 1; n <= LESSON_COUNT; n++) {
+  bookQuizState.answers[n] = {};
+  bookQuizState.step[n] = 0;
+  Object.defineProperty(window, `bq${bookQuizSuffix(n)}Answered`, { get: () => bookQuizState.answers[n], set: v => { bookQuizState.answers[n] = v; }, configurable: true });
+  Object.defineProperty(window, `bq${bookQuizSuffix(n)}Step`, { get: () => bookQuizState.step[n], set: v => { bookQuizState.step[n] = v; }, configurable: true });
+}
+// ────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────
+let selW = new Set(), curCat = "الكل";
+let currentCatSource = 'lesson1';
+let lastCatsScreen = 's-lesson-cats';
+let revW = new Set(), lrnW = new Set(), hist = [];
+let selRevW = new Set(), wordStats = {}, xp = 0, soundEnabled = true, themeMode = 'light';
+let sesW = [], si = 0, sesType = 'new';
+const appState = {
+  sessionType: null,
+  entryPoint: null,
+  hasMistakes: false,
+  currentLesson: 1,
+  currentCategoryIndex: 0
+};
+let quizW = [], qi = 0, qs = 0, qBad = [], quizSkips = 0;
+let revTab = 'wrong', flipTimer = null, audioDelayTimer = null;
+let userName = '', quizInserted = new Set();
+let userAvatar = -1; // رقم الأفتار (0-5) أو -1 لو ما اختارش
+let sessionXP = 0, sessionNewLearned = 0, sessionMovedToRev = 0;
+// spell state
+let spellShuffled = [], tileHistory = [], spellCurrentWord = '';
+let currentCatKey = null, currentSpkWord = '', currentSpkObj = null;
+window.inQuiz = false;
+// ── الأفتار بتاع المستخدم ──
+// userAvatar: ‎-1 مااختارش · 0–7 واحد من المرسومين (AVATARS) · 99 عمله بنفسه بالأداة (userAvaCfg — ده اللي ليه جسم)
+const AVA_CUSTOM = 99;
+let userAvaCfg = null;
+var feAnswered = {}, feStep = 0;

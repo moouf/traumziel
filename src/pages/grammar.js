@@ -1,0 +1,163 @@
+// Grammar topics and their short quizzes.
+
+var grCurrent = null, grQIdx = 0, grScore = 0, _grBackScreen = 's-grammar-list';
+function grOpen(idx) {
+  grCurrent = GR_DATA[idx];
+  _grBackScreen = 's-grammar-list';
+  document.getElementById('gr-screen-title').textContent = grCurrent.title;
+  var h = '';
+  grCurrent.sections.forEach(function(sec) {
+    h += '<div class="gr-card">';
+    h += '<span class="gr-tag">' + sec.tag + '</span>';
+    h += '<div class="gr-title">' + sec.title + '</div>';
+    if(sec.content) {
+      h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
+    }
+    if(sec.rules) {
+      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
+      sec.rules.forEach(function(r) {
+        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
+        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
+      });
+      h += '</div>';
+    }
+    if(sec.table) {
+      h += '<table class="gr-table"><thead><tr>';
+      sec.table.headers.forEach(function(hdr) { h += '<th>' + hdr + '</th>'; });
+      h += '</tr></thead><tbody>';
+      sec.table.rows.forEach(function(row) {
+        h += '<tr>';
+        row.forEach(function(cell) { h += '<td>' + cell + '</td>'; });
+        h += '</tr>';
+      });
+      h += '</tbody></table>';
+    }
+    if(sec.note) {
+      h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
+    }
+    h += '</div>';
+  });
+  document.getElementById('gr-body').innerHTML = h;
+  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo(_grBackScreen||'s-grammar-list'); };
+  goTo('s-grammar');
+}
+function grOpen2(idx) {
+  grCurrent = GR_DATA2[idx];
+  _grBackScreen = 's-grammar2-list';
+  document.getElementById('gr-screen-title').textContent = grCurrent.title;
+  var h = '';
+  grCurrent.sections.forEach(function(sec) {
+    h += '<div class="gr-card">';
+    h += '<span class="gr-tag">' + sec.tag + '</span>';
+    h += '<div class="gr-title">' + sec.title + '</div>';
+    if(sec.content) {
+      h += '<div class="gr-sub">' + sec.content.replace(/\n/g,'<br>') + '</div>';
+    }
+    if(sec.rules) {
+      h += '<div class="gr-rule"><div class="gr-rule-title">أمثلة</div>';
+      sec.rules.forEach(function(r) {
+        h += '<div class="gr-row"><span class="gr-de">' + r.de + '</span></div>';
+        h += '<div style="font-size:12px;color:var(--text-secondary);direction:rtl;margin-bottom:8px;">' + r.ar + '</div>';
+      });
+      h += '</div>';
+    }
+    if(sec.table) {
+      h += '<table class="gr-table"><thead><tr>';
+      sec.table.headers.forEach(function(hdr) { h += '<th>' + hdr + '</th>'; });
+      h += '</tr></thead><tbody>';
+      sec.table.rows.forEach(function(row) {
+        h += '<tr>';
+        row.forEach(function(cell) { h += '<td>' + cell + '</td>'; });
+        h += '</tr>';
+      });
+      h += '</tbody></table>';
+    }
+    if(sec.note) {
+      h += '<div class="gr-note">' + sec.note.replace(/\n/g,'<br>') + '</div>';
+    }
+    h += '</div>';
+  });
+  document.getElementById('gr-body').innerHTML = h;
+  document.getElementById('gr-back-btn').onclick = function(){ vibe(); goTo('s-grammar2-list'); };
+  goTo('s-grammar');
+}
+var grShuffledQuiz=[], grShuffledOpts=[];
+function grStartQuiz() {
+  if(!grCurrent || !grCurrent.quiz || !grCurrent.quiz.length) return;
+  grShuffledQuiz = sh(grCurrent.quiz.slice());
+  grShuffledOpts = grShuffledQuiz.map(function(q) {
+    var idx = q.ans;
+    var mapped = q.opts.map(function(o,i){ return {t:o,ok:i===idx}; });
+    var s = sh(mapped);
+    return { opts:s.map(function(x){return x.t;}), ans:s.findIndex(function(x){return x.ok;}) };
+  });
+  grQIdx=0; grScore=0;
+  grRenderQ();
+  goTo('s-grammar-quiz');
+}
+function grStopQuiz() {
+  goTo('s-grammar');
+}
+function grRenderQ() {
+  var quiz = grShuffledQuiz.length ? grShuffledQuiz : grCurrent.quiz;
+  if(grQIdx >= quiz.length) { grShowResult(); return; }
+  var q = quiz[grQIdx];
+  var _opts = grShuffledOpts[grQIdx] ? grShuffledOpts[grQIdx].opts : q.opts;
+  document.getElementById('gr-q-counter').textContent = (grQIdx+1) + ' / ' + quiz.length;
+  var h = '<div style="background:var(--card-bg);border-radius:20px;padding:22px 20px;margin-bottom:20px;border:1px solid rgba(0,0,0,0.08);box-shadow:0 2px 12px rgba(0,0,0,0.05)">';
+  h += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">';
+  h += '<span style="font-size:10px;font-weight:700;color:#fff;background:#111827;padding:3px 10px;border-radius:100px;letter-spacing:.06em;text-transform:uppercase">' + (q.cat||'سؤال') + '</span>';
+  h += '<span style="font-size:11px;font-weight:600;color:var(--text-tertiary);direction:ltr;unicode-bidi:isolate">' + (grQIdx+1) + ' / ' + quiz.length + '</span>';
+  h += '</div>';
+  h += '<div dir="auto" style="font-size:18px;font-weight:700;color:var(--text-primary);line-height:1.5;margin-bottom:6px;letter-spacing:-.2px">' + q.q + '</div>';
+  h += '</div>';
+  h += '<div style="display:flex;flex-direction:column;gap:10px">';
+  _opts.forEach(function(opt, i) {
+    h += '<button onclick="grAnswer(' + i + ')" style="background:var(--card-bg);border:1.5px solid var(--border-soft);border-radius:14px;padding:14px 16px;font-size:15px;font-weight:500;color:var(--text-primary);cursor:pointer;width:100%;text-align:center;font-family:\'Poppins\',sans-serif;direction:ltr;unicode-bidi:plaintext;letter-spacing:-.1px;transition:all .15s" id="gr-opt-' + i + '">' + opt + '</button>';
+  });
+  h += '</div>';
+  document.getElementById('gr-quiz-body').innerHTML = h;
+}
+function grAnswer(chosen) {
+  var q       = grShuffledQuiz[grQIdx];
+  var correct = grShuffledOpts[grQIdx].ans;
+  var isRight = chosen === correct;
+  if(isRight){ grScore++; playSfx('cor'); vibe(30); }
+  else { playSfx('wrg'); vibe([30,50,30]); }
+  // Color the buttons
+  for(var i = 0; i < grShuffledOpts[grQIdx].opts.length; i++) {
+    var btn = document.getElementById('gr-opt-' + i);
+    if(!btn) continue;
+    btn.disabled = true;
+    if(i === correct) btn.classList.add('gr-ok');
+    else if(i === chosen && chosen !== correct) btn.classList.add('gr-bad');
+  }
+  // Show explanation
+  var body = document.getElementById('gr-quiz-body');
+  var explain = document.createElement('div');
+  explain.style.cssText = 'background:var(--card-soft);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:13px;color:var(--text-quin);direction:rtl;line-height:1.6;border-right:3px solid #111827';
+  explain.innerHTML = bidiFix('💡 ' + q.explain);
+  body.appendChild(explain);
+  // Next button
+  var nextBtn = document.createElement('button');
+  nextBtn.className = 'btn btn-pri';
+  nextBtn.style.cssText = 'margin-top:16px';
+  nextBtn.textContent = grQIdx < (grShuffledQuiz.length||grCurrent.quiz.length) - 1 ? 'التالي ←' : 'إنهاء الاختبار ✓';
+  nextBtn.onclick = function() { grQIdx++; grRenderQ(); _resetScroll('gr-quiz-body'); };
+  body.appendChild(nextBtn);
+}
+function grShowResult() {
+  var total = grCurrent.quiz.length;
+  var pct = Math.round(grScore / total * 100);
+  tzTrack('grammar_quiz_complete', { score_pct: pct, questions: total, topic: String(grCurrent.title || grCurrent.name || '').slice(0, 90) });
+  var emoji = pct === 100 ? '🏆' : pct >= 70 ? '🌟' : pct >= 50 ? '👍' : '💪';
+  var h = '<div style="text-align:center;padding:30px 20px">';
+  h += '<div style="font-size:64px;margin-bottom:16px">' + emoji + '</div>';
+  h += '<div style="font-size:52px;font-weight:800;color:var(--text-primary);letter-spacing:-2px;line-height:1">' + grScore + '/' + total + '</div>';
+  h += '<div style="font-size:16px;color:var(--text-secondary);margin-top:8px;font-weight:500">' + pct + '% إجابات صحيحة</div>';
+  h += '<div style="margin-top:32px;display:flex;flex-direction:column;gap:10px">';
+  h += '<button class="btn btn-pri" onclick="vibe();grStartQuiz()">🔄 أعد الاختبار</button>';
+  h += '<button class="btn btn-sec" onclick="vibe();grStopQuiz()">📖 ارجع للشرح</button>';
+  h += '</div></div>';
+  document.getElementById('gr-quiz-body').innerHTML = h;
+}

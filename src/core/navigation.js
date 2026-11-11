@@ -1,0 +1,86 @@
+// Moving between screens (goTo), the browser back button, and keyboard shortcuts.
+
+window.onpopstate = function() { if(window.inQuiz) history.pushState(null,"",location.href); };
+// ────────────────────────────────────────────
+// NAVIGATION
+// ────────────────────────────────────────────
+var _curScreen = null;
+function goTo(id) {
+  if(window.inQuiz && id!=='s-quiz' && id!=='s-artikel-challenge') return;
+  const _from = _curScreen; _curScreen = id;
+  if(id !== _from) tzTrack('screen_view', Object.assign({ firebase_screen: id.replace(/^s-/, ''), firebase_screen_class: 'app' },
+    id === 's-catdetail' ? { category: String(currentCatKey || ''), lesson_source: String(currentCatSource || '') } : {}));
+  if(['s-home','s-browse','s-review','s-lesson'].includes(id)) _lessonBack = 's-lesson';
+  clearTimeout(audioDelayTimer);
+  if(!_spkJustStarted) window.speechSynthesis.cancel();
+  document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('#main-nav .bi').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  const nav=document.getElementById('main-nav');
+  
+  const hideNav=['s-study','s-quiz','s-artikel-challenge','s-lesson','s-lesson-cats','s-lesson2-cats','s-lesson3-cats','s-lesson4-cats','s-lesson5-cats','s-lesson6-cats','s-lesson7-cats','s-lesson8-cats','s-lesson9-cats','s-lesson10-cats','s-lesson11-cats','s-lesson12-cats','s-lesson-placeholder','s-catdetail','s-bookquiz','s-bookquiz2','s-bookquiz3','s-bookquiz4','s-bookquiz5','s-bookquiz6','s-bookquiz7','s-bookquiz8','s-bookquiz9','s-bookquiz10','s-bookquiz11','s-bookquiz12','s-rd','s-rd-menu','s-rd2-menu','s-rd3-menu','s-rd4-menu','s-rd5-menu','s-rd6-menu','s-rd7-menu','s-rd8-menu','s-rd9-menu','s-rd10-menu','s-rd11-menu','s-rd12-menu','s-grammar','s-grammar-list','s-grammar2-list','s-grammar3-list','s-grammar4-list','s-grammar5-list','s-grammar6-list','s-grammar7-list','s-grammar8-list','s-grammar9-list','s-grammar10-list','s-grammar11-list','s-grammar12-list','s-grammar-quiz','s-final-exam-intro','s-final-exam','s-summary-cats','s-summary-detail'];
+  nav.style.display = hideNav.includes(id)?'none':'flex';
+
+  if(id==='s-home'){refreshHome();document.querySelectorAll('#main-nav .bi')[0].classList.add('on');}
+  if(id==='s-browse'){renderBrowse();document.querySelectorAll('#main-nav .bi')[1].classList.add('on');}
+  if(id==='s-review'){renderRevTab();document.querySelectorAll('#main-nav .bi')[2].classList.add('on');}
+  if(id==='s-profile'){renderProf();document.getElementById('snd-lbl').textContent=soundEnabled?'مفعل':'مغلق';document.getElementById('snd-lbl').style.color=soundEnabled?'var(--ok-text)':'var(--bad-text)';document.querySelectorAll('#main-nav .bi')[4].classList.add('on');}
+  if(id==='s-compete'){cpRender();document.querySelectorAll('#main-nav .bi')[3].classList.add('on');}
+  
+  if(id==='s-lesson') renderLessonsList();
+  if(id==='s-lesson-cats') renderLessonCats();
+  const _lm = /^s-lesson(\d+)-cats$/.exec(id);
+  const _ln = id === 's-lesson-cats' ? 1 : (_lm ? +_lm[1] : 0);
+  if(_ln) { try { localStorage.setItem('de_last_lesson', _ln); } catch(e) {} }
+  if(_lm && typeof window['renderLesson'+_lm[1]+'Cats'] === 'function') window['renderLesson'+_lm[1]+'Cats']();
+  if((id==='s-grammar' && _from!=='s-grammar-quiz') || id==='s-summary-detail' || id==='s-rd') _resetScroll(id);
+  if(id==='s-grammar') { const _qb = document.getElementById('gr-quiz-btn'); if(_qb) _qb.parentElement.style.display = (grCurrent && grCurrent.quiz && grCurrent.quiz.length) ? '' : 'none'; }
+  if(id==='s-bookquiz') { bqStep = Object.keys(bqAnswered).length < BOOK_QUIZ.length ? Object.keys(bqAnswered).length : 0; renderBookQuiz(); }
+}
+// الرجوع من شاشة الدرس: لو اتفتح من "حسابي" يرجع لحسابي (في نفس المكان)، غير كده لقائمة الدروس
+var _lessonBack = 's-lesson', _profScroll = 0;
+function tzRefreshScreen() {
+  paintAva(document.getElementById('home-ava'));
+  const on = document.querySelector('.sc.on');
+  if(!on) return;
+  if(on.id === 's-home') refreshHome();
+  else if(on.id === 's-profile') renderProf();
+  else if(on.id === 's-browse') renderBrowse();
+  else if(on.id === 's-review') renderRevTab();
+  else if(on.id === 's-lesson') renderLessonsList();
+  else if(on.id === 's-compete') cpRender();
+}
+// ── اختصارات الكيبورد للاب توب ──
+// Space = اقلب الكارت · 1-4 = اختار إجابة · Enter = التالي · Esc = رجوع
+document.addEventListener('keydown', function(e) {
+  if(e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if(t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+  const sc = document.querySelector('.sc.on');
+  if(!sc) return;
+  const vis = b => b && b.offsetParent && !b.disabled && getComputedStyle(b).pointerEvents !== 'none';
+  if(e.key === 'Escape') {
+    if(document.getElementById('rd-pop') && document.getElementById('rd-pop').style.display === 'block') { rdClosePop(); return; }
+    const bk = sc.querySelector('.bk'); if(vis(bk)) { e.preventDefault(); bk.click(); }
+    return;
+  }
+  if(sc.id === 's-study') {
+    if(e.key === ' ') { e.preventDefault(); flipCard(true); return; }
+    if(e.key === 'Enter' || e.key === 'ArrowLeft') {
+      const nb = document.getElementById('study-next-btn'), qb = document.getElementById('quiz-btn');
+      e.preventDefault();
+      if(vis(nb)) nb.click(); else if(vis(qb)) qb.click();
+    }
+    return;
+  }
+  const n = parseInt(e.key, 10);
+  if(n >= 1 && n <= 9) {
+    const opts = [...sc.querySelectorAll('.qo, .bq-opt, button[id^="gr-opt-"]')].filter(b => vis(b) && !b.closest('.gr-card'));
+    if(opts[n - 1]) { e.preventDefault(); opts[n - 1].click(); }
+    return;
+  }
+  if(e.key === 'Enter') {
+    const nexts = [...sc.querySelectorAll('#art-next-btn, [id$="-next-btn"], #gr-quiz-body .btn-pri')].filter(vis);
+    if(nexts.length) { e.preventDefault(); nexts[nexts.length - 1].click(); }
+  }
+});

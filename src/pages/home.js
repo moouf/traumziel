@@ -1,0 +1,137 @@
+// Home screen: greeting, "continue where you stopped", the daily goal, and the word of the day.
+
+// ────────────────────────────────────────────
+// HOME & LESSON VIEWS 
+// ────────────────────────────────────────────
+function getGermanGreeting() {
+  const h = new Date().getHours();
+  if(h >= 5  && h < 12) return 'Guten Morgen';   // 5–11
+  if(h >= 12 && h < 18) return 'Guten Tag';       // 12–17
+  if(h >= 18 && h < 22) return 'Guten Abend';     // 18–21
+  return 'Gute Nacht';                             // 22–4
+}
+// ── الشاشة الرئيسية ──
+let _hmLesson = 1, _hmAllDone = false, _hmWord = null;
+function _hmLessonProg(n) {
+  const arr = [W,W2,W3,W4,W5,W6,W7,W8,W9,W10,W11,W12][n - 1] || [];
+  const l = arr.filter(w => lrnW.has(w.de)).length;
+  return { n: arr.length, l: l, p: arr.length ? Math.round(l / arr.length * 100) : 0, done: arr.length > 0 && l >= arr.length };
+}
+// يفتح شاشة من الرئيسية وزرار الرجوع فيها يرجع للرئيسية
+function hmGo(id) {
+  _lessonBack = 's-home';
+  const hb = document.querySelector('#s-home .home-body'); _profScroll = hb ? hb.scrollTop : 0;
+  if(id === 's-summary-cats') renderSummaryCats();
+  goTo(id);
+}
+function hmContinue() {
+  if(_hmAllDone) { hmGo('s-final-exam-intro'); return; }
+  openLesson(_hmLesson, 's-home');
+}
+function hmSpeakWord(example) {
+  if(!_hmWord) return;
+  tzTrack('word_of_day_listen', { part: example ? 'example' : 'word' });
+  spk(example ? _hmWord.ex : _hmWord.de);
+}
+function refreshHome() {
+  const $ = id => document.getElementById(id);
+  const greeting = getGermanGreeting();
+  $('home-greet').textContent = greeting;
+  $('home-name').textContent = userName || 'أهلاً بيك';
+  paintAva($('home-ava'));
+  const streak = getStreak();
+  const _days = n => `${n} ${n===0||(n>=3&&n<=10)?'أيام':'يوم'}`;
+  let msg = "واصل مذاكرتك الألمانية بقوة";
+  if(streak>0&&streak%7!==0) msg=`استمر! قربت توصل لـ ${_days((Math.floor(streak/7)+1)*7)}`;
+  if(streak>0&&streak%7===0) msg=`بطل! حققت ${_days(streak)} ورا بعض`;
+  $('home-sub').textContent = msg;
+  hmRenderGoal();
+
+  const pool = lessonWordPool();
+  const learned = pool.filter(w => lrnW.has(w.de)).length;
+
+  // كمّل من حيث وقفت: آخر درس فتحته لو لسه ما خلصش، وإلا أول درس لسه ما خلصش
+  let last = 0; try { last = +localStorage.getItem('de_last_lesson') || 0; } catch(e) {}
+  let n = 0, lbl = '';
+  if(last >= 1 && last <= 12 && !_hmLessonProg(last).done) { n = last; lbl = 'كمّل من حيث وقفت'; }
+  else { for(let i = 1; i <= 12; i++) if(!_hmLessonProg(i).done) { n = i; break; } lbl = (last || learned) ? 'الدرس الجاي' : 'ابدأ رحلتك'; }
+  _hmAllDone = !n;
+  if(_hmAllDone) {
+    $('hm-hero-lbl').textContent = 'خلصت كل الدروس';
+    $('hm-hero-ttl').textContent = 'برافو عليك!';
+    $('hm-hero-sub').textContent = 'جرب امتحان تحديد المستوى';
+    $('hm-hero-num').innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    $('hm-hero-bar').style.width = '100%';
+    $('hm-hero-pct').textContent = '100%';
+    $('hm-hero-btn-lbl').textContent = 'ادخل الامتحان';
+  } else {
+    _hmLesson = n;
+    const p = _hmLessonProg(n);
+    $('hm-hero-lbl').textContent = lbl;
+    $('hm-hero-ttl').textContent = 'الدرس ' + n;
+    $('hm-hero-sub').innerHTML = PD_LESSONS[n - 1][0] + ' · <span style="white-space:nowrap">' + p.l + ' من ' + p.n + ' كلمة</span>';
+    $('hm-hero-num').textContent = n;
+    $('hm-hero-bar').style.width = p.p + '%';
+    $('hm-hero-pct').textContent = p.p + '%';
+    $('hm-hero-btn-lbl').textContent = p.l ? 'كمّل المذاكرة' : 'ابدأ الدرس';
+  }
+
+  // كلمة النهارده (بتتغير كل يوم)
+  const wp = pool.filter(w => w.cat !== 'buchstaben' && w.ex && w.exar && w.de.length <= 30 && !/[|👉]/.test(w.ex));
+  const dayNum = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+  _hmWord = wp.length ? wp[(dayNum * 7919) % wp.length] : null;
+  if(_hmWord) {
+    const g = wordGender(_hmWord);
+    $('hm-word-art').innerHTML = g ? `<span class="cd-art art-${g}">${g} — ${{der:'مذكر', die:'مؤنث', das:'محايد'}[g]}</span>` : '';
+    $('hm-word-de').textContent = _hmWord.de;
+    $('hm-word-ar').textContent = _hmWord.ar;
+    $('hm-word-ex').textContent = _hmWord.ex;
+    $('hm-word-exar').textContent = _hmWord.exar;
+  }
+
+  // ابدأ من هنا
+  const allW = fullWordPool();
+  const wrongN = allW.filter(w => revW.has(w.de)).length, lrnN = allW.filter(w => lrnW.has(w.de)).length;
+  $('hc-wrong-sub').textContent = wrongN ? `${wordsAr(wrongN)} محتاجة مراجعة` : 'مفيش أخطاء — شغل جامد';
+  $('hc-wrong').classList.toggle('off', !wrongN);
+  $('hc-lrn-sub').textContent = lrnN ? `${wordsAr(lrnN)} اتعلمتها` : 'لسه ما اتعلمتش كلمات';
+  $('hc-learned').classList.toggle('off', !lrnN);
+  let lesDone = 0; for(let i = 1; i <= 12; i++) if(_hmLessonProg(i).done) lesDone++;
+  $('hm-les-sub').textContent = lesDone ? `خلصت ${lesDone} من 12 درس` : '12 درس من الكتاب';
+  updateXPUI();
+}
+// الدرس اللي المستخدم فيه دلوقتي (نفس "كمّل من حيث وقفت"): آخر درس فتحه لو لسه ما خلصش، وإلا أول درس لسه ما خلصش
+// ── Daily goal ──
+const GOAL_STEPS = [10, 20, 30, 50], GOAL_DEFAULT = 20, GOAL_RING_LEN = 2 * Math.PI * 18;
+function todayWordCount() { // written by buddyCountWord
+  try { const t = JSON.parse(localStorage.getItem('de_today') || 'null'); return t && t.d === todayKey() && Array.isArray(t.w) ? t.w.length : 0; } catch(e) { return 0; }
+}
+function dailyGoal() {
+  let g = 0; try { g = +localStorage.getItem('de_goal'); } catch(e) {}
+  return GOAL_STEPS.includes(g) ? g : GOAL_DEFAULT;
+}
+function hmGoalCycle() { // tap = next goal size
+  const next = GOAL_STEPS[(GOAL_STEPS.indexOf(dailyGoal()) + 1) % GOAL_STEPS.length];
+  try { localStorage.setItem('de_goal', String(next)); } catch(e) {}
+  hmRenderGoal();
+  tzToast('هدفك بقى ' + wordsAr(next) + ' في اليوم');
+}
+function hmRenderGoal() {
+  const el = document.getElementById('hm-goal');
+  if(!el) return;
+  const $ = id => document.getElementById(id), n = todayWordCount(), goal = dailyGoal(), done = n >= goal, streak = getStreak();
+  el.classList.toggle('done', done);
+  el.setAttribute('aria-label', `هدف النهارده: ${n} من ${goal} كلمة. دوس عشان تغيّر الهدف`);
+  $('hm-goal-arc').style.strokeDashoffset = String(GOAL_RING_LEN * (1 - Math.min(1, n / goal)));
+  $('hm-goal-num').textContent = n;
+  $('hm-goal-t').textContent = done ? 'خلصت هدف النهارده 🎯' : 'هدف النهارده';
+  $('hm-goal-s').textContent = done ? `${wordsAr(n)} صح — عاش!` : n ? `${n} من ${wordsAr(goal)} — فاضل ${wordsAr(goal - n)}` : `جاوب صح على ${wordsAr(goal)}`;
+  $('hm-goal-streak').hidden = streak < 1;
+  $('hm-goal-streak-n').textContent = streak;
+}
+function hmCurrentLesson() {
+  let last = 0; try { last = +localStorage.getItem('de_last_lesson') || 0; } catch(e) {}
+  if(last >= 1 && last <= 12 && !_hmLessonProg(last).done) return last;
+  for(let i = 1; i <= 12; i++) if(!_hmLessonProg(i).done) return i;
+  return 0;
+}
