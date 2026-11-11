@@ -14,29 +14,32 @@ const RATE = '-8%';                       // أبطأ سنة عشان اللي �
 const FORMAT = 'audio-24khz-48kbitrate-mono-mp3';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+// The app's code and data: every data file plus the logic, read as one text 
+const dataDir = path.join(root, 'src', 'data');
+const source = [...fs.readdirSync(dataDir).sort().map(f => path.join(dataDir, f)), path.join(root, 'src', 'app.js')]
+  .map(f => fs.readFileSync(f, 'utf8')).join('\n');
 
 function sliceFn(sig) {                   // الدالة من أول توقيعها لحد أول } في أول السطر
-  const a = html.indexOf(sig);
-  if (a < 0) throw new Error('not found in index.html: ' + sig);
-  return html.slice(a, html.indexOf('\n}\n', a) + 2);
+  const a = source.indexOf(sig);
+  if (a < 0) throw new Error('not found in index.source: ' + sig);
+  return source.slice(a, source.indexOf('\n}\n', a) + 2);
 }
 const { ttsClean, tzClipKey } = new Function(`${sliceFn('function ttsClean(t) {')}\n${sliceFn('function tzClipKey(t) {')}\nreturn { ttsClean, tzClipKey };`)();
 
 function readArray(start) {               // بيقرا [...] كاملة، ومايتلخبطش من الأقواس جوه النصوص والتعليقات
   let i = start, depth = 0, q = '';
-  for (; i < html.length; i++) {
-    const c = html[i];
+  for (; i < source.length; i++) {
+    const c = source[i];
     if (q) { if (c === '\\') i++; else if (c === q) q = ''; continue; }
     if (c === '"' || c === "'" || c === '`') q = c;
-    else if (c === '/' && html[i + 1] === '/') i = html.indexOf('\n', i);
+    else if (c === '/' && source[i + 1] === '/') i = source.indexOf('\n', i);
     else if (c === '[') depth++;
-    else if (c === ']' && --depth === 0) return new Function('return ' + html.slice(start, i + 1))();
+    else if (c === ']' && --depth === 0) return new Function('return ' + source.slice(start, i + 1))();
   }
   throw new Error('unterminated array');
 }
 const data = {};
-for (const m of html.matchAll(/(?:const|var)\s+(W\d*|ALL_VERBS_EXTRA|BOOK_QUIZ\d*|FINAL_EXAM|_RD(?:2|_L\d+)?)\s*=\s*\[/g)) data[m[1]] = readArray(m.index + m[0].length - 1);
+for (const m of source.matchAll(/(?:const|var)\s+(W\d*|ALL_VERBS_EXTRA|BOOK_QUIZ\d*|FINAL_EXAM|_RD(?:2|_L\d+)?)\s*=\s*\[/g)) data[m[1]] = readArray(m.index + m[0].length - 1);
 
 // كل اللي التطبيق بينطقه فعلاً — نفس منطق spk و spkWord وباقي الشاشات
 const texts = new Set();

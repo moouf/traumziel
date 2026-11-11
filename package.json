@@ -1,0 +1,11 @@
+{
+  "name": "traumziel",
+  "private": true,
+  "description": "German A1 learning PWA for Arabic speakers",
+  "scripts": {
+    "build": "node tools/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

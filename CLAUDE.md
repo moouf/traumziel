@@ -5,13 +5,21 @@
 
 ## الملفات
 
-- `index.html` (حوالي 14 ألف سطر و2MB) — **التطبيق كله**: CSS + HTML كل الشاشات + JS + كل البيانات. مفيش framework ولا build للكود.
-  - السطور 20–26 خطوط ثمانية (`thmanyah-sans` / `thmanyah-display`) متحطة base64 — **ماتقراش السطور دي** (كل سطر حوالي 100 ألف حرف). استخدم `grep`/`sed -n` مع `cut -c1-200`.
+- **الكود اتقسم (10 نوفمبر 2026، المرحلة الأولى)** — المستخدم طلب كود منظم، كل صفحة في ملفها، كومنتات إنجليزي، وكود مضغوط على الموقع:
+  - `index.html` (حوالي 1800 سطر) — HTML كل الشاشات بس، وبيحمّل ملفات `src/` بـ `<link>` و`<script src>` عادية (مش modules، عشان الـ `onclick` اللي في الـ HTML بتنادي دوال global).
+  - `src/styles/app.css` الستايل كله، و`src/styles/fonts.css` الخطوط base64 — **ماتقراش fonts.css** (كل سطر حوالي 100 ألف حرف).
+  - `src/data/lesson-01.js` … `lesson-12.js` — بيانات كل درس (`W`، `CATS`، `BOOK_QUIZ`، القراءة `_RD…`، القواعد `GR_DATA`). و`verbs.js` و`avatars.js` و`final-exam.js` و`summary.js`. **بيانات بس من غير أي كود**، وبتتحمّل قبل `app.js`.
+  - `src/app.js` (حوالي 6 آلاف سطر) — كل المنطق. **لسه هيتقسم**: المرحلة 2 الحاجات المشتركة (الصوت، الحفظ، التنقل) في `src/core/`، والمرحلة 3 كل صفحة في `src/pages/` وتوحيد دوال الدروس الـ 12 المتكررة.
+  - أي ملف جديد: كومنتات إنجليزي. الكومنتات العربي القديمة بتتترجم مع تقسيم كل جزء.
+  - "في index.html" في باقي الملف ده معناها دلوقتي `src/app.js` (أو `src/data/` للبيانات).
 - `cloud.js` — Firebase Auth (Google + إيميل) ومزامنة Firestore وAnalytics. لو مفيش نت أو مفيش إعدادات التطبيق بيكمل على الجهاز بس.
 - `sw.js` — offline + **تحديث تلقائي من غير رسالة** (المستخدم طلب كده). بيجيب كل حاجة من النت الأول، ولو مفيش نت أو النت أبطأ من 3.5 ثانية بيفتح النسخة المحفوظة. الأيقونات بس من الكاش. الإصدار الجديد بيتفعّل لوحده (`skipWaiting`).
   - في index.html (بلوك "التحديثات"): لو الصفحة المفتوحة أقدم من آخر نسخة، بتعمل reload بس في وقت آمن: إما في أول 20 ثانية والمستخدم في الرئيسية، أو والتطبيق في الخلفية. وأبداً مش في اختبار أو مذاكرة أو والنافذة مفتوحة. بعد الـ reload ده شاشة البداية مش بتظهر (`sessionStorage.tz_upd_at`).
   - الصفحات القديمة اللي لسه فيها زرار "حدّث دلوقتي" بتبعت `SKIP_WAITING`، والـ SW بيرد عليها بإنه يفتحلها النسخة الجديدة.
-- `tools/build.mjs` — بيعمل `dist/` ويبدّل `__APP_VERSION__` في `index.html` و`sw.js` (التاريخ + الـ commit). `firebase deploy` بيشغله لوحده (predeploy).
+- `tools/build.mjs` — بيعمل `dist/`: بيجمع ملفات `src/` اللي `index.html` بيحمّلها، يضغطها بـ esbuild، ويحطها inline في `dist/index.html` (ملف واحد زي الأول، فالـ offline والتحديث التلقائي ماتغيروش). وبيضغط `sw.js` و`cloud.js` و`firebase-config.js`، ويبدّل `__APP_VERSION__` (التاريخ + الـ commit). `firebase deploy` بيشغله لوحده (predeploy).
+  - محتاج `npm install` مرة واحدة (esbuild في `package.json`). `src/` مش بيترفع خالص.
+  - أسماء الدوال الـ global مش بتتغير في الضغط عشان الـ `onclick`. لو اتضاف ملف جديد في `src/` لازم يتضاف له تاج في `index.html`، والـ build بياخده لوحده.
+  - للتجربة قبل الرفع: `node tools/build.mjs` وافتح http://localhost:8766/dist/index.html.
 - `firestore.rules` — كل مستخدم يقرا ويكتب `users/{uid}` بتاعه بس، و`state` نص أقل من 900KB.
 - `tools/smoke.js` و`tools/tapcheck.js` — اختبارات بتتشغل جوه الصفحة (indirect eval). `tools/htmlcheck.py index.html` بيفحص الـ HTML. `tools/shot.html?screen=welcome|home|profile|lessons&theme=light|dark` بيطلّع صور تسويقية.
 - `screens/` (في .gitignore) — صور ومعاينات قديمة.
@@ -109,7 +117,7 @@
 - الآيفون: `navigator.audioSession.type = 'playback'` عشان الصوت يطلع والموبايل صامت، و`clipUnlock` بيفتح عنصر الصوت من أول لمسة حقيقية وبيعيد المحاولة لحد ما ينجح.
 - `tzClipPlay(text, onend, fallback)` بيشغّل المقطع. `spk` و`rdSpeak` و`rdPlayFrom` بيجربوه الأول، ولو مش متسجل أو فشل تحميله بيرجعوا لصوت الجهاز (`speechSynthesis`). وأي `speechSynthesis.cancel()` بيوقف المقطع كمان.
 - `goTo` بيسكّت الصوت لما الشاشة تتغير، إلا لو `spk` لسه متنادية في نفس اللحظة (`_spkJustStarted`). ده عشان `renderCard(); goTo('s-study');` وأمثالها بينطقوا أول كلمة قبل ما الشاشة تفتح.
-- المفتاح `tzClipKey(ttsClean(text))`. `make_audio.mjs` بياخد الدالتين دول من `index.html` نفسه وبيقرا مصفوفات البيانات، فلو اتضاف مكان جديد بينطق نص من مصدر تاني لازم يتضاف في السكريبت.
+- المفتاح `tzClipKey(ttsClean(text))`. `make_audio.mjs` بياخد الدالتين دول من `src/app.js` نفسه (وبيقرا `src/data/`) وبيقرا مصفوفات البيانات، فلو اتضاف مكان جديد بينطق نص من مصدر تاني لازم يتضاف في السكريبت.
 - **لما كلمات تتغير:** شغّل `.claude/tts/venv/Scripts/python.exe tools/make_audio_piper.py .claude/tts/voice/de_DE-thorsten-high.onnx`، وهو بيسجّل الجديد بس. `--sample=out.mp3` عينة للسمع، و`--limit=20` كام مقطع للتجربة.
 - لو اتغير الصوت أو السرعة: غيّر `FOLDER` في السكريبت، عشان الموبايلات ماتفضلش على المقاطع القديمة (`/audio/**` متخزن سنة، والـ SW بيحفظها في كاش `tz-audio`).
 
