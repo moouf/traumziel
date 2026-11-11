@@ -1,0 +1,73 @@
+// Japanese lesson 17 — 映画を見に行きました: saying what you did on your day off (past tense 〜ました / 〜ませんでした),
+// asking how it was (どうでしたか？), and reading a price list.
+
+jaLesson({
+  title: 'الدرس 17',
+  topic: 'عملت إيه في الإجازة؟',
+  cats: [
+    ['past', 'عملت إيه؟', '昨'],
+    ['impress', 'كان عامل إزاي؟', '楽'],
+    ['pricelist', 'قايمة الأسعار', '料'],
+  ],
+  words: [
+    { de: '週末', rd: 'しゅうまつ', ro: 'shuumatsu', ar: 'الويك إند', cat: 'past', ex: '週末は、何をしましたか？', exro: 'Shuumatsu wa, nani o shimashita ka?', exar: 'عملت إيه في الويك إند؟' },
+    { de: '昨日', rd: 'きのう', ro: 'kinoo', ar: 'إمبارح', cat: 'past', ex: '昨日は、買い物に行きました。', exro: 'Kinoo wa, kaimono ni ikimashita.', exar: 'إمبارح رحت أتسوق.' },
+    { de: '土日', rd: 'どにち', ro: 'donichi', ar: 'السبت والحد', cat: 'past', ex: '土日は、何をしましたか？', exro: 'Donichi wa, nani o shimashita ka?', exar: 'عملت إيه السبت والحد؟' },
+    { de: '何をしましたか？', rd: 'なにをしましたか？', ro: 'nani o shimashita ka?', ar: 'عملت إيه؟', cat: 'past', ex: '休みは、何をしましたか？', exro: 'Yasumi wa, nani o shimashita ka?', exar: 'عملت إيه في الإجازة؟' },
+    { de: '掃除しました', rd: 'そうじしました', ro: 'sooji shimashita', ar: 'نضّفت', cat: 'past', ex: 'お風呂と台所を掃除しました。', exro: 'Ofuro to daidokoro o sooji shimashita.', exar: 'نضّفت الحمام والمطبخ.' },
+    { de: 'ジムで運動しました', rd: 'ジムでうんどうしました', ro: 'jimu de undoo shimashita', ar: 'اتمرنت في الجيم', cat: 'past', ex: '日曜日は、ジムで運動しました。', exro: 'Nichiyoobi wa, jimu de undoo shimashita.', exar: 'الحد اتمرنت في الجيم.' },
+    { de: 'コンサートに行きました', rd: 'コンサートにいきました', ro: 'konsaato ni ikimashita', ar: 'رحت حفلة', cat: 'past', ex: 'オーケストラのコンサートに行きました。', exro: 'Ookesutora no konsaato ni ikimashita.', exar: 'رحت حفلة أوركسترا.' },
+    { de: '買いました', rd: 'かいました', ro: 'kaimashita', ar: 'اشتريت', cat: 'past', ex: '服を買いました。', exro: 'Fuku o kaimashita.', exar: 'اشتريت هدوم.' },
+    { de: '寝ました', rd: 'ねました', ro: 'nemashita', ar: 'نمت', cat: 'past', ex: '日曜日は、昼まで寝ました。', exro: 'Nichiyoobi wa, hiru made nemashita.', exar: 'الحد نمت لحد الضهر.' },
+    { de: '何もしませんでした', rd: 'なにもしませんでした', ro: 'nani mo shimasen deshita', ar: 'معملتش حاجة', cat: 'past', ex: '何もしませんでした。家でゆっくりしました。', exro: 'Nani mo shimasen deshita. Ie de yukkuri shimashita.', exar: 'معملتش حاجة. ريّحت في البيت.' },
+    { de: '話しました', rd: 'はなしました', ro: 'hanashimashita', ar: 'اتكلمت', cat: 'past', ex: 'ネットで、家族と話しました。', exro: 'Netto de, kazoku to hanashimashita.', exar: 'كلمت عيلتي أونلاين.' },
+    { de: '一日中', rd: 'いちにちじゅう', ro: 'ichinichijuu', ar: 'طول اليوم', cat: 'past', ex: '一日中、寝ました。', exro: 'Ichinichijuu, nemashita.', exar: 'نمت طول اليوم.' },
+
+    { de: 'どうでしたか？', ro: 'doo deshita ka?', ar: 'كان عامل إزاي؟', cat: 'impress', ex: '映画はどうでしたか？', exro: 'Eega wa doo deshita ka?', exar: 'الفيلم كان عامل إزاي؟' },
+    { de: '楽しかったです', rd: 'たのしかったです', ro: 'tanoshikatta desu', ar: 'كان ممتع', cat: 'impress', ex: 'とても楽しかったです。', exro: 'Totemo tanoshikatta desu.', exar: 'كان ممتع جداً.' },
+    { de: 'おいしかったです', ro: 'oishikatta desu', ar: 'كان طعمه حلو', cat: 'impress', ex: 'すしは、おいしかったです。', exro: 'Sushi wa, oishikatta desu.', exar: 'السوشي كان حلو.' },
+    { de: 'すばらしい', ro: 'subarashii', ar: 'رائع', cat: 'impress', ex: 'すばらしいコンサートでした。', exro: 'Subarashii konsaato deshita.', exar: 'كانت حفلة رائعة.' },
+    { de: 'つまらない', ro: 'tsumaranai', ar: 'ممل', cat: 'impress', ex: 'つまらなかったです。', exro: 'Tsumaranakatta desu.', exar: 'كان ممل.' },
+    { de: 'いまいち', ro: 'imaichi', ar: 'مش أوي / عادي', cat: 'impress', ex: 'いえ、いまいちでした。', exro: 'Ie, imaichi deshita.', exar: 'لأ، كان عادي.' },
+    { de: '気持ちよかった', rd: 'きもちよかった', ro: 'kimochi yokatta', ar: 'كان مريح ومنعش', cat: 'impress', ex: '温泉、気持ちよかった！', exro: 'Onsen, kimochi yokatta!', exar: 'الأونسن كان منعش!' },
+    { de: 'はじめて', ro: 'hajimete', ar: 'أول مرة', cat: 'impress', ex: 'はじめて水族館に行きました。', exro: 'Hajimete suizokukan ni ikimashita.', exar: 'أول مرة أروح الأكواريوم.' },
+
+    { de: '水族館', rd: 'すいぞくかん', ro: 'suizokukan', ar: 'أكواريوم', cat: 'pricelist', ex: '家族で水族館に行きました。', exro: 'Kazoku de suizokukan ni ikimashita.', exar: 'رحت الأكواريوم مع عيلتي.' },
+    { de: 'チケット', ro: 'chiketto', ar: 'تذكرة', cat: 'pricelist', ex: 'チケット、いくらですか？', exro: 'Chiketto, ikura desu ka?', exar: 'التذكرة بكام؟' },
+    { de: '大人', rd: 'おとな', ro: 'otona', ar: 'كبار', cat: 'pricelist', ex: '大人：1,500円', exro: 'Otona: sen gohyaku en', exar: 'الكبار: 1500 ين' },
+    { de: '料金', rd: 'りょうきん', ro: 'ryookin', ar: 'السعر / الرسوم', cat: 'pricelist', ex: '料金', exro: 'Ryookin', exar: 'الأسعار' },
+    { de: '〜歳以上', rd: '〜さいいじょう', ro: '... sai ijoo', ar: 'من سن ... وأكبر', cat: 'pricelist', ex: '十二歳以上', exro: 'Juuni sai ijoo', exar: '12 سنة وأكبر' },
+    { de: '食べ放題', rd: 'たべほうだい', ro: 'tabehoodai', ar: 'أوبن بوفيه (كُل براحتك)', cat: 'pricelist', ex: '食べ放題', exro: 'Tabehoodai', exar: 'أوبن بوفيه' },
+    { de: '飲み放題', rd: 'のみほうだい', ro: 'nomihoodai', ar: 'اشرب براحتك', cat: 'pricelist', ex: '飲み放題', exro: 'Nomihoodai', exar: 'اشرب براحتك' },
+  ],
+  grammar: [
+    { title: 'الماضي: 〜ました و 〜ませんでした', sub: 'رحت · معملتش',
+      sections: [
+        { tag: 'القاعدة', title: 'غيّر ます',
+          content: 'الماضي المثبت: ます ← ました: 行きます ← 行きました (رحت).\nالماضي المنفي: ます ← ませんでした: 行きません ← 行きませんでした (مرحتش).\nالسؤال: 何をしましたか？ = عملت إيه؟',
+          table: { headers: ['الحاضر', 'الماضي', 'الماضي المنفي'], rows: [['行きます', '行きました', '行きませんでした'], ['寝ます', '寝ました', '寝ませんでした'], ['します', 'しました', 'しませんでした']] } },
+        { tag: 'الرأي', title: 'どうでしたか？',
+          content: 'كان عامل إزاي؟ = どうでしたか？\nصفات い: い ← かったです: 楽しい ← 楽しかったです. (いい ← よかったです)\nصفات な والأسماء: です ← でした: いまいちでした.' },
+      ],
+      quiz: [
+        { type: 'mc', cat: 'اختيار', q: 'ماضي 買います؟', opts: ['買いました', '買いませんでした', '買いますか', '買う'], ans: 0, explain: 'ます ← ました' },
+        { type: 'mc', cat: 'اختيار', q: '«كان ممتع»؟', opts: ['楽しかったです。', '楽しいでした。', '楽しくです。', '楽しかったでした。'], ans: 0, explain: 'い ← かったです' },
+      ] },
+  ],
+  reading: [
+    jaDialog('1', 'نضّفت', '17-01', [['A', 'ヘンドラさん、休みは、何をしましたか？', 'Hendora-san, yasumi wa, nani o shimashita ka?', 'يا هندرا، عملت إيه في الإجازة؟'], ['B', 'えーと、お風呂と台所を掃除しました。', 'Eeto, ofuro to daidokoro o sooji shimashita.', 'امم، نضّفت الحمام والمطبخ.'], ['A', 'そうですか。', 'Soo desu ka.', 'آه كده.']]),
+    jaDialog('2', 'الجيم 🏋️', '17-02', [['A', 'ティダーさん、日曜日は、何をしましたか？', 'Tidaa-san, nichiyoobi wa, nani o shimashita ka?', 'يا تيدا، عملتي إيه يوم الحد؟'], ['B', '日曜日は、ジムで運動しました。', 'Nichiyoobi wa, jimu de undoo shimashita.', 'الحد اتمرنت في الجيم.'], ['A', 'へー。', 'Hee.', 'آه.']]),
+    jaDialog('3', 'حفلة أوركسترا 🎻', '17-03', [['A', '曹さん、週末は、何をしましたか？', 'Soo-san, shuumatsu wa, nani o shimashita ka?', 'يا تساو، عملت إيه في الويك إند؟'], ['B', 'オーケストラのコンサートに行きました。', 'Ookesutora no konsaato ni ikimashita.', 'رحت حفلة أوركسترا.'], ['A', 'ふーん、いいですね。', 'Fuun, ii desu ne.', 'امم، حلو.']]),
+    jaDialog('4', 'اشتريت هدوم 🛍️', '17-04', [['A', 'マイさん、昨日の休みは、何をしましたか？', 'Mai-san, kinoo no yasumi wa, nani o shimashita ka?', 'يا ماي، عملتي إيه إمبارح؟'], ['B', '昨日は、さくらモールに買い物に行きました。服を買いました。', 'Kinoo wa, Sakura mooru ni kaimono ni ikimashita. Fuku o kaimashita.', 'إمبارح رحت أتسوق في ساكورا مول، واشتريت هدوم.'], ['A', 'そうですか。', 'Soo desu ka.', 'آه كده.']]),
+    jaDialog('5', 'نمت لحد الضهر 😴', '17-05', [['A', 'ルディさん、土日は、何をしましたか？', 'Rudi-san, donichi wa, nani o shimashita ka?', 'يا رودي، عملت إيه السبت والحد؟'], ['B', '土曜日は、友だちと、飲みに行きました。', 'Doyoobi wa, tomodachi to, nomi ni ikimashita.', 'السبت خرجت مع صحابي.'], ['B', '日曜日は、昼まで寝ました。', 'Nichiyoobi wa, hiru made nemashita.', 'والحد نمت لحد الضهر.']]),
+    jaDialog('6', 'معملتش حاجة', '17-06', [['A', 'アンドレアさん、週末は、何をしましたか？', 'Andorea-san, shuumatsu wa, nani o shimashita ka?', 'يا أندريا، عملتي إيه في الويك إند؟'], ['B', '何もしませんでした。家でゆっくりしました。', 'Nani mo shimasen deshita. Ie de yukkuri shimashita.', 'معملتش حاجة. ريّحت في البيت.'], ['B', 'あ、ネットで、家族と話しました。', 'A, netto de, kazoku to hanashimashita.', 'أه، كلمت عيلتي أونلاين.'], ['A', 'ああ、いいですね。', 'Aa, ii desu ne.', 'آه، حلو.']]),
+  ],
+  readingSummary: '6 حوارات بصوت الكتاب',
+  bookQuiz: [
+    { type: 'mc', section: 'عملت إيه', audio: '17-01', q: 'اسمع: هندرا عمل إيه؟', opts: ['نضّف', 'اتمرن', 'نام', 'اتسوق'], a: 'نضّف' },
+    { type: 'mc', section: 'عملت إيه', audio: '17-04', q: 'اسمع: ماي اشترت إيه؟', opts: ['هدوم', 'أكل', 'كتب', 'كاميرا'], a: 'هدوم' },
+    { type: 'mc', section: 'عملت إيه', audio: '17-05', q: 'اسمع: رودي عمل إيه يوم الحد؟', opts: ['نام لحد الضهر', 'خرج مع صحابه', 'راح الجيم', 'نضّف'], a: 'نام لحد الضهر' },
+    { type: 'mc', section: 'القواعد', q: '«مرحتش»؟', opts: ['行きませんでした', '行きました', '行きません', '行きますか'], a: '行きませんでした' },
+    { type: 'mc', section: 'الأسعار', q: '食べ放題 = ؟', opts: ['أوبن بوفيه', 'ممنوع الأكل', 'أكل مجاني', 'تيك أواي'], a: 'أوبن بوفيه' },
+  ],
+});
