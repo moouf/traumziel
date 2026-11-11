@@ -47,7 +47,7 @@ const COURSES = {
     lessonLabel: 'Lesson',
     features: { articles: false, spelling: false, readingTokens: true, kana: true },
     specialKeys: [],
-    files: ['course', 'kana', 'lesson-01', 'lesson-02', 'lesson-03', 'lesson-04', 'lesson-05', 'lesson-06', 'lesson-07', 'lesson-08', 'lesson-09', 'lesson-10', 'lesson-11', 'lesson-12', 'lesson-13', 'lesson-14'], // grows as each lesson is written,
+    files: ['course', 'kana', 'lesson-01', 'lesson-02', 'lesson-03', 'lesson-04', 'lesson-05', 'lesson-06', 'lesson-07', 'lesson-08', 'lesson-09', 'lesson-10', 'lesson-11', 'lesson-12', 'lesson-13', 'lesson-14', 'lesson-15', 'lesson-16'], // grows as each lesson is written,
   },
 };
 const COURSE_ORDER = ['de', 'tr', 'ja'];
