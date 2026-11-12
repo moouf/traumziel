@@ -16,6 +16,9 @@ LENGTH_SCALE = 1.08      # slightly slower, for learners
 SENTENCE_GAP = 0.25      # seconds of silence between sentences inside one clip
 TAIL = 0.12              # a short silence at the end so the last sound is not cut off
 BITRATE = 48
+# Other courses (--course=tr): the clips folder under audio/<course>/, listed in audio/<course>/index.json.
+# Same rule as FOLDER: a new name if the voice or speed changes. The phrases come from tools/course_phrases.mjs
+COURSE_FOLDERS = {'tr': 'dfki1'}
 
 SAMPLE = ['Guten Morgen!', 'das Buch', 'die Straße', 'Entschuldigung', 'Ich komme aus Ägypten.',
           'Wie spät ist es?', 'Können Sie mir bitte helfen?', 'Ich möchte einen Kaffee, bitte.',
@@ -62,15 +65,20 @@ if sample_to:
 
 with tempfile.TemporaryDirectory() as tmp:
     listing = os.path.join(tmp, 'items.json')
-    subprocess.run(['node', str(root / 'tools' / 'make_audio.mjs'), f'--export={listing}'], check=True, stdout=subprocess.DEVNULL)
+    course = opt('course')
+    lister = ['course_phrases.mjs', f'--course={course}'] if course else ['make_audio.mjs']
+    subprocess.run(['node', str(root / 'tools' / lister[0]), *lister[1:], f'--export={listing}'], check=True, stdout=subprocess.DEVNULL)
     items = json.load(open(listing, encoding='utf-8'))
 
-out = root / 'audio' / FOLDER
+# The app reads COURSE.audioIndex and plays audio/<v>/<key>.mp3
+folder = f'{course}/{COURSE_FOLDERS[course]}' if course else FOLDER
+manifest = root / 'audio' / (f'{course}/index.json' if course else 'index.json')
+out = root / 'audio' / folder
 out.mkdir(parents=True, exist_ok=True)
 
 def write_manifest():
     keys = sorted(i['key'] for i in items if (out / (i['key'] + '.mp3')).exists())
-    (root / 'audio' / 'index.json').write_text(json.dumps({'v': FOLDER, 'keys': keys}, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    manifest.write_text(json.dumps({'v': folder, 'keys': keys}, separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
     return len(keys)
 
 limit = int(opt('limit') or 0)

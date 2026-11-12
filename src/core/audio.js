@@ -91,7 +91,8 @@ var _spkJustStarted = false;
 function spkSlowly(fn) { _spkSlow = true; tzTrack('slow_listen'); try { fn(); } finally { _spkSlow = false; } }
 const CLIP_SILENT = 'data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAIlYAAESsAAACABAAZGF0YQIAAAAAAA==';
 function clipEl() { if(!_clipEl) _clipEl = new Audio(); return _clipEl; }
-fetch('audio/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _clips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
+// Each course has its own list (COURSE.audioIndex); its `v` is the clips folder under audio/ ("thorsten1", "tr/fahrettin1")
+fetch(COURSE.audioIndex).then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _clips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
 // iPhone: without this, sound is muted when the silent switch is on
 try { if(navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {}
 // Phones allow sound without a tap only after the element has been played once from a tap.

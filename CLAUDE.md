@@ -123,6 +123,8 @@
 - `goTo` بيسكّت الصوت لما الشاشة تتغير، إلا لو `spk` لسه متنادية في نفس اللحظة (`_spkJustStarted`). ده عشان `renderCard(); goTo('s-study');` وأمثالها بينطقوا أول كلمة قبل ما الشاشة تفتح.
 - المفتاح `tzClipKey(ttsClean(text))`. `make_audio.mjs` بياخد الدالتين دول من `src/app.js` نفسه (وبيقرا `src/data/`) وبيقرا مصفوفات البيانات، فلو اتضاف مكان جديد بينطق نص من مصدر تاني لازم يتضاف في السكريبت.
 - **لما كلمات تتغير:** شغّل `.claude/tts/venv/Scripts/python.exe tools/make_audio_piper.py .claude/tts/voice/de_DE-thorsten-high.onnx`، وهو بيسجّل الجديد بس. `--sample=out.mp3` عينة للسمع، و`--limit=20` كام مقطع للتجربة.
+- **الكورسات التانية:** كل كورس ليه قايمة صوت (`COURSE.audioIndex`، مثلاً `audio/tr/index.json`) و`v` فيها هو الفولدر (`tr/dfki1`). التركي متسجل بصوت `tr_TR-dfki-medium` من Piper: `.claude/tts/venv/Scripts/python.exe tools/make_audio_piper.py .claude/tts/voice/tr_TR-dfki-medium.onnx --course=tr`، والكلام بييجي من `tools/course_phrases.mjs` (الكلمات والأمثلة وجمل القراءة وكلماتها). الياباني لسه بصوت الجهاز.
+- **صوتيات الكتاب:** تسجيلات الكتاب نفسها (حوارات وتمارين استماع كاملة، مش كلمات لوحدها) في `audio/<course>/book/<id>.mp3`، وبتشتغل من زرار الكتاب في القراءة (`bookTrackButton`).
 - لو اتغير الصوت أو السرعة: غيّر `FOLDER` في السكريبت، عشان الموبايلات ماتفضلش على المقاطع القديمة (`/audio/**` متخزن سنة، والـ SW بيحفظها في كاش `tz-audio`).
 
 ## الثيم والستايل

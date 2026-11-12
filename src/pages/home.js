@@ -43,6 +43,7 @@ function refreshHome() {
   $('home-name').textContent = userName || 'أهلاً بيك';
   paintAva($('home-ava'));
   paintLangChip();
+  const sumBtn = $('hm-summary-btn'); if(sumBtn) sumBtn.style.display = SUMMARY_CATS.length ? '' : 'none'; // courses with no level summary yet
   const streak = getStreak();
   const _days = n => `${n} ${n===0||(n>=3&&n<=10)?'أيام':'يوم'}`;
   let msg = `واصل مذاكرتك ${COURSE.adjective} بقوة`;
