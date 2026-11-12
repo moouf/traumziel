@@ -64,3 +64,35 @@ function pruneStaleWords() {
     if(changed) saveState();
   } catch(e) {}
 }
+
+// ── Progress of every course (for the account sync and the language switcher) ──
+// One course's progress as a plain object: { lrnW, revW, hist, wordStats, xp, bq: {lesson: answers}, fe }.
+// The active course comes from memory; any other course is read from its saved keys.
+function courseProgress(id) {
+  if(id === COURSE.id) {
+    const bq = {};
+    for(let n = 1; n <= LESSON_COUNT; n++) bq[n] = bookQuizState.answers[n] || {};
+    return { lrnW: [...lrnW], revW: [...revW], hist, wordStats, xp, bq, fe: feAnswered };
+  }
+  const get = (k, d) => { try { const v = localStorage.getItem(id + '_' + k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } };
+  const bq = {}, re = new RegExp('^' + id + '_bqa(\d*)$');
+  try {
+    for(let i = 0; i < localStorage.length; i++) {
+      const m = re.exec(localStorage.key(i) || '');
+      if(m) bq[m[1] || '1'] = get('bqa' + m[1], {});
+    }
+  } catch(e) {}
+  return { lrnW: get('lrnW', []), revW: get('revW', []), hist: get('hist', []), wordStats: get('stats', {}),
+    xp: Number(get('xp', 0)) || 0, bq, fe: get('fea', {}) };
+}
+function courseHasProgress(p) { return !!p && ((p.lrnW || []).length + (p.hist || []).length + (Number(p.xp) || 0)) > 0; }
+// Saves another course's progress to its keys (the active course is applied to memory instead: tzApplyState)
+function writeCourseProgress(id, p) {
+  if(id === COURSE.id || !p) return;
+  try {
+    const set = (k, v) => localStorage.setItem(id + '_' + k, typeof v === 'string' ? v : JSON.stringify(v));
+    set('lrnW', p.lrnW || []); set('revW', p.revW || []); set('hist', p.hist || []); set('stats', p.wordStats || {});
+    set('xp', String(Number(p.xp) || 0)); set('fea', p.fe || {});
+    for(const [n, a] of Object.entries(p.bq || {})) set('bqa' + (n === '1' ? '' : n), a || {});
+  } catch(e) {}
+}

@@ -3,12 +3,15 @@
 // ────────────────────────────────────────────
 // HOME & LESSON VIEWS 
 // ────────────────────────────────────────────
+// Morning (5–11), day (12–17), evening (18–21), night (22–4), in the language being learned
+const HOME_GREETINGS = {
+  de: ['Guten Morgen', 'Guten Tag', 'Guten Abend', 'Gute Nacht'],
+  tr: ['Günaydın', 'İyi günler', 'İyi akşamlar', 'İyi geceler'],
+  ja: ['おはよう', 'こんにちは', 'こんばんは', 'おやすみ'],
+};
 function getGermanGreeting() {
-  const h = new Date().getHours();
-  if(h >= 5  && h < 12) return 'Guten Morgen';   // 5–11
-  if(h >= 12 && h < 18) return 'Guten Tag';       // 12–17
-  if(h >= 18 && h < 22) return 'Guten Abend';     // 18–21
-  return 'Gute Nacht';                             // 22–4
+  const h = new Date().getHours(), g = HOME_GREETINGS[COURSE.id] || HOME_GREETINGS.de;
+  return g[h >= 5 && h < 12 ? 0 : h >= 12 && h < 18 ? 1 : h >= 18 && h < 22 ? 2 : 3];
 }
 // ── Home screen ──
 let _hmLesson = 1, _hmAllDone = false, _hmWord = null;
@@ -39,9 +42,10 @@ function refreshHome() {
   $('home-greet').textContent = greeting;
   $('home-name').textContent = userName || 'أهلاً بيك';
   paintAva($('home-ava'));
+  paintLangChip();
   const streak = getStreak();
   const _days = n => `${n} ${n===0||(n>=3&&n<=10)?'أيام':'يوم'}`;
-  let msg = "واصل مذاكرتك الألمانية بقوة";
+  let msg = `واصل مذاكرتك ${COURSE.adjective} بقوة`;
   if(streak>0&&streak%7!==0) msg=`استمر! قربت توصل لـ ${_days((Math.floor(streak/7)+1)*7)}`;
   if(streak>0&&streak%7===0) msg=`بطل! حققت ${_days(streak)} ورا بعض`;
   $('home-sub').textContent = msg;

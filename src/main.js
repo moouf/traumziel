@@ -35,7 +35,9 @@ if(COURSE.id === 'de') {
 (function() { const v = document.getElementById('app-ver'); if(v) v.textContent = /^__/.test(window.APP_VERSION || '') ? 'تجريبي' : window.APP_VERSION; })();
 if(!userName) {
   renderAvaGrid('wlc-ava', _wlcAva, 'pickWelcomeAva');
-  tzDecideWelcomeStart();
+  paintWelcomeLangBack();
+  if(langHasChosen()) tzDecideWelcomeStart();
+  else { renderWelcomeLangs(); showWelcomeStep('lang'); _wlcLangOpen = true; } // first launch: pick the language first
   document.getElementById('s-welcome').classList.add('on');
   document.getElementById('main-nav').style.display='none';
   document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));

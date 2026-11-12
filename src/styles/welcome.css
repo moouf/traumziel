@@ -26,3 +26,35 @@ html[data-theme="dark"] .splash{background:#000}
 .wlc-inp:focus{border-color:#6366f1;box-shadow:0 8px 25px rgba(99,102,241,0.2)}
 .wlc-btn{width:100%;background:#6366f1;color:#fff;border:none;border-radius:18px;padding:20px;font-size:17px;font-weight:800;cursor:pointer;font-family:'Inter','thmanyah-sans',sans-serif;box-shadow:0 8px 25px rgba(99,102,241,0.35);transition:all .25s ease}
 .wlc-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ══ Languages: the welcome step, the home switcher and the new-languages message ══ */
+.lang-flag{display:block;width:46px;height:32px;flex-shrink:0;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px rgba(15,23,42,.08),0 4px 10px rgba(15,23,42,.12)}
+.lang-flag svg{display:block;width:100%;height:100%}
+.lang-list{width:100%;display:flex;flex-direction:column;gap:10px}
+.wlc-step .lang-list{margin-bottom:14px}
+.lang-card{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border:2px solid var(--border-tint);border-radius:20px;background:var(--card-bg);color:var(--text-primary);font-family:inherit;text-align:right;cursor:pointer;box-shadow:0 6px 18px rgba(99,102,241,.07);transition:transform .15s ease,border-color .2s ease,box-shadow .2s ease}
+.lang-card:hover{border-color:rgba(99,102,241,.45)}
+.lang-card:active{transform:scale(.98)}
+.lang-card:focus-visible{outline:3px solid #6366f1;outline-offset:2px}
+.lang-card.on{border-color:#6366f1;background:var(--bg-tint)}
+.lang-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.lang-name{font-size:17px;font-weight:900;line-height:1.35}
+.lang-native{font-size:13px;font-weight:800;color:#6366f1;margin-inline-start:4px}
+html[data-theme="dark"] .lang-native{color:#a5b4fc}
+.lang-blurb{font-size:12.5px;font-weight:700;color:var(--text-secondary);line-height:1.5}
+.lang-meta{font-size:11.5px;font-weight:800;color:var(--text-tertiary)}
+.lang-go{width:22px;height:22px;flex-shrink:0;color:var(--text-tertiary)}
+.lang-go svg,.lang-chip-caret svg{display:block;width:100%;height:100%}
+.lang-check{width:28px;height:28px;flex-shrink:0;border-radius:50%;background:#6366f1;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}
+.lang-prog{flex-shrink:0;font-size:12px;font-weight:800;color:var(--text-secondary);white-space:nowrap}
+.lang-add{flex-shrink:0;padding:7px 14px;border-radius:12px;background:#6366f1;color:#fff;font-size:13px;font-weight:900}
+.lang-sec{font-size:13px;font-weight:900;color:var(--text-secondary);margin:4px 2px -2px}
+.lang-hint{font-size:12.5px;font-weight:700;color:var(--text-tertiary);text-align:center;line-height:1.6}
+.lang-box{max-height:86vh;overflow-y:auto}
+/* Home: the current course's flag next to the avatar */
+.hm-lang{display:flex;align-items:center;gap:4px;height:48px;padding:0 8px 0 10px;flex-shrink:0;border:2px solid var(--border-tint);border-radius:16px;background:var(--card-bg);cursor:pointer;box-shadow:0 6px 16px rgba(99,102,241,.1)}
+.hm-lang .lang-flag{width:34px;height:24px;border-radius:7px}
+.lang-chip-caret{width:16px;height:16px;color:var(--text-tertiary);transform:rotate(-90deg)}
+.hm-lang:active{transform:scale(.96)}
+.lang-flag.sm{width:24px;height:16px;border-radius:4px;box-shadow:0 0 0 1px rgba(15,23,42,.1)}
+.wlc-lang-back{display:inline-flex;align-items:center;gap:8px;margin:2px auto 0}

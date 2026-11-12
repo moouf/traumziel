@@ -35,6 +35,7 @@ function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w)
 function rvMaybeStart(tries) {
   tries = tries || 0;
   if(!userName || _rv) return;
+  if(langAnnounceDue()) return; // this launch belongs to the new-languages message
   if(cpIntroDue()) { // The competition announcement is shown once: this launch belongs to it, the review comes next time
     if(!_tzCloudKnown && tries < 20) setTimeout(() => rvMaybeStart(tries + 1), 1500);
     if(!_tzCloudKnown || _tzCloudOn) return;

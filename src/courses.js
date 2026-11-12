@@ -33,7 +33,7 @@ const COURSES = {
     lessonLabel: 'Ünite',
     features: { articles: false, spelling: true, readingTokens: true },
     specialKeys: ['ç', 'ğ', 'ı', 'İ', 'ö', 'ş', 'ü'],
-    files: ['course', 'unit-01', 'unit-02', 'unit-03', 'unit-04', 'unit-05', 'unit-06', 'unit-07', 'unit-08'],
+    files: ['course', 'unit-01'], // grows as each unit is written,
   },
   ja: {
     id: 'ja',

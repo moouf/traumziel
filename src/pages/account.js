@@ -2,11 +2,16 @@
 
 // ═════════ Account and sync: cloud.js uses these functions ═════════
 var _tzApplying = false, _tzCloudOn = false, _authMode = 'signin';
+// The account holds every course: German progress at the top level (where it always was), the others under `courses`
 function tzGetState() {
-  return { v: 1, userName, userAvatar, avaCfg: userAvaCfg, lrnW: [...lrnW], revW: [...revW], hist, wordStats, xp,
-    bq: {1: bqAnswered, 2: bq2Answered, 3: bq3Answered, 4: bq4Answered, 5: bq5Answered, 6: bq6Answered,
-         7: bq7Answered, 8: bq8Answered, 9: bq9Answered, 10: bq10Answered, 11: bq11Answered, 12: bq12Answered},
-    fe: feAnswered };
+  const courses = {};
+  let xpAll = 0;
+  for(const id of COURSE_ORDER) {
+    const p = courseProgress(id);
+    xpAll += Number(p.xp) || 0;
+    if(id !== 'de' && courseHasProgress(p)) courses[id] = p;
+  }
+  return Object.assign({ v: 2, userName, userAvatar, avaCfg: userAvaCfg }, courseProgress('de'), { courses, xpAll });
 }
 function tzApplyState(st, ts) {
   if(!st || typeof st !== 'object') return;
@@ -15,17 +20,22 @@ function tzApplyState(st, ts) {
     if(st.userName) userName = st.userName;
     if(typeof st.userAvatar === 'number') userAvatar = st.userAvatar;
     if(st.avaCfg && typeof st.avaCfg === 'object') userAvaCfg = avaFix(st.avaCfg);
-    lrnW = new Set(st.lrnW || []); revW = new Set(st.revW || []);
-    hist = Array.isArray(st.hist) ? st.hist : []; wordStats = st.wordStats || {}; xp = Number(st.xp) || 0;
-    const b = st.bq || {};
-    bqAnswered = b[1] || {}; bq2Answered = b[2] || {}; bq3Answered = b[3] || {}; bq4Answered = b[4] || {};
-    bq5Answered = b[5] || {}; bq6Answered = b[6] || {}; bq7Answered = b[7] || {}; bq8Answered = b[8] || {};
-    bq9Answered = b[9] || {}; bq10Answered = b[10] || {}; bq11Answered = b[11] || {}; bq12Answered = b[12] || {};
-    feAnswered = st.fe || {};
+    tzApplyCourse('de', st);
+    for(const [id, p] of Object.entries(st.courses || {})) if(COURSES[id] && id !== 'de') tzApplyCourse(id, p);
     saveState();
     try { localStorage.setItem('de_updatedAt', String(ts || Date.now())); } catch(e) {}
   } finally { _tzApplying = false; }
   tzRefreshScreen();
+}
+// One course's progress from the account: the active course goes to memory, any other to its saved keys
+function tzApplyCourse(id, p) {
+  if(!p || typeof p !== 'object') return;
+  if(id !== COURSE.id) { writeCourseProgress(id, p); return; }
+  lrnW = new Set(p.lrnW || []); revW = new Set(p.revW || []);
+  hist = Array.isArray(p.hist) ? p.hist : []; wordStats = p.wordStats || {}; xp = Number(p.xp) || 0;
+  const b = p.bq || {};
+  for(let n = 1; n <= LESSON_COUNT; n++) bookQuizState.answers[n] = b[n] || {};
+  feAnswered = p.fe || {};
 }
 function tzEnterApp() {
   document.getElementById('s-welcome').classList.remove('on');

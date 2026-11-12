@@ -1,8 +1,12 @@
 // Welcome screen: sign in or continue as a guest, then name and avatar.
 
 var _wlcStep = 'wait';
+// While the language step is open, a step asked for by sign-in waits until a language is picked
+var _wlcLangOpen = false, _wlcPending = 'wait';
 function showWelcomeStep(step) {
+  if(_wlcLangOpen && step !== 'lang') { _wlcPending = step; return; }
   _wlcStep = step;
+  document.getElementById('wlc-step-lang').style.display = step === 'lang' ? '' : 'none';
   document.getElementById('wlc-step-wait').style.display = step === 'wait' ? '' : 'none';
   document.getElementById('wlc-step-auth').style.display = step === 'auth' ? '' : 'none';
   document.getElementById('wlc-step-profile').style.display = step === 'profile' ? '' : 'none';

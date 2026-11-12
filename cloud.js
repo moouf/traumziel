@@ -78,6 +78,7 @@ async function start() {
   function snapshot() {
     const st = call('tzGetState') || {};
     if (Array.isArray(st.hist) && st.hist.length > HIST_LIMIT) st.hist = st.hist.slice(-HIST_LIMIT);
+    for (const c of Object.values(st.courses || {})) if (Array.isArray(c.hist) && c.hist.length > HIST_LIMIT) c.hist = c.hist.slice(-HIST_LIMIT);
     return st;
   }
 
@@ -92,7 +93,7 @@ async function start() {
     pushing = pushing.then(() => F.setDoc(F.doc(db, 'users', u.uid), {
       state: json, updatedAt: ts, savedAt: F.serverTimestamp(),
       name: st.userName || '', avatar: st.userAvatar ?? -1, email: u.email || '',
-      xp: st.xp || 0, learned: (st.lrnW || []).length, appVersion: window.APP_VERSION || '',
+      xp: st.xpAll ?? st.xp ?? 0, learned: (st.lrnW || []).length, appVersion: window.APP_VERSION || '',
     })).then(() => { lastPushed = json; call('tzOnSynced', true); syncBoard().catch(e => console.warn('Traumziel: board sync failed', e)); })
       .catch(e => { console.warn('Traumziel: push failed', e); call('tzOnSynced', false); });
     return pushing;
@@ -103,7 +104,7 @@ async function start() {
     if (!user) return;
     const st = snapshot(), name = String(st.userName || '').trim().slice(0, 30);
     if (!name) return;
-    const row = { name, avatar: Number.isInteger(st.userAvatar) ? st.userAvatar : -1, xp: Math.min(10000000, Math.max(0, Math.floor(Number(st.xp) || 0))) };
+    const row = { name, avatar: Number.isInteger(st.userAvatar) ? st.userAvatar : -1, xp: Math.min(10000000, Math.max(0, Math.floor(Number(st.xpAll ?? st.xp) || 0))) };
     if (st.userAvatar === 99 && st.avaCfg) row.avaCfg = JSON.stringify(st.avaCfg); // the avatar made in the maker
     const sig = user.uid + JSON.stringify(row);
     if (sig === ls.get('de_lb_sent')) return;
@@ -118,7 +119,8 @@ async function start() {
   }
 
   // Merge a guest's progress into an existing account (without losing anything)
-  function merge(cloud, local) {
+  function mergeProgress(cloud, local) {
+    cloud = cloud || {}; local = local || {};
     const out = { ...cloud };
     const uni = (a, b) => [...new Set([...(a || []), ...(b || [])])];
     out.lrnW = uni(cloud.lrnW, local.lrnW);
@@ -132,15 +134,24 @@ async function start() {
     out.hist = [...(cloud.hist || []), ...(local.hist || []).filter(h => !seen.has(h.ts))].sort((a, b) => (a.ts || 0) - (b.ts || 0));
     out.xp = Math.max(cloud.xp || 0, local.xp || 0);
     out.bq = {};
-    for (let i = 1; i <= 12; i++) out.bq[i] = { ...((local.bq || {})[i] || {}), ...((cloud.bq || {})[i] || {}) };
+    for (const i of new Set([...Object.keys(local.bq || {}), ...Object.keys(cloud.bq || {})])) out.bq[i] = { ...((local.bq || {})[i] || {}), ...((cloud.bq || {})[i] || {}) };
     out.fe = { ...(local.fe || {}), ...(cloud.fe || {}) };
+    return out;
+  }
+  // Merge a guest's progress into an existing account (without losing anything), course by course
+  function merge(cloud, local) {
+    const out = mergeProgress(cloud, local);
+    out.courses = {};
+    for (const id of new Set([...Object.keys(cloud.courses || {}), ...Object.keys(local.courses || {})]))
+      out.courses[id] = mergeProgress((cloud.courses || {})[id], (local.courses || {})[id]);
     if (!out.userName) out.userName = local.userName;
     if (!(out.userAvatar >= 0)) { out.userAvatar = local.userAvatar; out.avaCfg = local.avaCfg; }
     if (!out.avaCfg && local.avaCfg) out.avaCfg = local.avaCfg; // the avatar made in the maker
     return out;
   }
 
-  const hasProgress = st => !!st && ((st.lrnW || []).length + (st.hist || []).length + (st.xp || 0)) > 0;
+  const oneHas = st => !!st && ((st.lrnW || []).length + (st.hist || []).length + (st.xp || 0)) > 0;
+  const hasProgress = st => oneHas(st) || Object.values((st && st.courses) || {}).some(oneHas);
 
   // As soon as the user signs in (or opens the app already signed in)
   async function syncOnLogin() {
