@@ -28,7 +28,7 @@ function hmGo(id) {
   goTo(id);
 }
 function hmContinue() {
-  if(_hmAllDone) { hmGo('s-final-exam-intro'); return; }
+  if(_hmAllDone) { hmGo(FINAL_EXAM.length ? 's-final-exam-intro' : 's-review'); return; } // no placement exam yet: review instead
   openLesson(_hmLesson, 's-home');
 }
 function hmSpeakWord(example) {
@@ -64,11 +64,11 @@ function refreshHome() {
   if(_hmAllDone) {
     $('hm-hero-lbl').textContent = 'خلصت كل الدروس';
     $('hm-hero-ttl').textContent = 'برافو عليك!';
-    $('hm-hero-sub').textContent = 'جرب امتحان تحديد المستوى';
+    $('hm-hero-sub').textContent = FINAL_EXAM.length ? 'جرب امتحان تحديد المستوى' : 'راجع كلماتك علشان متنساهاش';
     $('hm-hero-num').innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
     $('hm-hero-bar').style.width = '100%';
     $('hm-hero-pct').textContent = '100%';
-    $('hm-hero-btn-lbl').textContent = 'ادخل الامتحان';
+    $('hm-hero-btn-lbl').textContent = FINAL_EXAM.length ? 'ادخل الامتحان' : 'يلا نراجع';
   } else {
     _hmLesson = n;
     const p = _hmLessonProg(n);

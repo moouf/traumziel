@@ -9,6 +9,8 @@ const CACHE = 'traumziel-' + VERSION;
 const FILES = [
   './', 'index.html', 'manifest.webmanifest', 'cloud.js', 'firebase-config.js', 'privacy.html',
   'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
+  // Every course's data, so switching language works offline too (index.html asks for courses/<id>.js?v=…)
+  'courses/de.js', 'courses/tr.js', 'courses/ja.js',
 ];
 const AUDIO_CACHE = 'tz-audio';     // Clips never change: a cache of their own that is not cleared with each release
 const SLOW_NET_MS = 3500; // after this, open from the saved copy instead of making the user wait

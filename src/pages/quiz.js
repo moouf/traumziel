@@ -131,7 +131,9 @@ function submitSpellKbd() {
 }
 function checkSpellAnswer(answer) {
   const correct = spellCurrentWord;
-  const isCorrect = answer === correct;
+  // German capitals matter (nouns); in other courses the phone keyboard's capital first letter is not a mistake
+  const lc = t => t.toLocaleLowerCase(COURSE.speechLang);
+  const isCorrect = answer === correct || (COURSE.id !== 'de' && lc(answer) === lc(correct));
   const slots = document.querySelectorAll('#spell-slots .spell-slot');
   const inp = document.getElementById('spell-kbd-input');
   if(inp) inp.disabled = true;
@@ -286,7 +288,15 @@ function fillResultBtns() {
   const btnReview = _btn('btn-warn', 'راجع الغلطات فوراً ⚡',   "startRevSes('wrong')");
   const btnBackCat= _btn('btn-sec',  'ارجع للقسم ده 📖',         `openCategory('${currentCatKey}');goTo('s-catdetail')`);
   const lessonLabel = isLesson1 ? 'الأول' : isLesson2 ? 'الثاني' : isLesson3 ? 'الثالث' : isLesson4 ? 'الرابع' : isLesson5 ? 'الخامس' : isLesson6 ? 'السادس' : isLesson7 ? 'السابع' : isLesson8 ? 'الثامن' : isLesson9 ? 'التاسع' : isLesson10 ? 'العاشر' : isLesson11 ? 'الحادي عشر' : currentCatSource==='lesson12' ? 'الثاني عشر' : '';
-  const btnBackLesson = _btn('btn-sec', `الرجوع للدرس ${lessonLabel} 📚`, `goTo('${lastCatsScreen}')`);
+  // Courses on the shared lesson screen (Turkish, Japanese): back to the lesson, then on to the next one
+  const nonDe = COURSE.id !== 'de';
+  const lessonN = parseInt(String(currentCatSource || '').replace(/\D/g, ''), 10) || 0;
+  const btnBackLesson = nonDe
+    ? _btn('btn-sec', 'الرجوع للدرس 📚', lessonN ? `courseOpenLesson(${lessonN})` : "goTo('s-lesson')")
+    : _btn('btn-sec', `الرجوع للدرس ${lessonLabel} 📚`, `goTo('${lastCatsScreen}')`);
+  const btnNextLessonC = lessonN && lessonN < LESSONS.length
+    ? _btn('btn-pri', `${LESSONS[lessonN].title} — ${LESSONS[lessonN].topic} ▶️`, `courseOpenLesson(${lessonN + 1})`)
+    : _btn('btn-pri', 'كل الدروس 📚', "goTo('s-lesson')");
   const btnNextCat = nextCat ? _btn('btn-pri', `${nextCat.name} ▶`, 'goToNextCat()') : null;
   const btnLesson2 = _btn('btn-pri', 'الدرس التالي (٢) ▶️', 'goToLesson2()');
   const btnLesson3 = _btn('btn-pri', 'الدرس التالي (٣) ▶️', 'goToLesson3()');
@@ -331,14 +341,14 @@ function fillResultBtns() {
   if (sesType === 'cat_quiz') {
     if (hasMistakes) { el.innerHTML = btnReview + btnBackCat; return; }
     if (btnNextCat)  { el.innerHTML = btnNextCat + btnHome;   return; }
-    el.innerHTML = (isLesson1?btnLesson2:isLesson2?btnLesson3:isLesson3?btnLesson4:isLesson4?btnLesson5:isLesson5?btnLesson6:isLesson6?btnLesson7:isLesson7?btnLesson8:isLesson8?btnLesson9:isLesson9?btnLesson10:isLesson10?btnLesson11:isLesson11?btnLesson12:btnFinalExam)+btnHome;
+    el.innerHTML = (nonDe ? btnNextLessonC : isLesson1?btnLesson2:isLesson2?btnLesson3:isLesson3?btnLesson4:isLesson4?btnLesson5:isLesson5?btnLesson6:isLesson6?btnLesson7:isLesson7?btnLesson8:isLesson8?btnLesson9:isLesson9?btnLesson10:isLesson10?btnLesson11:isLesson11?btnLesson12:btnFinalExam)+btnHome;
     return;
   }
 
   // study/quiz from a lesson
   if (hasMistakes) { el.innerHTML = btnReview + btnBackLesson; return; }
   if (btnNextCat)  { el.innerHTML = btnNextCat + btnHome;      return; }
-  el.innerHTML = (isLesson1?btnLesson2:isLesson2?btnLesson3:isLesson3?btnLesson4:isLesson4?btnLesson5:isLesson5?btnLesson6:isLesson6?btnLesson7:isLesson7?btnLesson8:isLesson8?btnLesson9:isLesson9?btnLesson10:isLesson10?btnLesson11:isLesson11?btnLesson12:btnFinalExam)+btnHome;
+  el.innerHTML = (nonDe ? btnNextLessonC : isLesson1?btnLesson2:isLesson2?btnLesson3:isLesson3?btnLesson4:isLesson4?btnLesson5:isLesson5?btnLesson6:isLesson6?btnLesson7:isLesson7?btnLesson8:isLesson8?btnLesson9:isLesson9?btnLesson10:isLesson10?btnLesson11:isLesson11?btnLesson12:btnFinalExam)+btnHome;
 }
 window._ansQ = (btn,ch,cor,de) => {
   window.speechSynthesis.cancel();

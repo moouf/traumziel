@@ -118,7 +118,7 @@ function langAnnounceMaybe(tries) {
   const names = ids.map(id => COURSES[id].name);
   const list = names.length > 1 ? names.slice(0, -1).join(' و') + ' و' + names[names.length - 1] : names[0];
   const hello = /[؀-ۿ]/.test(userName) ? `أهلاً يا ${rvEsc(userName)}!` : `أهلاً يا <bdi>${rvEsc(userName)}</bdi>!`;
-  rvSay(`${hello} 🎉 عندي ليك خبر حلو<small>${list} بقوا موجودين في Traumziel. تحب تذاكرهم كمان؟ تقدمك في ${COURSE.name} هيفضل محفوظ زي ما هو.</small>`, 'cheer');
+  rvSay(`${hello} 🎉 عندي ليك خبر حلو<small>${list} ${ids.length > 1 ? 'بقوا موجودين' : 'بقى موجود'} في Traumziel. ${ids.length > 1 ? 'تحب تذاكرهم كمان؟' : 'تحب تذاكره كمان؟'} تقدمك في ${COURSE.name} هيفضل محفوظ زي ما هو.</small>`, 'cheer');
   document.getElementById('rv-body').innerHTML =
     ids.map(id => langCard(id, `langAnnounceClose(); langSwitch('${id}')`, '<span class="lang-add">جرّب</span>')).join('') +
     `<button class="ava-sheet-close" onclick="vibe(); langAnnounceClose()">مش دلوقتي، هكمّل ${COURSE.name}</button>` +

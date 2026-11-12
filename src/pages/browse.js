@@ -4,8 +4,11 @@ function renderBrowse() {
   const cs = document.getElementById('cscroll');
   const allWordsAll = fullWordPool();
   const allCatsAll = getAllCATS();
-  const allCats = ["الكل", ...GENDER_PILLS.map(g=>g.key), ...allCatsAll.map(c=>c.key)];
-  const allLabels = {"الكل":"الكل", ...Object.fromEntries(GENDER_PILLS.map(g=>[g.key,g.label])), ...Object.fromEntries(allCatsAll.map(c=>[c.key,c.name]))};
+  // der / die / das / plural and the verb tables exist only in the German course
+  const pills = COURSE.features.articles ? GENDER_PILLS : [];
+  if(!pills.some(g => g.key === curCat) && /^__/.test(curCat)) curCat = 'الكل';
+  const allCats = ["الكل", ...pills.map(g=>g.key), ...allCatsAll.map(c=>c.key)];
+  const allLabels = {"الكل":"الكل", ...Object.fromEntries(pills.map(g=>[g.key,g.label])), ...Object.fromEntries(allCatsAll.map(c=>[c.key,c.name]))};
   cs.innerHTML = allCats.map(c=>`<div class="cpill${c===curCat?' on':''}" onclick="vibe(15); curCat='${c}'; renderBrowse(); _resetScroll('wlist')">${allLabels[c]||c}</div>`).join('');
   let f;
   if(curCat==="الكل") f = allWordsAll.filter(w=>!w.isVerb);

@@ -7,6 +7,13 @@ function levenshtein(a, b) {
   for(let i=1;i<=m;i++) for(let j=1;j<=n;j++) dp[i][j]=a[i-1]===b[j-1]?dp[i-1][j-1]:1+Math.min(dp[i-1][j],dp[i][j-1],dp[i-1][j-1]);
   return dp[m][n];
 }
+// Comparable form of a spoken or written answer, for any alphabet: lower case in the course's language,
+// no punctuation, and no spaces in Japanese (the recogniser and the book space words differently)
+function speechNorm(t) {
+  let s = String(t || '').normalize('NFC').toLocaleLowerCase(COURSE.speechLang).replace(/[\p{P}\p{S}]+/gu, ' ');
+  s = s.replace(/\s+/g, COURSE.id === 'ja' ? '' : ' ');
+  return s.trim();
+}
 function supportsSpeechRecognition() {
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
@@ -37,14 +44,16 @@ function _runSpeech(targetDe, onSuccess, onFail) {
   r.onresult = (e) => {
     resultFired = true;
     clearTimeout(timeout);
-    const transcripts = Array.from(e.results[0]).map(a => a.transcript.toLowerCase().trim()).filter(t => t.length > 0);
-    const target = targetDe.toLowerCase().replace(/[^\wäöüß\s]/g, '').trim();
-    const isOk = transcripts.some(said =>
+    const transcripts = Array.from(e.results[0]).map(a => speechNorm(a.transcript)).filter(t => t.length > 0);
+    // The word as written, and for Japanese also its kana reading (the recogniser may answer in either)
+    const w = fullWordPool().find(x => x.de === targetDe);
+    const targets = [targetDe, w && w.rd].filter(Boolean).map(speechNorm).filter(t => t.length > 0);
+    const isOk = targets.length > 0 && transcripts.some(said => targets.some(target =>
       target === said ||
       (said.length >= Math.ceil(target.length * 0.6) && target.includes(said)) ||
       said.includes(target) ||
       levenshtein(said, target) <= Math.ceil(target.length * 0.38)
-    );
+    ));
     const bestSaid = transcripts[0] || '';
     onSuccess(isOk, bestSaid);
   };

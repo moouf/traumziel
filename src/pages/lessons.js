@@ -270,14 +270,16 @@ function lessonRenderCats(n) {
   </div>`;
   document.getElementById(`ls${n}-cats-container`).innerHTML = html;
 }
+// The lesson page to return to: German has a screen per lesson, the other courses share s-course-lesson
+function lessonScreenOf(n) { return COURSE.id === 'de' ? (n === 1 ? 's-lesson-cats' : `s-lesson${n}-cats`) : 's-course-lesson'; }
 function lessonOpenCategory(n, catKey) {
   currentCatSource = 'lesson' + n;
-  lastCatsScreen = `s-lesson${n}-cats`;
+  lastCatsScreen = lessonScreenOf(n);
   openCategory(catKey);
 }
 function lessonStartArtikel(n) {
   currentCatSource = 'lesson' + n;
-  lastCatsScreen = `s-lesson${n}-cats`;
+  lastCatsScreen = lessonScreenOf(n);
   startArtikelChallenge();
 }
 function lessonGrammarOpen(n, idx) {
@@ -326,6 +328,7 @@ function lessonReadingOpen(n, textIdx) {
 }
 // Open a lesson page (used by the "next lesson" buttons)
 function goToLesson(n) {
+  if(COURSE.id !== 'de') { courseOpenLesson(n); return; }
   currentCatSource = 'lesson' + n;
   appState.currentLesson = n;
   window[`renderLesson${n}Cats`]();

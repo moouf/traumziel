@@ -154,6 +154,10 @@ const courseSizes = buildCourses();
 
 const serviceWorker = read('sw.js');
 if (!serviceWorker.includes(VERSION_PLACEHOLDER)) throw new Error(`sw.js: ${VERSION_PLACEHOLDER} placeholder missing`);
+// Switching language offline needs every built course in the service worker's install list
+for (const f of fs.readdirSync(path.join(out, 'courses'))) {
+  if (!serviceWorker.includes(`'courses/${f}'`)) throw new Error(`sw.js: add 'courses/${f}' to FILES`);
+}
 write('sw.js', minifyScript(serviceWorker).replaceAll(VERSION_PLACEHOLDER, version));
 for (const file of MODULE_FILES) write(file, minifyModule(read(file)));
 
