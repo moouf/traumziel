@@ -82,7 +82,7 @@ function refreshHome() {
   }
 
   // Word of the day (changes daily)
-  const wp = pool.filter(w => w.cat !== 'buchstaben' && w.ex && w.exar && w.de.length <= 30 && !/[|👉]/.test(w.ex));
+  const wp = pool.filter(w => !isLetterCard(w) && w.ex && w.exar && w.de.length <= 30 && !/[|👉]/.test(w.ex));
   const dayNum = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
   _hmWord = wp.length ? wp[(dayNum * 7919) % wp.length] : null;
   if(_hmWord) {

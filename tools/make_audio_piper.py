@@ -18,7 +18,9 @@ TAIL = 0.12              # a short silence at the end so the last sound is not c
 BITRATE = 48
 # Other courses (--course=tr): the clips folder under audio/<course>/, listed in audio/<course>/index.json.
 # Same rule as FOLDER: a new name if the voice or speed changes. The phrases come from tools/course_phrases.mjs
-COURSE_FOLDERS = {'tr': 'dfki1'}
+COURSE_FOLDERS = {'tr': 'dfki1', 'ja': 'captain1'}
+# Voices with several speakers: which one each course uses (hi_fi_captain: 0 = female, 1 = male)
+COURSE_SPEAKERS = {'ja': 0}
 
 SAMPLE = ['Guten Morgen!', 'das Buch', 'die Straße', 'Entschuldigung', 'Ich komme aus Ägypten.',
           'Wie spät ist es?', 'Können Sie mir bitte helfen?', 'Ich möchte einen Kaffee, bitte.',
@@ -32,7 +34,8 @@ if not args:
 
 voice = PiperVoice.load(args[0])
 rate = voice.config.sample_rate
-cfg = SynthesisConfig(length_scale=LENGTH_SCALE)
+speaker = COURSE_SPEAKERS.get(opt('course') or '')
+cfg = SynthesisConfig(length_scale=LENGTH_SCALE, speaker_id=speaker) if speaker is not None else SynthesisConfig(length_scale=LENGTH_SCALE)
 silence = lambda sec: b'\0\0' * int(rate * sec)
 
 def pcm(text):
@@ -89,7 +92,7 @@ print(f'{len(items)} clips in the app, recording {len(todo)} now', flush=True)
 start, done, failed = time.time(), 0, 0
 for it in todo:
     try:
-        data = mp3(pcm(it['text']))
+        data = mp3(pcm(it.get('say') or it['text']))
     except Exception as e:
         failed += 1
         print('Skipped:', it['key'], str(e)[:80], flush=True)

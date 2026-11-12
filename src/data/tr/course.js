@@ -12,10 +12,23 @@ const TR_PALETTE = [
   ['#8b5cf6', '#ede9fe'], ['#ec4899', '#fce7f3'], ['#6366f1', '#e0e7ff'],
 ];
 
-/** A category card: the icon is a short Turkish label drawn in the accent colour. */
+/** One picture per category key: Turkish labels like "Merhaba" are too long for the icon square. */
+const TR_CAT_ICONS = {
+  greet: '👋', letters: '🔤', countries: '🌍', numbers: '🔢', class: '🏫', info: '🪪',
+  family: '👨‍👩‍👧', people: '🙋', home: '🏠', furniture: '🛋️', address: '📍', verbs: '🏃',
+  time: '⏰', days: '📅', routine: '☀️', market: '🍅', shop: '💵', colors: '🎨',
+  places: '🏙️', position: '↔️', directions: '🧭', phone: '📞', plans: '🗓️',
+  jobs: '👩‍⚕️', work: '💼', dreams: '⭐', hobbies: '🎸', describe: '💬',
+  transport: '🚌', travel: '🎫', hotel: '🏨', traffic: '🚦', weather: '🌦️', order: '🥇',
+  computer: '💻', school: '📝', opinion: '💭', compare: '⚖️',
+  weekend: '🎉', holiday: '🏖️', nature: '🌊', bayram: '🌙', wishes: '🎁',
+};
+/** A category card: its picture (TR_CAT_ICONS), or the short label in the accent colour when there is none. */
 function trCat(key, name, label, i) {
   const [color, bg] = TR_PALETTE[i % TR_PALETTE.length];
-  return { key, name, color, bg, icon: `<span class="cat-glyph" style="color:${color}">${label}</span>` };
+  const icon = TR_CAT_ICONS[key] ? `<span class="cat-emoji" aria-hidden="true">${TR_CAT_ICONS[key]}</span>`
+    : `<span class="cat-glyph" style="color:${color}">${label}</span>`;
+  return { key, name, color, bg, icon };
 }
 
 /**

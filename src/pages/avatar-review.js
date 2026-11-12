@@ -7,7 +7,7 @@ const RV_BUSY = /^s-(welcome|study|quiz|artikel-challenge|bookquiz\d*|final-exam
 let _rv = null, _rvHiddenAt = 0;
 const rvEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 function rvPool() {
-  try { return fullWordPool().filter(w => w.cat !== 'buchstaben' && w.ar && (lrnW.has(w.de) || revW.has(w.de))); } catch(e) { return []; }
+  try { return fullWordPool().filter(w => !isLetterCard(w) && w.ar && (lrnW.has(w.de) || revW.has(w.de))); } catch(e) { return []; }
 }
 // Wrong options: from the same category first, then the same lesson, then all words
 // and never a word with a close meaning (such as the two "hello" entries, plain and formal), so there are never two correct answers
@@ -49,7 +49,8 @@ function rvMaybeStart(tries) {
   _rv = { qs: sh(pool).slice(0, n).map(rvBuild), i: -1, score: 0, res: [] };
   const hi = sh(['عامل إيه النهارده؟', 'ازيك؟ عامل إيه؟', 'وحشتني! عامل إيه؟', 'أخبارك إيه؟'])[0];
   // The exclamation mark goes at the end of the sentence: with a Latin-script name the whole phrase is left-to-right, with an Arabic one right-to-left
-  const hello = /[؀-ۿ]/.test(userName) ? `Hallo ${rvEsc(userName)}!` : `<bdi dir="ltr">Hallo ${rvEsc(userName)}!</bdi>`;
+  const hi1 = ({ tr: 'Merhaba', ja: 'こんにちは' })[COURSE.id] || 'Hallo'; // hello in the language being learned
+  const hello = /[؀-ۿ]/.test(userName) ? `${hi1} ${rvEsc(userName)}!` : `<bdi dir="ltr">${hi1} ${rvEsc(userName)}!</bdi>`;
   rvSay(`${hello} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave');
   document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
   document.getElementById('rv-sheet').classList.add('on');
@@ -60,7 +61,7 @@ function rvNext() {
   _rv.i++;
   if(_rv.i >= _rv.qs.length) { rvEnd(); return; }
   const q = _rv.qs[_rv.i];
-  rvSay(`${q.type === 'art' ? 'der ولا die ولا das؟ 🤔' : q.type === 'ar2de' ? 'إزاي تقولها بالألماني؟' : 'فاكر معناها إيه؟'}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'idle');
+  rvSay(`${q.type === 'art' ? 'der ولا die ولا das؟ 🤔' : q.type === 'ar2de' ? `إزاي تقولها بال${COURSE.name.replace(/^ال/, '')}؟` : 'فاكر معناها إيه؟'}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'idle');
   const qHtml = q.type === 'art' ? `<div class="rv-q" dir="ltr"><span class="blank">___</span> ${rvEsc(q.w.de.slice(q.ans.length + 1))}</div>`
     : q.type === 'ar2de' ? `<div class="rv-q ar">${rvEsc(q.w.ar)}</div>`
     : `<div class="rv-q" dir="ltr"><span>${rvEsc(q.w.de)}</span><button class="rv-spk" onclick="vibe(); rvSpeak()" aria-label="استمع">${RV_SPK}</button><button type="button" class="slowbtn" style="min-height:40px;padding:0 11px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(rvSpeak)">🐢</button></div>`;

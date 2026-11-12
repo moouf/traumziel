@@ -7,7 +7,7 @@ function _playCurrentAudio(isManualClick) {
   const cin = document.getElementById('cin');
   const isFlipped = cin&&cin.classList.contains('fl');
   const w = sesW[si]; if(!w) return;
-  if(w.cat === 'buchstaben') {
+  if(isLetterCard(w)) {
     if(isFlipped) {
       // Back: speak the example word (demonstrates the sound in context)
       spk(w.ex || w.de);
@@ -35,7 +35,10 @@ function renderCard() {
 
   // ── FRONT: Arabic meaning (big) + German word (pill) ──
   document.getElementById('fmean').textContent=w.ar;
-  document.getElementById('fword').textContent=w.de;
+  const fw = document.getElementById('fword');
+  fw.textContent = w.de;
+  // Text with no spaces (Japanese) cannot wrap between words: shrink it so it stays on one line
+  fw.style.fontSize = /[぀-ヿ一-鿿]/.test(w.de) && !/\s/.test(w.de) && w.de.length > 7 ? Math.max(18, Math.floor(240 / w.de.length)) + 'px' : '';
   showWordReading('fword-rd', w);
 
   // ── BACK: German word big + Arabic below it ──

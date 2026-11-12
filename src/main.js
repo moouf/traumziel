@@ -32,6 +32,16 @@ if(COURSE.id === 'de') {
     };
   });
 }
+(function() { const q = document.getElementById('br-q'); if(q) q.placeholder = `دوّر على كلمة بال${COURSE.name.replace(/^ال/, '')} أو بالعربي`; })();
+// Voice credit for the active course (the Turkish and Japanese voices' licence, CC BY-NC-SA 4.0, asks for it)
+(function() {
+  const c = document.getElementById('voice-credit'); if(!c) return;
+  c.textContent = ({
+    de: 'الصوت: Thorsten · Piper (CC0)',
+    tr: 'الصوت: dfki · Piper — بيانات DFKI MaryTTS (CC BY-NC-SA 4.0)',
+    ja: 'الصوت: hi-fi-captain · Piper — بيانات NICT (CC BY-NC-SA 4.0)',
+  })[COURSE.id] || '';
+})();
 (function() { const v = document.getElementById('app-ver'); if(v) v.textContent = /^__/.test(window.APP_VERSION || '') ? 'تجريبي' : window.APP_VERSION; })();
 if(!userName) {
   renderAvaGrid('wlc-ava', _wlcAva, 'pickWelcomeAva');

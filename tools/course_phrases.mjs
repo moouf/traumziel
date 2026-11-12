@@ -31,16 +31,19 @@ if (course.id !== id) { console.error(`Unknown course: ${id}`); process.exit(1);
 for (const f of course.files) run(`src/data/${id}/${f}.js`);
 const lessons = vm.runInContext('LESSONS', ctx);
 
-const texts = new Set();
-const add = t => { if (t) { const c = ttsClean(t); if (c && /\p{L}/u.test(c)) texts.add(c); } };
+// text -> what the voice reads. Usually the same; a Japanese word is read from its kana (rd), which the voice
+// pronounces more reliably than kanji, while the key stays the text the app speaks
+const texts = new Map();
+const kana = s => /^[\p{Script=Hiragana}\p{Script=Katakana}ー・　\s。、？！?!〜]+$/u.test(s || '');
+const add = (t, say) => { if (t) { const c = ttsClean(t); if (c && /\p{L}/u.test(c) && !texts.has(c)) texts.set(c, say && kana(say) ? ttsClean(say) : c); } };
 for (const L of lessons) {
-  for (const w of L.words || []) { add(w.de); add(w.ex); }
+  for (const w of L.words || []) { add(w.de, w.rd); add(w.ex); }
   for (const scene of L.reading || []) for (const l of scene.lines || []) {
     add(l.de);
     for (const t of l.tokens || l.de.split(' ').map(t => ({ t }))) add(t.t);
   }
 }
-const items = [...texts].map(text => ({ text, key: tzClipKey(text) }));
+const items = [...texts].map(([text, say]) => ({ text, key: tzClipKey(text), ...(say !== text ? { say } : {}) }));
 if (new Set(items.map(x => x.key)).size !== items.length) throw new Error('two texts got the same key');
 console.log(`${course.id}: ${lessons.length} lessons, ${items.length} clips, ${items.reduce((n, x) => n + x.text.length, 0)} characters`);
 const exportTo = arg('export');

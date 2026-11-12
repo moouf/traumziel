@@ -22,7 +22,7 @@ function goToQuiz() {
 // SPELL CHALLENGE
 // ────────────────────────────────────────────
 function spellEligible(w) {
-  return !w.de.includes(' ') && w.de.length >= 3 && w.de.length <= 13;
+  return !w.de.includes(' ') && w.de.length >= 3 && w.de.length <= 13 && /^[\p{L}'’-]+$/u.test(w.de) && !isLetterCard(w); // letters only: no "?" tile
 }
 function useSpellMode() {
   if(!COURSE.features.spelling) return false;
@@ -377,7 +377,7 @@ function renderSpeakQInQuiz(w) {
     <div class="spell-card" style="border-top-color:#ef4444">
       <div class="spell-badge" style="background:#fee2e2;color:#ef4444">🎤 قول الكلمة</div>
       <div class="spell-ar">${w.ar}</div>
-      <div style="font-size:12px;color:var(--text-tertiary);margin-top:8px;font-weight:700">قول الكلمة الألمانية بصوت عالٍ</div>
+      <div style="font-size:12px;color:var(--text-tertiary);margin-top:8px;font-weight:700">قول الكلمة ${COURSE.adjective.replace(/^ال/, '')} بصوت عالٍ</div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin:16px 0">
       <div style="margin-bottom:12px"><button type="button" class="slowbtn" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spk('${de}'))">🐢 اسمعها أبطأ</button></div>

@@ -191,8 +191,11 @@ document.addEventListener('visibilitychange', () => {
 // Phonetic chunks — speak example word (not the cluster text itself)
 // because TTS reads "sch" as "s-c-h", but "Schule" → correct "sh" sound
 const CHUNK_SET = new Set(['ch','sch','ei','ie','eu','äu','au','sp','st','ck','tz']);
+/** Alphabet cards (German "buchstaben", Turkish "letters"): not words, so they are left out of word games. */
+function isLetterCard(w) { return !!w && (w.cat === 'buchstaben' || w.cat === 'letters'); }
 function spkWord(w, useExample) {
   if(!w || !w.de) return;
+  if(w.cat === 'letters') { spk(w.ex || w.de); return; } // Turkish letter pairs ("Ç ç"): the example word shows the sound
   if(w.cat !== 'buchstaben') { spk(w.de); return; }
   // Extract the German part before " —" or " →"
   const part = w.de.split(/\s*[—→]\s*/)[0].trim();
