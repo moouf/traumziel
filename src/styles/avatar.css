@@ -41,10 +41,11 @@ html[data-theme="dark"] .tz-motto{color:#a78bfa}
    .ava-arm rotates at the shoulder, .ava-fore at the elbow · --d mirrors the right arm */
 svg.ava-b{overflow:visible}
 .ava-b .ava-up{animation:avaBreath 3.4s ease-in-out infinite}
-.ava-b .ava-hd{transform-origin:50px 82px;animation:avaHead 6.8s ease-in-out infinite}
+.ava-b .ava-hd{transform-origin:60px 96px;animation:avaHead 6.8s ease-in-out infinite}
 .ava-b.ava-still .ava-hd{animation:none} /* a hijab drapes over the shoulders, so the head must not tilt away from it */
-.ava-b .ava-eyes{transform-origin:50px 56.5px;animation:avaBlink 4.8s infinite}
-.ava-b .ava-sh{transform-origin:50px 194px}
+.ava-b .ava-eyes{transform-origin:60px 63px;animation:avaBlink 4.8s infinite}
+.ava-b .ava-brows{transform-origin:60px 49px}
+.ava-b .ava-sh{transform-origin:60px 201px}
 .ava-b .ava-arm1{--d:-1}
 .ava-b .ava-a-hang{animation:avaSway 3.4s ease-in-out infinite}
 .ava-b .ava-a-wave .ava-fore{animation:avaWave 2.8s ease-in-out infinite}
@@ -53,17 +54,27 @@ svg.ava-b{overflow:visible}
 .ava-b.ava-p-cheer .ava-all{animation:avaHop .5s cubic-bezier(.3,.6,.4,1) 2}
 .ava-b.ava-p-cheer .ava-sh{animation:avaHopShadow .5s cubic-bezier(.3,.6,.4,1) 2}
 .ava-b.ava-p-thumb .ava-hd{animation:avaNod .7s ease-in-out .15s 1,avaHead 6.8s ease-in-out 1s infinite}
-@keyframes avaBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.1px)}}
+.ava-b.ava-p-cheer .ava-brows{animation:avaBrows .5s ease-in-out 2}
+/* sad: the head drops and shakes once, the shoulders sink, and it never blinks cheerfully */
+.ava-b.ava-p-sad .ava-hd{animation:avaDroop .9s ease-out both}
+.ava-b.ava-p-sad .ava-up{animation:avaSigh 2.8s ease-in-out infinite}
+.ava-b.ava-p-sad .ava-a-hang{animation:none}
+.ava-b.ava-p-wave .ava-hd{animation:avaHello 2.8s ease-in-out infinite}
+@keyframes avaBreath{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px)}}
 @keyframes avaHead{0%,100%{transform:rotate(0)}25%{transform:rotate(-1.8deg)}75%{transform:rotate(1.8deg)}}
-@keyframes avaBlink{0%,93%,100%{transform:scaleY(1)}96.5%{transform:scaleY(.08)}}
+@keyframes avaBlink{0%,43%,47%,90%,96%,100%{transform:scaleY(1)}45%,92%,94.6%{transform:scaleY(.08)}93.3%{transform:scaleY(1)}}
 @keyframes avaSway{0%,100%{transform:rotate(0)}50%{transform:rotate(calc(var(--d,1)*2deg))}}
 @keyframes avaWave{0%,58%,100%{transform:rotate(0)}8%,32%{transform:rotate(-20deg)}20%,44%{transform:rotate(9deg)}}
 @keyframes avaPump{0%,100%{transform:rotate(0)}50%{transform:rotate(calc(var(--d,1)*9deg))}}
 @keyframes avaSwayUp{0%,100%{transform:rotate(0)}50%{transform:rotate(calc(var(--d,1)*4deg))}}
 @keyframes avaThumb{from{transform:rotate(42deg)}to{transform:rotate(0)}}
 @keyframes avaThumbBob{0%,100%{transform:rotate(0)}50%{transform:rotate(-5deg)}}
-@keyframes avaHop{0%,100%{transform:translateY(0)}45%{transform:translateY(-7px)}}
+@keyframes avaHop{0%,100%{transform:translateY(0)}45%{transform:translateY(-9px)}}
 @keyframes avaHopShadow{0%,100%{transform:scaleX(1);opacity:.13}45%{transform:scaleX(.72);opacity:.07}}
+@keyframes avaBrows{0%,100%{transform:translateY(0)}45%{transform:translateY(-1.6px)}}
+@keyframes avaDroop{0%{transform:rotate(0)}30%{transform:rotate(-4deg)}55%{transform:rotate(5deg)}100%{transform:rotate(3deg) translateY(1.6px)}}
+@keyframes avaSigh{0%,100%{transform:translateY(1.2px)}50%{transform:translateY(2.4px)}}
+@keyframes avaHello{0%,58%,100%{transform:rotate(0)}20%{transform:rotate(3deg)}40%{transform:rotate(1deg)}}
 @keyframes avaNod{0%,100%{transform:rotate(0)}35%{transform:rotate(3.5deg)}70%{transform:rotate(-1.5deg)}}
 /* Hidden buddy: no reason to keep animating off-screen */
 .buddy:not(.on) .ava-b *{animation-play-state:paused}
@@ -81,7 +92,7 @@ html[data-theme="dark"] .avm-open{color:#c7d2fe;border-color:#4f46e5}
 .avm-ttl{flex:1;text-align:center;font-size:17px;font-weight:900;color:var(--text-primary)}
 .avm-btn{width:44px;height:44px;flex-shrink:0;border:0;border-radius:14px;background:var(--card-bg);color:var(--text-secondary);font-size:18px;font-weight:900;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.06)}
 .avm-stage{flex:1 1 auto;min-height:170px;border-radius:26px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;width:calc(100% - 28px)!important}
-.avm-fig{height:94%;aspect-ratio:88/198}
+.avm-fig{height:94%;aspect-ratio:112/210}
 .avm-fig svg{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
 .avm-fig.pop{animation:avmPop .3s ease}
 @keyframes avmPop{0%{transform:scale(.96)}60%{transform:scale(1.02)}100%{transform:scale(1)}}
@@ -105,7 +116,7 @@ html[data-theme="dark"] .avm-open{color:#c7d2fe;border-color:#4f46e5}
 /* ══ The standing avatar that talks to the user (cheering them on while they answer) ══ */
 .buddy{position:fixed;left:6px;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);z-index:1000;display:flex;align-items:flex-end;gap:2px;direction:ltr;pointer-events:none;transform:translateY(118%);transition:transform .35s cubic-bezier(.2,.9,.3,1.2)}
 .buddy.on{transform:translateY(0)}
-.buddy-fig{width:62px;height:138px;flex-shrink:0}
+.buddy-fig{width:74px;height:138px;flex-shrink:0}
 .buddy-fig svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
 .buddy-fig.jump > .ava-fig-round{animation:bJump .55s ease}
 .buddy-fig.tilt > *{animation:avaSpeak .5s ease;transform-origin:50% 100%}
@@ -113,9 +124,9 @@ html[data-theme="dark"] .avm-open{color:#c7d2fe;border-color:#4f46e5}
 .buddy-bubble{margin-bottom:92px;max-width:min(230px,calc(100vw - 90px));padding:10px 14px;border-radius:18px;border-bottom-left-radius:5px;background:var(--card-bg);color:var(--text-primary);box-shadow:0 10px 30px rgba(0,0,0,.16);direction:rtl;font-size:15px;font-weight:800;line-height:1.55}
 .buddy-bubble small{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:var(--text-secondary)}
 .buddy.big .buddy-fig{pointer-events:auto;cursor:pointer} /* Tapping the avatar hides it, and the bubble does not block the buttons underneath */
-.buddy.big .buddy-fig{width:96px;height:214px}
+.buddy.big .buddy-fig{width:114px;height:214px}
 .buddy.big .buddy-bubble{margin-bottom:146px;font-size:16.5px}
-/* A hand-drawn avatar (face only) is shown in a circle */
+/* An avatar shown as a face in a circle */
 .ava-fig-round{width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:3px solid #fff;box-sizing:border-box;box-shadow:0 8px 18px rgba(0,0,0,.18)}
 .ava-fig-round svg{display:block;width:100%;height:100%;filter:none!important}
 .buddy.round .buddy-fig{width:76px;height:76px}
@@ -124,8 +135,8 @@ html[data-theme="dark"] .avm-open{color:#c7d2fe;border-color:#4f46e5}
 .buddy.big.round .buddy-bubble{margin-bottom:66px}
 
 /* ══ The avatar standing on the lesson you are on ══ */
-.ls-cat-card.here{position:relative;padding-left:80px;margin-top:26px;box-shadow:0 0 0 2px rgba(99,102,241,.35),0 10px 26px rgba(99,102,241,.14)}
-.ls-here{position:absolute;left:30px;bottom:6px;width:46px;height:102px;pointer-events:none;animation:lsBob 2.6s ease-in-out infinite}
+.ls-cat-card.here{position:relative;padding-left:88px;margin-top:26px;box-shadow:0 0 0 2px rgba(99,102,241,.35),0 10px 26px rgba(99,102,241,.14)}
+.ls-here{position:absolute;left:26px;bottom:6px;width:56px;height:104px;pointer-events:none;animation:lsBob 2.6s ease-in-out infinite}
 .ls-here svg{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.18))}
 .ls-here-tag{position:absolute;left:10px;top:-24px;padding:3px 10px;border-radius:999px;background:#6366f1;color:#fff;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 4px 10px rgba(99,102,241,.3)}
 .ls-here.round{width:54px;height:54px;bottom:auto;top:50%;margin-top:-27px}

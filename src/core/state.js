@@ -38,7 +38,7 @@ let spellShuffled = [], tileHistory = [], spellCurrentWord = '';
 let currentCatKey = null, currentSpkWord = '', currentSpkObj = null;
 window.inQuiz = false;
 // ── The user's avatar ──
-// userAvatar: -1 not chosen · 0–7 one of the hand-drawn ones (AVATARS) · 99 made in the maker (userAvaCfg, the one with a body)
+// userAvatar: -1 not chosen · 0–7 one of the ready-made ones (AVATARS) · 99 made in the maker (userAvaCfg)
 const AVA_CUSTOM = 99;
 let userAvaCfg = null;
 var feAnswered = {}, feStep = 0;

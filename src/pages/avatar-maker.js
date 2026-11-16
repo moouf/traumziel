@@ -25,9 +25,9 @@ const AVM_TABS = [
 ];
 const AVM_FACE_PARTS = ['eyes', 'eyeC', 'brows', 'nose', 'mouth', 'glasses']; // shown zoomed in on the face
 let _avm = null;
-function avmTabs() { // Hide what does not apply: hair under a hijab, head-covering colour with no covering, bottoms with a dress
+function avmTabs() { // Hide what does not apply: hair under a hijab, head-covering colour with nothing to colour, bottoms under a long robe
   const c = _avm.cfg;
-  return AVM_TABS.filter(([k]) => !((k === 'hair' || k === 'hairC') && c.head === 'hijab') && !(k === 'headC' && (c.head === 'none' || c.head === 'strawberry')) && !((k === 'bottom' || k === 'bottomC') && c.top === 'dress'));
+  return AVM_TABS.filter(([k]) => !((k === 'hair' || k === 'hairC') && c.head === 'hijab') && !(k === 'headC' && ['none', 'strawberry', 'crown'].includes(c.head) && c.extra !== 'scarf') && !((k === 'bottom' || k === 'bottomC') && AVA_LONG_TOPS.includes(c.top)));
 }
 function avmOpen(start, onSave) {
   _avm = { cfg: avaFix(start || avaRandom()), tab: 'skin', onSave };

@@ -24,7 +24,7 @@ function rvBuild(w) {
   if(Math.random() < 0.5) return { w, type: 'ar2de', ans: w.de, opts: sh([w.de, ...rvOthers(w, 'de', 3)]) };
   return { w, type: 'de2ar', ans: w.ar, opts: sh([w.ar, ...rvOthers(w, 'ar', 3)]) };
 }
-function rvSay(html, pose) { // The standing avatar talks. pose: wave / idle / cheer / thumb
+function rvSay(html, pose) { // The standing avatar talks. pose: wave / idle / cheer / thumb / sad
   document.getElementById('rv-bubble').innerHTML = html;
   const f = document.getElementById('rv-fig');
   f.innerHTML = avaFigure(pose); f.classList.toggle('round', avaRound());
@@ -89,7 +89,7 @@ function rvAnswer(btn, k) {
     opts.forEach((b, j) => { if(q.opts[j] === q.ans) b.classList.add('flash-green'); });
     revW.add(q.w.de); lrnW.delete(q.w.de);
     fb.style.color = 'var(--bad-text)'; fb.textContent = '❌ الصح: ' + q.ans;
-    rvSay(`${sh(B_BAD)[0]}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'thumb');
+    rvSay(`${sh(B_BAD)[0]}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'sad');
   }
   if(q.type !== 'de2ar') spkWord(q.w);
   saveState();

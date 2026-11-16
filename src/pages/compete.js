@@ -6,6 +6,7 @@ const CP_MAX_AGE = 120000; // Do not fetch the ranking more than once every two 
 let _cp = null, _cpLoading = false, _cpAfterAuth = false;
 function cpSignedIn() { return !!(window.TZCloud && TZCloud.user); }
 function cpCfg(e) {
+  if(Number.isInteger(e.avatar) && AVATARS[e.avatar]) return AVATARS[e.avatar].cfg; // a ready-made avatar
   if(e.avatar !== AVA_CUSTOM || typeof e.avaCfg !== 'string') return null;
   try { return avaFix(JSON.parse(e.avaCfg)); } catch(err) { return null; }
 }
@@ -15,7 +16,7 @@ function cpAva(e) {
   if(a) return `<span class="cp-ava" style="background:${a.bg}">${avaSVG(e.avatar)}</span>`;
   return `<span class="cp-ava cp-ava-txt">${rvEsc([...String(e.name || '؟')][0].toUpperCase())}</span>`;
 }
-// On the podium: an avatar made in the maker stands with its body, a hand-drawn one shows its face in a circle
+// On the podium the avatar stands with its body; with no avatar, the first letter in a circle
 function cpFig(e, pose) {
   const c = cpCfg(e);
   return c ? `<div class="cp-fig">${avaDraw(c, { mode: 'body', pose })}</div>` : `<div class="cp-fig round">${cpAva(e)}</div>`;

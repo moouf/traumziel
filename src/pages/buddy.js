@@ -26,7 +26,7 @@ function buddySay(text, sub, pose, big) {
 function buddyHide() { clearTimeout(_bTimer); const el = document.getElementById('buddy'); if(el) el.classList.remove('on', 'big'); }
 function buddyOnAnswer(ok) {
   if(ok) { _bStreak++; buddySay(B_STREAK[_bStreak] || sh(B_OK)[0], '', 'cheer'); }
-  else { _bStreak = 0; buddySay(sh(B_BAD)[0], '', 'thumb'); }
+  else { _bStreak = 0; buddySay(sh(B_BAD)[0], '', 'sad'); }
 }
 function buddyQuizEnd(pct) {
   _bStreak = 0;

@@ -7,7 +7,7 @@
 
 - **الكود متقسم (10–11 نوفمبر 2026)** — المستخدم طلب كود منظم، كل صفحة في ملفها، كومنتات إنجليزي، وكود مضغوط على الموقع:
   - `index.html` (حوالي 1800 سطر) — HTML كل الشاشات بس، وبيحمّل ملفات `src/` بـ `<link>` و`<script src>` عادية (مش modules، عشان الـ `onclick` اللي في الـ HTML بتنادي دوال global). **ترتيب التاجات هو ترتيب التحميل**.
-  - `src/data/` — بيانات بس من غير كود: `lesson-01.js` … `lesson-12.js` (`W`، `CATS`، `BOOK_QUIZ`، القراءة `_RD…`، القواعد `GR_DATA`) و`verbs.js` و`avatars.js` و`final-exam.js` و`summary.js`.
+  - `src/data/` — بيانات بس من غير كود: `lesson-01.js` … `lesson-12.js` (`W`، `CATS`، `BOOK_QUIZ`، القراءة `_RD…`، القواعد `GR_DATA`) و`verbs.js` و`final-exam.js` و`summary.js`.
   - `src/core/` — المشترك: `state.js` (المتغيرات العامة)، `storage.js` (`loadState`/`saveState`)، `words.js`، `audio.js` (`spk`، المقاطع، `playSfx`)، `ui.js`، `navigation.js` (`goTo`)، `avatar.js` (الرسم)، `speech-input.js`، `updates.js`، `analytics.js`، `polyfills.js`.
   - `src/pages/` — ملف لكل صفحة: `home` `lessons` `category` `study` `quiz` `book-quiz` `artikel` `browse` `review` `profile` `avatar-maker` `account` `welcome` `install-prompt` `avatar-review` `buddy` `compete` `reading` `grammar` `summary` `final-exam`.
   - `src/main.js` — تشغيل التطبيق، بيتحمّل آخر حاجة.
@@ -98,18 +98,18 @@
 ## الأفتار
 
 **نوعين:**
-- **الأفتارات التمانية المرسومة بإيد** (`const AVATARS` — `{bg, svg}`، و`__U__` بيتبدّل بـ id فريد، و`avaSVG(i)` بيرسمه). دول وش بس من غير جسم. **المستخدم طلب إنهم يفضلوا زي ما هم بالظبط** (جرّبنا نرسمهم بالأداة يوم 25 أكتوبر ورجّعناهم). الترتيب: 0 كيرلي بنضارة · 1 شعر أسود وحلق · 2 حجاب رمادي وعيون عسلي · 3 دقن · 4 طاقية فراولة · 5 شعر بني · 6 بيبي بكعكة · 7 شعر أسود طويل.
+- **الأفتارات التمانية الجاهزة** (`const AVATARS` في `src/core/avatar.js` — `{cfg, bg}`): هي نفسها `AVA_PRESETS` وبتترسم بـ `avaDraw` زي أي أفتار، وليها جسم كامل. ترتيبها محفوظ في بيانات اليوزرز (`userAvatar` 0–7) فماتتغيرش. الرسم (ستايل v2، نوفمبر 2026): كانڤاس عرضه 120، الراس مركزها (60,58)، حد غامق رفيع حوالين كل شكل؛ الـ pose بيحدد التعبير (`cheer` بيضحك، `sad` زعلان للإجابة الغلط).
 - **الأفتار اللي المستخدم بيعمله بنفسه** بأداة `#ava-maker` (زي سناب شات). ده اللي ليه جسم كامل.
   - إعداداته `{skin, face, hair, hairC, brows, eyes, eyeC, nose, mouth, beard, glasses, head, headC, extra, top, topC, bottom, bottomC, shoes, bg}`، والاختيارات في `AVA_OPTS`، والألوان في `AVA_SKINS` / `AVA_HAIR_COLORS` / ... / `AVA_BGS`.
   - `avaDraw(cfg, {mode, pose})` بيرسمه. `mode`: `head` أو `body` أو `face` / `outfit` (صور الاختيارات في الأداة). `pose`: `idle` / `cheer` / `wave` / `thumb`.
   - `avaBg(cfg)` بيدّي الخلفية، و`avaFix(cfg)` بيكمّل أي إعدادات ناقصة.
-  - `AVA_PRESETS` = نقط بداية في الأداة شبه الأفتارات المرسومة. يعني لو مختار المرسوم رقم 2 وفتح الأداة، بيبدأ من حجاب رمادي.
+  - `AVA_PRESETS` = الأفتارات الجاهزة ونقط البداية في الأداة. لو مختار الجاهز رقم 2 وفتح الأداة، بيبدأ منه.
 
-**`userAvatar`:** ‎`-1` مااختارش، و`0–7` مرسوم، و`99` (`AVA_CUSTOM`) عمله بنفسه والإعدادات في `userAvaCfg` (بتتحفظ في `de_ava_cfg` وبتتزامن كـ `avaCfg`). `myAvaCfg()` بيرجّع الإعدادات لو عمله بنفسه بس. `avaRound()` معناها إنه مختار مرسوم.
+**`userAvatar`:** ‎`-1` مااختارش، و`0–7` جاهز، و`99` (`AVA_CUSTOM`) عمله بنفسه والإعدادات في `userAvaCfg` (بتتحفظ في `de_ava_cfg` وبتتزامن كـ `avaCfg`). `myAvaCfg()` بيرجّع الإعدادات لو عمله بنفسه بس. `avaRound()` معناها إنه مختار مرسوم.
 
-**`avaFigure(pose)`:** الأفتار وهو بيتكلم (في المراجعة و`#buddy` وقايمة الدروس). اللي عمله بنفسه بيظهر واقف بجسمه، والمرسوم بيظهر وشه في دايرة (`.ava-fig-round`، والحاويات بتاخد class `round`). ولو مااختارش خالص بيظهر `AVA_PRESETS[5]` بجسم.
+**`avaFigure(pose)`:** الأفتار وهو بيتكلم (في المراجعة و`#buddy` وقايمة الدروس)، واقف بجسمه دايماً. الحركات: `idle` · `wave` · `cheer` · `thumb` · `sad`. `AVA_LONG_TOPS` (فستان/جلابية/عباية) بتخفي اختيار "تحت".
 
-**الشبكة (`renderAvaGrid`):** الأفتار اللي عمله بنفسه الأول (لو موجود)، وبعده التمانية المرسومين، وتحتهم زرار "✨ اعمل الأفتار بتاعك بنفسك".
+**الشبكة (`renderAvaGrid`):** الأفتار اللي عمله بنفسه الأول (لو موجود)، وبعده التمانية الجاهزين، وتحتهم زرار "✨ اعمل الأفتار بتاعك بنفسك".
 
 ## الصوت الألماني
 
