@@ -28,7 +28,9 @@ function lessonMap(cardsHtml, kind) {
   let at = kind === 'lessons' ? items.findIndex(it => it.here) : items.findIndex(it => it.tracked && !it.done);
   const gap = LMAP_GAP[kind], top = kind === 'lessons' ? 96 : 88;
   // Station positions: x in % of the width (a sine wave around the middle), y in px
-  const pos = items.map((it, i) => [50 + 24 * Math.sin(i * 1.05 + .5), top + i * gap + (it.boss ? 26 : 0)]);
+  // The test station is bigger: it gets extra room above it, and below it too when another station follows
+  let y = top - gap;
+  const pos = items.map((it, i) => { y += gap + (it.boss ? 26 : 0) + (i && items[i - 1].boss ? 34 : 0); return [50 + 24 * Math.sin(i * 1.05 + .5), y]; });
   const height = pos[pos.length - 1][1] + (items[items.length - 1].boss ? 150 : 90);
   const seg = (a, b) => `C${a[0].toFixed(1)} ${(a[1] + (b[1] - a[1]) * .55).toFixed(1)} ${b[0].toFixed(1)} ${(b[1] - (b[1] - a[1]) * .55).toFixed(1)} ${b[0].toFixed(1)} ${b[1]}`;
   const path = n => `M${pos[0][0].toFixed(1)} ${pos[0][1]} ` + pos.slice(1, n).map((p, i) => seg(pos[i], p)).join(' ');
@@ -54,8 +56,9 @@ function lessonMap(cardsHtml, kind) {
     h += `<button type="button" class="lmap-node ${state}${it.done ? ' fin' : ''}" style="${style}" ${tap} aria-label="${it.name.replace(/"/g, '&quot;')}"><span class="lmap-in">${inner}</span>${kind === 'lesson' && it.done ? '<i class="lmap-tick">✓</i>' : ''}</button>`;
     const bar = it.tracked && started ? `<i class="lmap-bar"><u style="width:${it.pct}%;background:${it.color}"></u></i>` : '';
     const lab = `<div class="lmap-card" ${tap}><b>${it.name}</b><span>${it.sub}</span>${bar}</div>`;
-    if(it.boss) h += `<div class="lmap-lab mid" style="top:${y + 58}px">${lab}</div>`;
-    else h += `<div class="lmap-lab ${right ? 'l' : 'r'}" style="top:${y}px;${right ? `right:calc(${(100 - x).toFixed(1)}% + 50px)` : `left:calc(${x.toFixed(1)}% + 50px)`}">${lab}</div>`;
+    // The last station's label sits under it; a test with stations after it gets its label at the side like the rest
+    if(it.boss && i === items.length - 1) h += `<div class="lmap-lab mid" style="top:${y + 58}px">${lab}</div>`;
+    else h += `<div class="lmap-lab ${right ? 'l' : 'r'}" style="top:${y}px;${right ? `right:calc(${(100 - x).toFixed(1)}% + ${it.boss ? 60 : 50}px)` : `left:calc(${x.toFixed(1)}% + ${it.boss ? 60 : 50}px)`}">${lab}</div>`;
     if(i === at) {
       const side = right ? `left:calc(${x.toFixed(1)}% + 62px)` : `left:calc(${x.toFixed(1)}% - 62px)`;
       h += `<span class="lmap-tag" style="top:${y}px;${side}">انت هنا</span><div class="lmap-me" style="top:${y}px;${side}" aria-hidden="true">${avaFigure(kind === 'lessons' ? 'wave' : 'idle')}</div>`;
