@@ -13,7 +13,6 @@ function renderLessonsList() {
     const learnedText = `<span style="font-size:10px;font-weight:800;color:var(--text-tertiary)">${learnedW}/${totalW}</span>`;
     const iconBg = ACCENT_TINT[color] || '#f3f4f6', iconColor = color;
     html += `<div class="ls-cat-card${i === here ? ' here' : ''}" onclick="vibe(); openLesson(${i})" style="border-right-color:${color}">
-      ${i === here ? `<div class="ls-here${avaRound() ? ' round' : ''}" aria-hidden="true">${avaFigure('wave')}</div><span class="ls-here-tag">انت هنا</span>` : ''}
       <div class="ls-cat-ico" style="background:${iconBg}; font-size: 20px; font-weight: 900; color:${iconColor}">${i}</div>
       <div class="ls-cat-info">
         <div class="ls-cat-name">${title}</div>
@@ -47,7 +46,7 @@ function renderLessonsList() {
     </div>
     <div style="color:#8b5cf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
   </div>`;
-  container.innerHTML = html;
+  container.innerHTML = lessonMap(html, 'lessons');
 }
 function lessonCatsBack() {
   const t = _lessonBack;
@@ -130,7 +129,7 @@ function renderLessonCats() {
     </div>
     <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
   </div>`;
-  container.innerHTML = html;
+  container.innerHTML = lessonMap(html, 'lesson');
 }
 function renderLesson2Cats() {
   const container = document.getElementById('ls2-cats-container');
@@ -179,7 +178,7 @@ function renderLesson2Cats() {
     </div>
     <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
   </div>`;
-  container.innerHTML = html;
+  container.innerHTML = lessonMap(html, 'lesson');
 }
 function openCategory2(catKey) {
   currentCatSource = 'lesson2';
@@ -268,7 +267,7 @@ function lessonRenderCats(n) {
     <div class="ls-cat-info"><div class="ls-cat-name" style="color:#d97706">اختبر نفسك</div><div class="ls-cat-count">أسئلة من الكتاب — ${L.bookQuiz.length} سؤال</div><div class="ls-cat-prog"><div class="ls-cat-bar" style="background:var(--tint-orange)"><div class="ls-cat-bar-f" style="width:100%;background:#f59e0b;opacity:.3"></div></div></div></div>
     <div style="color:#f59e0b"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>
   </div>`;
-  document.getElementById(`ls${n}-cats-container`).innerHTML = html;
+  document.getElementById(`ls${n}-cats-container`).innerHTML = lessonMap(html, 'lesson');
 }
 // The lesson page to return to: German has a screen per lesson, the other courses share s-course-lesson
 function lessonScreenOf(n) { return COURSE.id === 'de' ? (n === 1 ? 's-lesson-cats' : `s-lesson${n}-cats`) : 's-course-lesson'; }

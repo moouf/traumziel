@@ -57,3 +57,53 @@ html[data-theme="dark"] .book-track{background:rgba(6,182,212,.12);color:#67e8f9
 /* Japanese/Turkish category icon: a short label in the category colour instead of a drawn icon */
 .cat-glyph{font-size:19px;font-weight:900;line-height:1;font-family:'Hiragino Sans','Yu Gothic','Noto Sans JP',system-ui,sans-serif}
 .cat-emoji{font-size:24px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+
+/* ══ Lessons as a map (lesson-map.js): stations on a winding road, the avatar at the one you are on ══ */
+.lmap{position:relative;flex-shrink:0;width:100%}
+.lmap-road{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.lmap-road path{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.lmap-way{stroke:var(--card-bg);stroke-width:30px}
+.lmap-way-dash{stroke:var(--border-tint);stroke-width:5px;stroke-dasharray:2 13}
+.lmap-walked{stroke:#c7d2fe;stroke-width:30px}
+html[data-theme="dark"] .lmap-walked{stroke:#3730a3}
+.lmap-walked-dash{stroke:#6366f1;stroke-width:5px;stroke-dasharray:2 13}
+html[data-theme="dark"] .lmap-walked-dash{stroke:#a5b4fc}
+/* A station: the outer ring is the progress, the disc inside is the button face */
+.lmap-node{position:absolute;z-index:1;width:84px;height:84px;margin:-42px 0 0 -42px;padding:0;border:0;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--card-bg) 0);box-shadow:0 10px 20px rgba(0,0,0,.12);transition:transform .15s ease;-webkit-tap-highlight-color:transparent}
+.lmap-node:active{transform:scale(.93)}
+.lmap-node:focus-visible{outline:3px solid #6366f1;outline-offset:3px}
+.lmap-in{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c);color:#fff;font-size:27px;font-weight:900;line-height:1;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.25)}
+.lmap-in svg{display:block}
+.lmap-node.todo .lmap-in{background:var(--card-soft);color:var(--text-tertiary);box-shadow:inset 0 -6px 0 rgba(0,0,0,.08)}
+.lmap-lesson .lmap-node{width:74px;height:74px;margin:-37px 0 0 -37px}
+.lmap-lesson .lmap-in{width:60px;height:60px;background:var(--bg);color:var(--text-primary);box-shadow:inset 0 -5px 0 rgba(0,0,0,.08)}
+.lmap-lesson .lmap-node.todo .lmap-in > *{opacity:.5;filter:grayscale(1)}
+.lmap-node.boss{width:100px;height:100px;margin:-50px 0 0 -50px;background:#fde68a}
+.lmap-node.boss .lmap-in{width:86px;height:86px;font-size:42px;background:linear-gradient(145deg,#fde047,#f59e0b);box-shadow:inset 0 -7px 0 rgba(180,83,9,.45),inset 0 3px 0 rgba(255,255,255,.4)}
+.lmap-tick{position:absolute;right:-2px;bottom:-2px;width:24px;height:24px;border-radius:50%;background:#22c55e;color:#fff;font-size:14px;font-weight:900;font-style:normal;display:flex;align-items:center;justify-content:center;border:2.5px solid var(--card-bg)}
+/* The label beside a station (.l = to the left of it, .r = to the right, .mid = under the last test) */
+.lmap-lab{position:absolute;z-index:1;margin-top:-30px;display:flex;direction:ltr}
+.lmap-lab.l{left:10px;justify-content:flex-end}
+.lmap-lab.r{right:10px;justify-content:flex-start}
+.lmap-lab.mid{left:0;right:0;margin-top:0;justify-content:center}
+.lmap-card{direction:rtl;text-align:right;min-width:104px;max-width:100%;padding:8px 12px;border-radius:16px;background:var(--card-bg);box-shadow:0 6px 16px rgba(99,102,241,.1);cursor:pointer}
+.lmap-lab.mid .lmap-card{text-align:center}
+.lmap-card b{display:block;font-size:14.5px;font-weight:900;line-height:1.35;color:var(--text-primary)}
+.lmap-card span{display:block;font-size:11.5px;font-weight:700;line-height:1.5;color:var(--text-secondary)}
+.lmap-bar{display:block;height:6px;margin-top:6px;border-radius:9px;background:var(--bg-tint);overflow:hidden}
+.lmap-bar u{display:block;height:100%;border-radius:9px}
+/* The avatar and its "you are here" tag */
+.lmap-me{position:absolute;z-index:3;width:56px;height:106px;margin:-66px 0 0 -28px;pointer-events:none;animation:lsBob 2.6s ease-in-out infinite}
+.lmap-me svg{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+.lmap-tag{position:absolute;z-index:3;margin-top:46px;transform:translateX(-50%);padding:3px 10px;border-radius:999px;background:#6366f1;color:#fff;font-size:11px;font-weight:900;white-space:nowrap;box-shadow:0 4px 10px rgba(99,102,241,.3)}
+.lmap-decor{position:absolute;font-size:26px;line-height:1;opacity:.85;pointer-events:none;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.lmap-sec{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.lmap-sec span{display:inline-block;padding:3px 12px;border-radius:999px;background:var(--card-bg);color:#6366f1;font-size:12px;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.05)}
+html[data-theme="dark"] .lmap-sec span{color:#a5b4fc}
+/* Summary at the top of a lesson's map (same gradient as the home card) */
+.lmap-hero{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:24px;color:#fff;background:linear-gradient(135deg,#6366f1 0%,#7c3aed 100%);box-shadow:0 12px 26px rgba(99,102,241,.25)}
+html[data-theme="dark"] .lmap-hero{background:linear-gradient(135deg,#4f46e5 0%,#6d28d9 100%);box-shadow:none}
+.lmap-ring{flex-shrink:0;width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.28) 0)}
+.lmap-ring b{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#5b4fe0;font-size:13px;font-weight:900;direction:ltr}
+.lmap-hero h4{margin:0;font-size:17px;font-weight:900;line-height:1.4}
+.lmap-hero p{margin:2px 0 0;font-size:12.5px;font-weight:700;opacity:.92}

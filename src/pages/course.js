@@ -48,7 +48,7 @@ function courseRenderLesson() {
     icon: COURSE_ICONS.reading, name: 'القراءة والاستماع', sub: L.readingSummary || `${L.reading.length} ${L.reading.length > 2 ? 'نصوص' : 'نص'}` });
   if(L.bookQuiz && L.bookQuiz.length) html += courseCard({ onclick: `bookQuizStart(${L.n})`, color: '#f59e0b', bg: 'var(--tint-orange)',
     icon: COURSE_ICONS.quiz, name: 'اختبر نفسك', sub: `${L.bookQuiz.length} سؤال على الدرس` });
-  document.getElementById('cl-cats').innerHTML = html;
+  document.getElementById('cl-cats').innerHTML = lessonMap(html, 'lesson');
   document.getElementById('bqc-title').textContent = `اختبر نفسك — ${L.title}`;
 }
 
