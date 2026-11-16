@@ -100,7 +100,8 @@ function lgSheet() {
       <div class="lg-meta"><span>📍 ${c.name}</span><span dir="ltr" class="lg-mono">${ll}</span><span>${km} كم من ${prev.name}</span></div></div></div>
     <div class="lg-bar"><i style="width:${it.pct}%;background:${it.color}"></i></div>
     <div class="lg-btns"><button type="button" class="lg-go" onclick="vibe(); ${lmEsc(it.on)}">${it.done ? 'ادخل وراجع' : 'ادخل الدرس'} <span class="lg-sub">${it.learned}/${it.total}</span></button>
-      ${i > 0 ? `<button type="button" class="lg-alt" onclick="vibe(); lgPick(${i - 1})" aria-label="الدرس اللي قبله">›</button>` : ''}${i < _lg.items.length - 1 ? `<button type="button" class="lg-alt" onclick="vibe(); lgPick(${i + 1})" aria-label="الدرس اللي بعده">‹</button>` : ''}</div>
+      </div>
+    <div class="lg-nav"><button type="button" class="lg-alt" onclick="vibe(); lgPick(${i - 1})" ${i > 0 ? '' : 'disabled'}>› الدرس اللي قبله</button><button type="button" class="lg-alt" onclick="vibe(); lgPick(${i + 1})" ${i < _lg.items.length - 1 ? '' : 'disabled'}>الدرس اللي بعده ‹</button></div>
     ${extras ? `<div class="lg-extras">${extras}</div>` : ''}`;
 }
 function lglobeMount() {
@@ -255,19 +256,20 @@ function lgWorld() { lgFly(lgCity(_lg.sel).ll, .95, 1400); }
 // ── Touch: drag turns the globe, two fingers or the wheel zoom, a tap on a pin selects that lesson ──
 function lgBind(cv) {
   const pts = new Map(); let downAt = null, moved = 0, pinch = 0;
-  cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); downAt = [e.clientX, e.clientY]; moved = 0; if(_lg.anim) { cancelAnimationFrame(_lg.anim.id); _lg.anim = null; _lg.plane = null; } });
+  cv.addEventListener('pointerdown', e => { try { cv.setPointerCapture(e.pointerId); } catch(err) {} pts.set(e.pointerId, [e.clientX, e.clientY]); downAt = [e.clientX, e.clientY]; moved = 0; if(_lg.anim) { cancelAnimationFrame(_lg.anim.id); _lg.anim = null; _lg.plane = null; } });
   cv.addEventListener('pointermove', e => {
     if(!pts.has(e.pointerId)) return;
     const last = pts.get(e.pointerId), dx = e.clientX - last[0], dy = e.clientY - last[1]; pts.set(e.pointerId, [e.clientX, e.clientY]);
     if(pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(pinch) _lg.zoom = Math.max(.9, Math.min(40, _lg.zoom * d / pinch)); pinch = d; moved = 99; return; }
-    moved += Math.abs(dx) + Math.abs(dy);
+    moved = Math.max(moved, downAt ? Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) : 99);
+    if(moved < 10) return; // still a tap, not a drag: do not turn the globe yet
     const k = 57.3 / (_lg.base * _lg.zoom);
     _lg.lon = ((_lg.lon - dx * k / Math.max(.2, Math.cos(_lg.lat * LM_RAD)) + 540) % 360) - 180;
     _lg.lat = Math.max(-80, Math.min(80, _lg.lat + dy * k));
   });
   const up = e => {
     pts.delete(e.pointerId); if(pts.size < 2) pinch = 0;
-    if(moved < 8 && downAt) { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 26;
+    if(moved < 10 && downAt) { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = -1, bd = 34;
       _lg.pins.forEach(q => { const d = Math.hypot(q.x - x, q.y - y); if(d < bd) { bd = d; best = q.i; } });
       if(best >= 0) { vibe(); lgPick(best); } }
     downAt = null;
@@ -284,7 +286,7 @@ function lcityHtml(items) {
   if(at < 0) at = items.findIndex(it => !it.tracked && !it.boss); // words all learned: next stop is grammar / reading
   if(at < 0) at = items.length - 1;
   _lc.items = items; _lc.at = at; _lc.key = 'city' + n; _lc.city = city[0];
-  const gap = 118, top = 70, H = top + (items.length - 1) * gap + 110;
+  const gap = 118, top = 124, H = top + (items.length - 1) * gap + 90;
   _lc.gap = gap; _lc.top = top; _lc.H = H;
   // the summary on top: words learned across the lesson's sections, and stations left
   const tracked = items.filter(it => it.tracked), total = tracked.reduce((s, it) => s + it.total, 0), learned = tracked.reduce((s, it) => s + it.learned, 0);
@@ -334,10 +336,11 @@ function lcWalk(box, from, to) {
   const tot = path.getTotalLength(), a = lcLenAt(path, from), b = lcLenAt(path, to), sc = path.closest('.ls-cats');
   path.style.strokeDasharray = tot;
   const set = L => { const p = path.getPointAtLength(L); wk.style.left = p.x + 'px'; wk.style.top = p.y + 'px'; path.style.strokeDashoffset = tot - L; };
-  const view = L => { if(!sc) return; const p = path.getPointAtLength(L), off = box.offsetTop; sc.scrollTop = Math.max(0, off + p.y - sc.clientHeight * .45); };
-  set(a); view(a);
-  if(a === b || LMAP_REDUCE) { set(b); view(b); return; }
+  const mid = path.getPointAtLength((a + b) / 2), off = box.offsetTop;
+  if(sc) sc.scrollTop = Math.max(0, off + mid.y - sc.clientHeight * .45);
+  set(a);
+  if(a === b || LMAP_REDUCE) { set(b); return; }
   const t0 = performance.now() + 450, dur = 1200 + 300 * (to - from);
-  const step = now => { if(!path.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / dur)), L = a + (b - a) * lmEase(k); set(L); view(L); if(k < 1) requestAnimationFrame(step); };
+  const step = now => { if(!path.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / dur)), L = a + (b - a) * lmEase(k); set(L); if(k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }

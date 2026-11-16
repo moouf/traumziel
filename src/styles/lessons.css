@@ -90,11 +90,13 @@ html[data-theme="dark"] .lg-kick{color:#a5b4fc}
 .lg-btns button{min-height:46px;border:0;border-radius:15px;font-family:inherit;font-weight:900;cursor:pointer}
 .lg-go{flex:1;background:#6366f1;color:#fff;font-size:15px;box-shadow:0 6px 16px rgba(99,102,241,.35)}
 .lg-sub{font-size:12px;opacity:.8;margin-inline-start:4px;direction:ltr;display:inline-block}
-.lg-alt{width:46px;background:var(--bg-tint);color:#6366f1;font-size:20px}
+.lg-nav{display:flex;gap:8px}
+.lg-alt{flex:1;min-height:38px;border:0;border-radius:12px;background:var(--bg-tint);color:#6366f1;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.lg-alt:disabled{opacity:.4;cursor:default}
 html[data-theme="dark"] .lg-alt{color:#a5b4fc}
 .lg-extras{display:flex;gap:8px;flex-wrap:wrap}
 .lg-chip{flex:1;min-height:38px;border:1.5px solid var(--border-tint);border-radius:12px;background:transparent;color:var(--text-primary);font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
-.lg-btns button:focus-visible,.lg-tools button:focus-visible,.lg-chip:focus-visible{outline:3px solid #6366f1;outline-offset:2px}
+.lg-alt:focus-visible,.lg-btns button:focus-visible,.lg-tools button:focus-visible,.lg-chip:focus-visible{outline:3px solid #6366f1;outline-offset:2px}
 /* inside a lesson */
 .lc-hero{flex-shrink:0;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#6366f1 0%,#7c3aed 100%);box-shadow:0 12px 26px rgba(99,102,241,.25)}
 html[data-theme="dark"] .lc-hero{background:linear-gradient(135deg,#4f46e5 0%,#6d28d9 100%);box-shadow:none}
@@ -121,7 +123,7 @@ html[data-theme="dark"] .lc-walked{stroke:#818cf8}
 .lc-st.now{width:44px;height:44px;margin:-22px 0 0 -22px;border-width:7px;box-shadow:0 0 0 8px var(--lg-halo),0 2px 6px rgba(0,0,0,.25)}
 .lc-st.end{width:50px;height:50px;margin:-25px 0 0 -25px;border-color:#f59e0b;background:#fffbeb;display:flex;align-items:center;justify-content:center;font-size:21px}
 .lc-st:focus-visible{outline:3px solid #6366f1;outline-offset:3px}
-.lc-sign{position:absolute;z-index:2;left:12px;margin-top:-28px;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:15px;background:var(--card-bg);box-shadow:0 5px 14px rgba(30,35,70,.14);cursor:pointer}
+.lc-sign{position:absolute;z-index:2;max-width:calc(100% - 112px);margin-top:-28px;display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:15px;background:var(--card-bg);box-shadow:0 5px 14px rgba(30,35,70,.14);cursor:pointer}
 .lc-sign.todo{opacity:.75}
 .lc-ico{flex-shrink:0;width:36px;height:36px;border-radius:11px;background:var(--bg);display:flex;align-items:center;justify-content:center}
 .lc-ico svg{width:20px;height:20px}
