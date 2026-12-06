@@ -1,6 +1,6 @@
 // Reading: dialogues with tap-to-translate words and read-aloud.
 
-var _rdW="",_rdTmr=null,_rdPlaying=false,_rdAllTokens=[],_rdActiveDlg=[],_rdDlgTitle="محادثة ١ — التحيات",_rdBackScreen='s-rd-menu';
+var _rdW="",_rdTmr=null,_rdRun=0,_rdPlaying=false,_rdAllTokens=[],_rdActiveDlg=[],_rdDlgTitle="محادثة ١ — التحيات",_rdBackScreen='s-rd-menu';
 function rdOpenDlg(n){
   _rdActiveDlg=(n===2)?_RD2:_RD;
   _rdDlgTitle=(n===2)?"محادثة ٢ — التعارف الرسمي":"محادثة ١ — التحيات";
@@ -95,16 +95,16 @@ function rdPlayFrom(startIdx){
   var pb=document.getElementById("rd-pause-btn");
   if(pb){pb.disabled=false;pb.style.opacity="1";}
   var allLines=rdGetAllLines();
-  var i=startIdx;
+  var i=startIdx, run=++_rdRun;
   function nxt(){
-    if(!_rdPlaying){return;}
+    if(!_rdPlaying||run!==_rdRun){return;}
     if(i>=allLines.length){rdStopPlay();return;}
     _rdPauseIdx=i;
     rdHighlightLine(i);
     window.speechSynthesis.cancel();
     var text=ttsClean(allLines[i].de);
     i++;
-    function done(){if(_rdPlaying)_rdTmr=setTimeout(nxt,400);}
+    function done(){if(_rdPlaying&&run===_rdRun)_rdTmr=setTimeout(nxt,400);}
     function viaDevice(){
       var u=new SpeechSynthesisUtterance(text);
       u.lang=COURSE.speechLang; u.rate=1.0; u.pitch=1.05;
@@ -151,7 +151,7 @@ function rdPauseToggle(){
   } else {
     // pause
     _rdPaused=true;
-    _rdPlaying=false;
+    _rdPlaying=false; _rdRun++;
     window.speechSynthesis.cancel();
     if(_rdTmr){clearTimeout(_rdTmr);_rdTmr=null;}
     if(pb)pb.textContent="▶";
@@ -159,7 +159,7 @@ function rdPauseToggle(){
   }
 }
 function rdStopPlay(){
-  _rdPlaying=false; _rdPaused=false; _rdPauseIdx=0;
+  _rdRun++; _rdPlaying=false; _rdPaused=false; _rdPauseIdx=0;
   window.speechSynthesis.cancel();
   if(_rdTmr){clearTimeout(_rdTmr);_rdTmr=null;}
   var pb=document.getElementById("rd-pause-btn");
@@ -182,3 +182,6 @@ document.addEventListener("click",function(e){
   }
   rdClosePop();
 });
+
+// Leaving the app (home button, back gesture, screen off) stops reading playback, so it never keeps going in the background
+document.addEventListener('visibilitychange',function(){if(document.hidden&&(_rdPlaying||_rdTmr))rdStopPlay();});

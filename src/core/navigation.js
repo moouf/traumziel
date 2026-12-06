@@ -15,6 +15,7 @@ function lessonRoute(id) {
 }
 function goTo(id) {
   if(window.inQuiz && id!=='s-quiz' && id!=='s-artikel-challenge') return;
+  if(id!=='s-rd' && typeof rdStopPlay==='function' && (_rdPlaying||_rdPaused||_rdTmr)) rdStopPlay();
   if(lessonRoute(id)) return;
   const _from = _curScreen; _curScreen = id;
   if(id !== _from) tzTrack('screen_view', Object.assign({ firebase_screen: id.replace(/^s-/, ''), firebase_screen_class: 'app' },
