@@ -28,7 +28,7 @@ const STATIC_FILES = ['manifest.webmanifest', 'privacy.html', '_headers'];
 /** ES modules, minified on their own (cloud.js imports firebase-config.js at runtime). */
 const MODULE_FILES = ['cloud.js', 'firebase-config.js'];
 /** Folders copied as they are. `audio` is optional (it is large and may be absent in a fresh clone). */
-const STATIC_DIRS = [{ name: 'icons', required: true }, { name: 'audio', required: false }];
+const STATIC_DIRS = [{ name: 'icons', required: true }, { name: 'fonts', required: true }, { name: 'audio', required: false }];
 /** Matches the local stylesheets and scripts that index.html loads during development. */
 const STYLE_TAG = /<link rel="stylesheet" href="(src\/[^"]+\.css)">\n?/g;
 const SCRIPT_TAG = /<script src="(src\/[^"]+\.js)"><\/script>\n?/g;
@@ -101,7 +101,8 @@ function buildIndex(version) {
   let html = read('index.html');
   if (!html.includes(VERSION_PLACEHOLDER)) throw new Error(`index.html: ${VERSION_PLACEHOLDER} placeholder missing`);
   html = minifyMarkup(html);
-  html = inlineSources(html, STYLE_TAG, minifyCss, css => `<style>${css}</style>`, '</style');
+  // fonts.css points at ../../fonts/ from src/styles; inlined into the page the files are at fonts/
+  html = inlineSources(html, STYLE_TAG, css => minifyCss(css).replaceAll('../../fonts/', 'fonts/'), css => `<style>${css}</style>`, '</style');
   // Split the script tags right after the course registry (see the header comment)
   const cut = html.indexOf(`<script src="${COURSE_REGISTRY}"></script>`);
   if (cut === -1) throw new Error(`index.html: ${COURSE_REGISTRY} tag missing`);
@@ -151,10 +152,14 @@ fs.mkdirSync(out, { recursive: true });
 
 write('index.html', buildIndex(version));
 const courseSizes = buildCourses();
+write('world.js', minifyScript(read('src/data/world.js'))); // lesson-map.js loads it on demand
 
 const serviceWorker = read('sw.js');
 if (!serviceWorker.includes(VERSION_PLACEHOLDER)) throw new Error(`sw.js: ${VERSION_PLACEHOLDER} placeholder missing`);
 // Switching language offline needs every built course in the service worker's install list
+for (const f of ['world.js', ...fs.readdirSync(path.join(root, 'fonts')).map(n => 'fonts/' + n)]) {
+  if (!serviceWorker.includes(`'${f}'`)) throw new Error(`sw.js: add '${f}' to FILES`);
+}
 for (const f of fs.readdirSync(path.join(out, 'courses'))) {
   if (!serviceWorker.includes(`'courses/${f}'`)) throw new Error(`sw.js: add 'courses/${f}' to FILES`);
 }

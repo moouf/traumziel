@@ -599,13 +599,42 @@ function bookQuizReset(n) {
   saveState();
   bookQuizRender(n);
 }
-// Called when a book-quiz score screen is shown (any lesson): analytics + the avatar's reaction
+// A finished quiz goes into the history once per attempt (the stats, the week chart and "recent sessions" read it);
+// showing the same score screen again does not add it twice. Returns true the first time.
+function quizLogOnce(key, answers, total, correct, type) {
+  const sig = JSON.stringify(answers || {}), k = progressKey('logged_' + key);
+  try { if(localStorage.getItem(k) === sig) return false; localStorage.setItem(k, sig); } catch(e) {}
+  hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: total, s: total ? Math.round(correct / total * 100) : 0, type, score: correct, total });
+  saveState();
+  return true;
+}
+// A wrong answer whose right answer (or question) is a word of the course sends that word to the mistakes review
+function quizMistakesToReview(quiz, answers, words) {
+  const norm = t => String(t || '').toLocaleLowerCase(COURSE.speechLang).replace(/[.!?؟،,…"'«»()\[\]]/g, '').replace(/\s+/g, ' ').trim();
+  const byText = new Map();
+  words.forEach(w => [w.de, w.ar, w.de && w.de.replace(/^(der|die|das)\s+/i, '')].forEach(t => { const n = norm(t); if(n && !byText.has(n)) byText.set(n, w); }));
+  let added = 0;
+  Object.entries(answers || {}).forEach(([i, a]) => {
+    const q = quiz[i], right = bqCorrectAnswer(quiz, i);
+    if(!q || a === right) return;
+    const w = byText.get(norm(right)) || byText.get(norm(q.de)) || byText.get(norm(q.q));
+    if(!w) return;
+    updateStats(w.de, false);
+    if(!revW.has(w.de)) { revW.add(w.de); lrnW.delete(w.de); added++; }
+  });
+  if(added) saveState();
+  return added;
+}
+// Called when a book-quiz score screen is shown (any lesson): history, mistakes, analytics, the avatar's reaction
 function bookQuizReport(lesson, quiz, answers) {
   try {
     const total = quiz.length;
     const correct = Object.entries(answers || {}).filter(([i, v]) => v === bqCorrectAnswer(quiz, i)).length;
     const pct = total ? Math.round(correct / total * 100) : 0;
-    tzTrack('book_quiz_complete', { lesson, score_pct: pct, questions: total });
+    if(quizLogOnce('bq' + lesson, answers, total, correct, 'book_quiz')) {
+      quizMistakesToReview(quiz, answers, (LESSONS[lesson - 1] || {}).words || []);
+      tzTrack('book_quiz_complete', { lesson, score_pct: pct, questions: total });
+    }
     buddyQuizEnd(pct);
   } catch(e) {}
 }

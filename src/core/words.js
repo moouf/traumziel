@@ -17,6 +17,8 @@ function getActiveCATS() { return activeLesson().cats; }
 function getAllCATS()     { return LESSONS.flatMap(l => l.cats); }
 /** How to read a word, for scripts that need it (Japanese kana and romaji): "せんせい · sensei", or "". */
 function wordReading(w) { return [w && w.rd, w && w.ro].filter(Boolean).join(' · '); }
+/** A kana card (Japanese alphabet): its reading is the answer, so quizzes do not show it. */
+function isKanaCard(w) { return !!w && /^(hira|kata)/.test(w.cat || ''); }
 /** Fills (or hides) a reading line under a word. */
 function showWordReading(id, w) {
   const el = document.getElementById(id);

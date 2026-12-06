@@ -59,7 +59,7 @@ function openLesson(num, from) {
   _lessonBack = (from === 's-profile' || from === 's-home') ? from : 's-lesson';
   if(_lessonBack !== 's-lesson') { const sc = document.querySelector('#' + from + ' .profbody, #' + from + ' .home-body'); _profScroll = sc ? sc.scrollTop : 0; }
   appState.currentLesson = num;
-  if(COURSE.id !== 'de') { courseOpenLesson(num); return; }
+  courseOpenLesson(num); return; // every course: the shared lesson screen
   if(num === 1) { currentCatSource='lesson1'; lastCatsScreen='s-lesson-cats'; goTo('s-lesson-cats'); }
   else if(num === 2) { currentCatSource='lesson2'; lastCatsScreen='s-lesson2-cats'; renderLesson2Cats(); goTo('s-lesson2-cats'); }
   else if(num === 3) { currentCatSource='lesson3'; lastCatsScreen='s-lesson3-cats'; renderLesson3Cats(); goTo('s-lesson3-cats'); }
@@ -270,7 +270,7 @@ function lessonRenderCats(n) {
   document.getElementById(`ls${n}-cats-container`).innerHTML = lessonMap(html, 'lesson');
 }
 // The lesson page to return to: German has a screen per lesson, the other courses share s-course-lesson
-function lessonScreenOf(n) { return COURSE.id === 'de' ? (n === 1 ? 's-lesson-cats' : `s-lesson${n}-cats`) : 's-course-lesson'; }
+function lessonScreenOf(n) { return 's-course-lesson'; }
 function lessonOpenCategory(n, catKey) {
   currentCatSource = 'lesson' + n;
   lastCatsScreen = lessonScreenOf(n);
@@ -282,7 +282,7 @@ function lessonStartArtikel(n) {
   startArtikelChallenge();
 }
 function lessonGrammarOpen(n, idx) {
-  const back = COURSE.id === 'de' ? `s-grammar${n}-list` : 's-course-list';
+  const back = 's-course-list';
   grCurrent = LESSONS[n - 1].grammar[idx];
   _grBackScreen = back;
   document.getElementById('gr-screen-title').textContent = grCurrent.title;
@@ -321,12 +321,13 @@ function lessonReadingOpen(n, textIdx) {
   const item = LESSONS[n - 1].reading[textIdx];
   if(!item) return;
   _rdActiveDlg = [item];
-  _rdDlgTitle = '📖 نص ' + item.scene + ' — ' + item.title;
-  _rdBackScreen = COURSE.id === 'de' ? `s-rd${n}-menu` : 's-course-list';
+  _rdDlgTitle = '📖 نص ' + item.scene + (item.title ? ' — ' + item.title : '');
+  _rdBackScreen = 's-course-list';
   rdOpen();
 }
 // Open a lesson page (used by the "next lesson" buttons)
 function goToLesson(n) {
+  courseOpenLesson(n); return;
   if(COURSE.id !== 'de') { courseOpenLesson(n); return; }
   currentCatSource = 'lesson' + n;
   appState.currentLesson = n;

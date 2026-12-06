@@ -107,7 +107,17 @@ function lgSheet() {
     <div class="lg-nav"><button type="button" class="lg-alt" onclick="vibe(); lgPick(${i - 1})" ${i > 0 ? '' : 'disabled'}>${LMAP_ARROW_PREV}<span>الدرس اللي قبله</span></button><button type="button" class="lg-alt" onclick="vibe(); lgPick(${i + 1})" ${i < _lg.items.length - 1 ? '' : 'disabled'}><span>الدرس اللي بعده</span>${LMAP_ARROW_NEXT}</button></div>
     ${extras ? `<div class="lg-extras">${extras}</div>` : ''}`;
 }
+// The world outlines (src/data/world.js, ~90 KB) load the first time the globe is shown, not with the app
+let _lgWorld = null;
+function lgLoadWorld() {
+  if(typeof LMAP_WORLD !== 'undefined') return Promise.resolve();
+  if(_lgWorld) return _lgWorld;
+  const bundled = !/^__/.test(window.APP_VERSION || '__');
+  _lgWorld = new Promise(res => { const s = document.createElement('script'); s.src = bundled ? `world.js?v=${encodeURIComponent(window.APP_VERSION)}` : 'src/data/world.js'; s.onload = res; s.onerror = () => { _lgWorld = null; res(); }; document.head.appendChild(s); });
+  return _lgWorld;
+}
 function lglobeMount() {
+  lgLoadWorld();
   const cv = document.getElementById('lg-cv'); if(!cv || cv === _lg.cv) return;
   _lg.cv = cv; _lg.ctx = cv.getContext('2d');
   // Where we were last time: if you have moved on since, the camera starts at the old lesson and flies to the new one
@@ -159,9 +169,10 @@ function lgDraw() {
   // countries: the ones of this course highlighted
   const iso = LMAP_ISO[COURSE.id] || [], land = lmCss('--lg-land'), focus = lmCss('--lg-focus');
   c.lineWidth = .6; c.strokeStyle = lmCss('--lg-edge');
-  for(const [id, pts] of LMAP_WORLD) { c.fillStyle = iso.includes(id) ? focus : land; if(lgRing(c, pts)) { c.fill(); c.stroke(); } }
+  const WORLD = typeof LMAP_WORLD !== 'undefined' ? LMAP_WORLD : []; // empty until world.js has loaded
+  for(const [id, pts] of WORLD) { c.fillStyle = iso.includes(id) ? focus : land; if(lgRing(c, pts)) { c.fill(); c.stroke(); } }
   c.lineWidth = 1.4; c.strokeStyle = lmCss('--lg-focus-edge');
-  for(const [id, pts] of LMAP_WORLD) if(iso.includes(id) && lgRing(c, pts)) c.stroke();
+  for(const [id, pts] of WORLD) if(iso.includes(id) && lgRing(c, pts)) c.stroke();
   // the route: Cairo → lesson 1 → …; the travelled part solid
   const route = [[LMAP_HOME[1], LMAP_HOME[2]], ..._lg.items.map((_, i) => lgCity(i).ll)];
   c.lineCap = 'round';

@@ -45,6 +45,7 @@ function _runSpeech(targetDe, onSuccess, onFail) {
     resultFired = true;
     clearTimeout(timeout);
     const transcripts = Array.from(e.results[0]).map(a => speechNorm(a.transcript)).filter(t => t.length > 0);
+    if (!transcripts.length) { onFail('no-result'); return; }
     // The word as written, and for Japanese also its kana reading (the recogniser may answer in either)
     const w = fullWordPool().find(x => x.de === targetDe);
     const targets = [targetDe, w && w.rd].filter(Boolean).map(speechNorm).filter(t => t.length > 0);

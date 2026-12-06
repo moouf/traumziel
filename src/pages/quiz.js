@@ -150,12 +150,12 @@ function checkSpellAnswer(answer) {
   if(isCorrect) {
     playSfx('cor'); vibe(30);
     qs++; xp+=15; sessionXP+=15; updateXPUI();
-    if(fb){ fb.style.color='var(--ok-text)'; fb.textContent=sh(msgs)[0]+' +15 XP ⚡'; }
+    quizFeedback(fb, true, sh(msgs)[0] + ' +15 XP ⚡');
     updateStats(w.de, true);
     if(!qBad.some(x=>x.de===w.de)){ if(!lrnW.has(w.de)) sessionNewLearned++; lrnW.add(w.de); revW.delete(w.de); }
   } else {
     playSfx('wrg'); vibe([30,50,30]);
-    if(fb){ fb.style.color='var(--bad-text)'; fb.textContent=`الصح: ${correct}`; }
+    quizFeedback(fb, false, `❌ الصح: <bdi dir="ltr">${correct}</bdi>`);
     updateStats(w.de, false);
     const obj=findQuizWord(w.de);
     if(obj&&!qBad.some(x=>x.de===w.de)) qBad.push(obj);
@@ -165,7 +165,7 @@ function checkSpellAnswer(answer) {
   }
   saveState();
   qi++;
-  setTimeout(renderQ, 2000);
+  quizShowNext();
 }
 function tapSpellTile(idx) {
   if(tileHistory.includes(idx)) return;
@@ -255,7 +255,7 @@ function renderQ() {
     <div style="background:var(--card-bg);border-radius:24px;padding:22px 20px 16px;text-align:center;box-shadow:0 12px 35px rgba(99,102,241,0.1);border-top:4px solid #6366f1">
       <div style="font-size:11px;font-weight:800;color:#6366f1;background:var(--bg-tint);display:inline-block;padding:4px 12px;border-radius:100px;margin-bottom:12px">🔤 ما معنى هذه الكلمة؟</div>
       <div style="font-size:32px;font-weight:900;color:var(--text-primary);direction:ltr;line-height:1.3;letter-spacing:.5px">${w.de}</div>
-      ${wordReading(w) ? `<div class="word-rd q-rd" dir="ltr">${wordReading(w)}</div>` : ''}
+      ${wordReading(w) && !isKanaCard(w) ? `<div class="word-rd q-rd" dir="ltr">${wordReading(w)}</div>` : ''}
       ${imgHtml}
       <button type="button" class="slowbtn" style="margin-top:10px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spkWord(window._qWord))">🐢 اسمعها أبطأ</button>
     </div>
@@ -289,14 +289,14 @@ function fillResultBtns() {
   const btnBackCat= _btn('btn-sec',  'ارجع للقسم ده 📖',         `openCategory('${currentCatKey}');goTo('s-catdetail')`);
   const lessonLabel = isLesson1 ? 'الأول' : isLesson2 ? 'الثاني' : isLesson3 ? 'الثالث' : isLesson4 ? 'الرابع' : isLesson5 ? 'الخامس' : isLesson6 ? 'السادس' : isLesson7 ? 'السابع' : isLesson8 ? 'الثامن' : isLesson9 ? 'التاسع' : isLesson10 ? 'العاشر' : isLesson11 ? 'الحادي عشر' : currentCatSource==='lesson12' ? 'الثاني عشر' : '';
   // Courses on the shared lesson screen (Turkish, Japanese): back to the lesson, then on to the next one
-  const nonDe = COURSE.id !== 'de';
+  const nonDe = true; // every course uses the shared lesson screen now
   const lessonN = parseInt(String(currentCatSource || '').replace(/\D/g, ''), 10) || 0;
   const btnBackLesson = nonDe
     ? _btn('btn-sec', 'الرجوع للدرس 📚', lessonN ? `courseOpenLesson(${lessonN})` : "goTo('s-lesson')")
     : _btn('btn-sec', `الرجوع للدرس ${lessonLabel} 📚`, `goTo('${lastCatsScreen}')`);
   const btnNextLessonC = lessonN && lessonN < LESSONS.length
     ? _btn('btn-pri', `${LESSONS[lessonN].title} — ${LESSONS[lessonN].topic} ▶️`, `courseOpenLesson(${lessonN + 1})`)
-    : _btn('btn-pri', 'كل الدروس 📚', "goTo('s-lesson')");
+    : FINAL_EXAM.length ? _btn('btn-pri', 'امتحان تحديد المستوى 🎓', "goTo('s-final-exam-intro')") : _btn('btn-pri', 'كل الدروس 📚', "goTo('s-lesson')");
   const btnNextCat = nextCat ? _btn('btn-pri', `${nextCat.name} ▶`, 'goToNextCat()') : null;
   const btnLesson2 = _btn('btn-pri', 'الدرس التالي (٢) ▶️', 'goToLesson2()');
   const btnLesson3 = _btn('btn-pri', 'الدرس التالي (٣) ▶️', 'goToLesson3()');
@@ -357,14 +357,14 @@ window._ansQ = (btn,ch,cor,de) => {
   if(ch===cor){
     playSfx('cor');vibe(30);btn.classList.add('flash-green');
     qs++;xp+=10;sessionXP+=10;updateXPUI();showFloatingXP(btn);
-    qfb.style.color='var(--ok-text)';qfb.textContent=sh(msgs)[0];
+    quizFeedback(qfb, true, sh(msgs)[0]);
     updateStats(de,true);
     if(!qBad.some(x=>x.de===de)){if(!lrnW.has(de))sessionNewLearned++;lrnW.add(de);revW.delete(de);}
   } else {
     playSfx('wrg');vibe([30,50,30]);btn.classList.add('shake','wrg');
     appState.hasMistakes=true;
     document.querySelectorAll('.qo').forEach(b=>{if(b.textContent.trim()===cor.trim())b.classList.add('flash-green');});
-    qfb.style.color='var(--bad-text)';qfb.textContent='❌ الصح: '+cor;
+    quizFeedback(qfb, false, '❌ الصح: ' + cor);
     updateStats(de,false);
     const obj=findQuizWord(de);
     if(obj&&!qBad.some(x=>x.de===de))qBad.push(obj);
@@ -372,10 +372,19 @@ window._ansQ = (btn,ch,cor,de) => {
     revW.add(de);lrnW.delete(de);
     if(obj&&!quizInserted.has(de)){quizInserted.add(de);const at=qi+2+Math.floor(Math.random()*2);quizW.splice(at,0,obj);}
   }
-  saveState();qi++;setTimeout(renderQ,1500);
+  saveState();qi++;quizShowNext();
 };
 window.ansQ=function(b,c,cor,de){ window._ansQ&&window._ansQ(b,c,cor,de); };
 // ── Cat quiz SPEAK type ──
+// After an answer: the same "next" button for every kind of question (it used to move on by itself after 1.5–2 s)
+function quizShowNext() {
+  const qb = document.getElementById('qbody');
+  if(!qb || qb.querySelector('.q-next')) return;
+  qb.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-pri q-next" id="q-next-btn" onclick="vibe(); renderQ()">${qi >= quizW.length ? 'عرض النتيجة 🏆' : 'التالي 🚀'}</button>`);
+  const b = document.getElementById('q-next-btn'); if(b) try { b.focus({ preventScroll: true }); } catch(e) {}
+}
+// The feedback box looks the same in every quiz (the lesson quiz's green / red box)
+function quizFeedback(el, ok, html) { if(!el) return; el.className = (el.id === 'qfb' ? 'qfb' : 'spell-fb') + ' bq-feedback ' + (ok ? 'bq-fb-cor' : 'bq-fb-wrg'); el.style.color = ''; el.innerHTML = html; }
 function renderSpeakQInQuiz(w) {
   const qb = document.getElementById('qbody');
   document.getElementById('qprog').style.width = Math.round((qi + 1) / quizW.length * 100) + '%';
@@ -395,7 +404,7 @@ function renderSpeakQInQuiz(w) {
         ${MIC_ICON} اضغط وتكلم 🎤
       </button>
       <div id="quiz-speak-status" style="font-size:13px;color:var(--text-secondary);font-weight:700;min-height:20px;text-align:center"></div>
-      <button class="btn btn-sec" style="max-width:180px;font-size:13px;padding:10px;min-height:0" onclick="vibe();skipQuizSpeak()">تخطي ⏭️</button>
+      <button type="button" class="btn btn-sec speak-skip" style="max-width:180px;font-size:13px;padding:10px;min-height:0" onclick="vibe();skipQuizSpeak()">تخطي ⏭️</button>
     </div>
     <div id="quiz-speak-fallback"></div>
     <div class="spell-fb" id="spell-fb"></div>`;
@@ -429,6 +438,11 @@ function startQuizSpeak(targetDe, targetAr) {
     },
     (errCode) => {
       _setMicBtnRecording(btn, false);
+      // nothing heard: not an answer. Let them try again (or skip); self-check only when the mic cannot work at all
+      if (['timeout', 'nomatch', 'no-result', 'no-speech', 'aborted'].includes(errCode)) {
+        if (status) status.textContent = '🔇 ما سمعتش حاجة — دوس على المايك وجرّب تاني، أو تخطّى';
+        return;
+      }
       const msgs = {
         'not-allowed': '🚫 مش مسموح بالمايك — اسمح للمتصفح',
         'audio-capture': '🎙️ مفيش مايك متاح',
@@ -450,12 +464,12 @@ function _completeQuizSpeak(isCorrect, targetDe, targetAr, said) {
   const fb = document.getElementById('spell-fb');
   if (isCorrect) {
     playSfx('cor'); vibe(30); qs++; xp += 15; sessionXP += 15; updateXPUI();
-    if (fb) { fb.style.color = 'var(--ok-text)'; fb.innerHTML = `✅ ممتاز! قلت: "${said}" +15 XP ⚡`; }
+    quizFeedback(fb, true, `✅ ممتاز! قلت: "${said}" +15 XP ⚡`);
     updateStats(targetDe, true);
     if (!qBad.some(x => x.de === targetDe)) { if (!lrnW.has(targetDe)) sessionNewLearned++; lrnW.add(targetDe); revW.delete(targetDe); }
   } else {
     playSfx('wrg'); vibe([30, 50, 30]);
-    if (fb) { fb.style.color = 'var(--bad-text)'; fb.innerHTML = `❌ قلت: "${said}"<br><span style="direction:ltr">الصح: ${targetDe}</span>`; }
+    quizFeedback(fb, false, `❌ قلت: "${said}"<br><span style="direction:ltr">الصح: ${targetDe}</span>`);
     updateStats(targetDe, false);
     const obj = findQuizWord(targetDe);
     if (obj && !qBad.some(x => x.de === targetDe)) qBad.push(obj);
@@ -463,5 +477,7 @@ function _completeQuizSpeak(isCorrect, targetDe, targetAr, said) {
     revW.add(targetDe); lrnW.delete(targetDe);
     if (obj && !quizInserted.has(targetDe)) { quizInserted.add(targetDe); const at = qi + 2 + Math.floor(Math.random() * 2); quizW.splice(at, 0, obj); }
   }
-  saveState(); qi++; setTimeout(renderQ, 2200);
+  saveState(); qi++;
+  document.querySelectorAll('#quiz-speak-btn, #quiz-speak-fallback button, .speak-skip').forEach(b => { b.disabled = true; });
+  quizShowNext();
 }

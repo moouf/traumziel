@@ -24,6 +24,15 @@ const AVM_TABS = [
   ['shoes', 'الجزمة', AVA_SHOE_COLORS], ['bg', 'الخلفية', AVA_BGS]
 ];
 const AVM_FACE_PARTS = ['eyes', 'eyeC', 'brows', 'nose', 'mouth', 'glasses']; // shown zoomed in on the face
+// What a screen reader says for each colour swatch (they were all just "color")
+const AVM_COLOR_NAMES = {
+  '#fbd9c0': 'فاتح جداً', '#f6c8a6': 'فاتح', '#ecb48c': 'قمحي فاتح', '#d9a27a': 'قمحي', '#b87a50': 'أسمر فاتح', '#8f5a3a': 'أسمر', '#6a3f27': 'أسمر غامق',
+  '#141010': 'أسود', '#3b2a20': 'بني غامق', '#6b4423': 'بني', '#9a6534': 'بني فاتح', '#d8a85a': 'أشقر', '#b5532a': 'أحمر نحاسي', '#9ca3af': 'رمادي', '#be185d': 'وردي غامق',
+  '#3b2314': 'بني غامق', '#b5793a': 'عسلي', '#3d7a5c': 'أخضر', '#3f7fbf': 'أزرق', '#6b7280': 'رمادي',
+  '#6366f1': 'بنفسجي', '#ec4899': 'وردي', '#ef4444': 'أحمر', '#f59e0b': 'برتقالي', '#10b981': 'أخضر', '#0ea5e9': 'سماوي', '#7f1d3a': 'نبيتي', '#1f2937': 'كحلي غامق', '#ffffff': 'أبيض', '#a16207': 'بني ذهبي', '#f472b6': 'بمبي', '#7c4a2a': 'بني',
+  '#c4b5fd': 'بنفسجي فاتح', '#f9a8d4': 'وردي فاتح', '#beb7fe': 'لافندر', '#fcd34d': 'أصفر', '#fca5a5': 'أحمر فاتح', '#99e6cf': 'نعناعي', '#f6a530': 'برتقالي', '#93c5fd': 'أزرق فاتح', '#d1d5db': 'رمادي فاتح',
+};
+function avmColorName(k, col, i) { const tab = (AVM_TABS.find(x => x[0] === k) || [])[1] || 'لون'; return `${tab}: ${AVM_COLOR_NAMES[col.toLowerCase()] || 'لون ' + (i + 1)}`; }
 let _avm = null;
 function avmTabs() { // Hide what does not apply: hair under a hijab, head-covering colour with nothing to colour, bottoms under a long robe
   const c = _avm.cfg;
@@ -47,7 +56,7 @@ function avmRender(pose) {
   const t = AVM_TABS.find(x => x[0] === _avm.tab), k = t[0], box = document.getElementById('avm-opts');
   box.className = 'avm-opts' + (t[2] ? ' sw' : '');
   box.innerHTML = t[2]
-    ? t[2].map(col => `<button type="button" class="avm-sw${c[k] === col ? ' on' : ''}" style="background:${col}" aria-label="لون" onclick="vibe(10); avmSet('${k}', '${col}')"></button>`).join('')
+    ? t[2].map((col, ci) => `<button type="button" class="avm-sw${c[k] === col ? ' on' : ''}" style="background:${col}" aria-label="${avmColorName(k, col, ci)}" aria-pressed="${c[k] === col}" onclick="vibe(10); avmSet('${k}', '${col}')"></button>`).join('')
     : AVA_OPTS[k].map(([id, label]) => {
       const cc = Object.assign({}, c, { [k]: id }), mode = k === 'top' || k === 'bottom' ? 'outfit' : AVM_FACE_PARTS.includes(k) ? 'face' : 'head';
       return `<button type="button" class="avm-op${c[k] === id ? ' on' : ''}${mode === 'outfit' ? ' tall' : ''}" onclick="vibe(10); avmSet('${k}', '${id}')"><span style="background:${avaBg(cc)}">${avaDraw(cc, { mode })}</span><b>${label}</b></button>`;

@@ -14,7 +14,7 @@ function renderFinalExam() {
 }
 const FE_SKILL_LABELS = {
   wortschatz:"المفردات 📚", grammatik:"القواعد 📘", lesen:"القراءة 📖",
-  hoeren:"الاستماع 🎧", sprechen:"التحدث 🗣️", schreiben:"الكتابة ✍️"
+  hoeren:"الاستماع 🎧", sprechen:"مواقف الكلام (اختار الرد) 🗣️", schreiben:"الكتابة (اختار الصيغة الصح) ✍️"
 };
 function renderFeStep(idx) {
   const total = FINAL_EXAM.length;
@@ -84,7 +84,10 @@ function showFeResult() {
   const correctTotal = Object.values(bySkill).reduce((s,v)=>s+v.correct,0);
   const pct = Math.round(correctTotal / total * 100);
   const passed = pct >= 60;
-  tzTrack('final_exam_complete', { score_pct: pct, passed: passed ? 1 : 0 });
+  if(quizLogOnce('fe', feAnswered, total, correctTotal, 'final_exam')) {
+    quizMistakesToReview(FINAL_EXAM, feAnswered, lessonWordPool());
+    tzTrack('final_exam_complete', { score_pct: pct, passed: passed ? 1 : 0 });
+  }
 
   let verdict, verdictColor, verdictIcon;
   if(pct >= 85) { verdict = 'ممتاز! مستواك قوي جداً 🌟'; verdictColor = 'var(--ok-text)'; verdictIcon = '🏆'; }
@@ -115,8 +118,16 @@ function showFeResult() {
     </div>`;
   }).join('');
 
+  const FE_ADVICE = {
+    wortschatz: 'راجع كلماتك من تبويب «المراجعة»، وأخطاء الامتحان اتضافت هناك',
+    grammatik: 'اقرا «القواعد» في كل درس وحل أسئلتها' + (COURSE.features.articles ? '، وجرّب Artikel Challenge للـ der / die / das' : ''),
+    lesen: 'اقرا نصوص «القراءة والاستماع» في الدروس واضغط على أي كلمة مش فاهمها',
+    hoeren: 'اسمع الحوارات في «القراءة والاستماع» من غير ما تبص على الكلام الأول',
+    sprechen: 'اختار الرد المناسب في مواقف الكلام: راجع التعبيرات في كل درس وجرّب «قول الكلمة» في اختبارات الأقسام',
+    schreiben: 'اختيار الصيغة الصحيحة في الكتابة: حل أسئلة «هجّي الكلمة» في اختبارات الأقسام',
+  };
   const recommendHtml = (weakest && weakest.pct < 100) ? `<div class="gr-note" style="margin-top:14px">
-    💡 أكتر مهارة محتاجة شغل: <b>${FE_SKILL_LABELS[weakest.skill]}</b> — راجع الدروس اللي فيها الموضوع ده وجرب الـ Artikel Challenge واختبارات الكتاب تاني.
+    💡 أكتر مهارة محتاجة شغل: <b>${FE_SKILL_LABELS[weakest.skill]}</b> — ${FE_ADVICE[weakest.skill] || 'راجع الدروس اللي فيها الموضوع ده'}.
   </div>` : '';
 
   document.getElementById('fe-body').innerHTML = `<div class="bq-score-box fade-up">

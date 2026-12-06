@@ -4,7 +4,7 @@
 const PD_SESSION_TYPES = {
   wrong:['🔁','مراجعة الأخطاء'], learned_sel:['📚','مراجعة كلمات'], cat_quiz:['📝','اختبار قسم'],
   artikel:['🎯','تحدي الأدوات'], artikel_challenge:['🎯','تحدي الأدوات'], new:['✏️','اختبار كلمات'],
-  avatar_review:['💬','مراجعة مع الأفتار']
+  avatar_review:['💬','مراجعة مع الأفتار'], book_quiz:['📖','اختبر نفسك'], final_exam:['🎓','امتحان تحديد المستوى']
 };
 function _pdDayKey(d) { return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(); }
 function _pdQs(n) { return n===1 ? 'سؤال واحد' : n===2 ? 'سؤالين' : (n>=3&&n<=10) ? n+' أسئلة' : n+' سؤال'; }
@@ -82,5 +82,5 @@ function renderProf() {
     if(ok) done++;
     return `<button class="pd-les${ok ? ' done' : ''}" onclick="vibe(); openLesson(${i + 1}, 's-profile')"><div class="pd-les-top"><span class="pd-les-n">الدرس ${i + 1}</span><span class="pd-les-pct">${ok ? '✓ ' : ''}${p}%</span></div><div class="pd-les-t">${title}</div><div class="pd-les-bar"><i style="width:${p}%;background:${ok ? '#22c55e' : color}"></i></div></button>`;
   }).join('');
-  $('pd-lessons-done').textContent = done + ' / 12 خلصتها';
+  $('pd-lessons-done').textContent = done + ' / ' + LESSONS.length + ' خلصتها';
 }

@@ -11,6 +11,10 @@ const FILES = [
   'icons/favicon.svg', 'icons/apple-touch-icon.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png',
   // Every course's data, so switching language works offline too (index.html asks for courses/<id>.js?v=…)
   'courses/de.js', 'courses/tr.js', 'courses/ja.js',
+  // each course's list of recorded sounds: without it no recording plays offline
+  'audio/index.json', 'audio/tr/index.json', 'audio/ja/index.json',
+  // fonts and the lessons globe's world map: loaded as files, kept for offline
+  'world.js', 'fonts/thmanyah-sans-400.woff2', 'fonts/thmanyah-sans-500.woff2', 'fonts/thmanyah-sans-700.woff2', 'fonts/thmanyah-sans-900.woff2', 'fonts/thmanyah-display-400.woff2', 'fonts/thmanyah-display-700.woff2', 'fonts/thmanyah-display-900.woff2', 'fonts/tz-ruqaa-700.woff2',
 ];
 const AUDIO_CACHE = 'tz-audio';     // Clips never change: a cache of their own that is not cleared with each release
 const SLOW_NET_MS = 3500; // after this, open from the saved copy instead of making the user wait

@@ -5,8 +5,17 @@ window.onpopstate = function() { if(window.inQuiz) history.pushState(null,"",loc
 // NAVIGATION
 // ────────────────────────────────────────────
 var _curScreen = null;
+// The old German screens per lesson (lesson page, grammar list, reading menu) are replaced by the shared ones
+function lessonRoute(id) {
+  let m = /^s-lesson(\d*)-cats$/.exec(id);
+  if(m) { courseOpenLesson(+(m[1] || 1)); return true; }
+  m = /^s-(grammar|rd)(\d*)-(list|menu)$/.exec(id);
+  if(m && (m[1] === 'grammar') === (m[3] === 'list')) { _courseLesson = +(m[2] || 1); appState.currentLesson = _courseLesson; _courseListKind = m[1] === 'rd' ? 'reading' : 'grammar'; goTo('s-course-list'); return true; }
+  return false;
+}
 function goTo(id) {
   if(window.inQuiz && id!=='s-quiz' && id!=='s-artikel-challenge') return;
+  if(lessonRoute(id)) return;
   const _from = _curScreen; _curScreen = id;
   if(id !== _from) tzTrack('screen_view', Object.assign({ firebase_screen: id.replace(/^s-/, ''), firebase_screen_class: 'app' },
     id === 's-catdetail' ? { category: String(currentCatKey || ''), lesson_source: String(currentCatSource || '') } : {}));
@@ -24,7 +33,7 @@ function goTo(id) {
   if(id==='s-home'){refreshHome();document.querySelectorAll('#main-nav .bi')[0].classList.add('on');}
   if(id==='s-browse'){renderBrowse();document.querySelectorAll('#main-nav .bi')[1].classList.add('on');}
   if(id==='s-review'){renderRevTab();document.querySelectorAll('#main-nav .bi')[2].classList.add('on');}
-  if(id==='s-profile'){renderProf();document.getElementById('snd-lbl').textContent=soundEnabled?'مفعل':'مغلق';document.getElementById('snd-lbl').style.color=soundEnabled?'var(--ok-text)':'var(--bad-text)';document.querySelectorAll('#main-nav .bi')[4].classList.add('on');}
+  if(id==='s-profile'){renderProf();oaPaint();document.getElementById('snd-lbl').textContent=soundEnabled?'مفعل':'مغلق';document.getElementById('snd-lbl').style.color=soundEnabled?'var(--ok-text)':'var(--bad-text)';document.querySelectorAll('#main-nav .bi')[4].classList.add('on');}
   if(id==='s-compete'){cpRender();document.querySelectorAll('#main-nav .bi')[3].classList.add('on');}
   
   if(id==='s-lesson') renderLessonsList();
@@ -82,7 +91,7 @@ document.addEventListener('keydown', function(e) {
     return;
   }
   if(e.key === 'Enter') {
-    const nexts = [...sc.querySelectorAll('#art-next-btn, [id$="-next-btn"], #gr-quiz-body .btn-pri')].filter(vis);
+    const nexts = [...sc.querySelectorAll('#art-next-btn, [id$="-next-btn"], #gr-quiz-body .btn-pri, .q-next')].filter(vis);
     if(nexts.length) { e.preventDefault(); nexts[nexts.length - 1].click(); }
   }
 });

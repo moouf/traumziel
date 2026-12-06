@@ -27,6 +27,7 @@ function courseCard({ onclick, color, bg, icon, name, sub, pct, count }) {
 function courseOpenLesson(n) {
   _courseLesson = n;
   appState.currentLesson = n; // the lesson's city map and the avatar's place depend on it
+  oaPrefetchLesson(n);
   currentCatSource = 'lesson' + n;
   lastCatsScreen = 's-course-lesson';
   try { localStorage.setItem(progressKey('last_lesson'), n); } catch(e) {}
@@ -47,7 +48,12 @@ function courseRenderLesson() {
     icon: COURSE_ICONS.grammar, name: 'القواعد', sub: L.grammarSummary || `${L.grammar.length} ${L.grammar.length > 2 ? 'قواعد' : 'قاعدة'}` });
   if(L.reading && L.reading.length) html += courseCard({ onclick: "courseShowList('reading')", color: '#06b6d4', bg: '#ecfeff',
     icon: COURSE_ICONS.reading, name: 'القراءة والاستماع', sub: L.readingSummary || `${L.reading.length} ${L.reading.length > 2 ? 'نصوص' : 'نص'}` });
-  if(L.bookQuiz && L.bookQuiz.length) html += courseCard({ onclick: `bookQuizStart(${L.n})`, color: '#f59e0b', bg: 'var(--tint-orange)',
+  if(COURSE.features.articles) html += courseCard({ onclick: `lessonStartArtikel(${L.n})`, color: '#8b5cf6', bg: '#f3e8ff',
+    icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+    name: 'Artikel Challenge', sub: 'اختبار ذكي — der / die / das' });
+  // German lessons 1 and 2 keep their own quiz screens (they have spelling and speaking questions)
+  const bqOpen = COURSE.id === 'de' && L.n === 1 ? "goTo('s-bookquiz')" : COURSE.id === 'de' && L.n === 2 ? 'startBookQuiz2()' : `bookQuizStart(${L.n})`;
+  if(L.bookQuiz && L.bookQuiz.length) html += courseCard({ onclick: bqOpen, color: '#f59e0b', bg: 'var(--tint-orange)',
     icon: COURSE_ICONS.quiz, name: 'اختبر نفسك', sub: `${L.bookQuiz.length} سؤال على الدرس` });
   document.getElementById('cl-cats').innerHTML = lessonMap(html, 'lesson');
   document.getElementById('bqc-title').textContent = `اختبر نفسك — ${L.title}`;
@@ -67,7 +73,7 @@ function courseRenderList() {
   const items = (reading ? L.reading : L.grammar) || [];
   document.getElementById('clist-body').innerHTML = items.map((item, i) => reading
     ? courseCard({ onclick: `lessonReadingOpen(${L.n},${i})`, color: '#06b6d4', bg: '#ecfeff', icon: COURSE_ICONS.reading,
-        name: `${item.scene ? item.scene + ' — ' : ''}${item.title}`, sub: item.sub || (item.audio ? '🔊 فيه تسجيل من الكتاب' : `${item.lines.length} سطر`) })
+        name: item.title ? `${item.scene ? item.scene + ' — ' : ''}${item.title}` : `مشهد ${item.scene}`, sub: item.sub || (item.audio ? '🔊 فيه تسجيل من الكتاب' : `${item.lines.length} سطر`) })
     : courseCard({ onclick: `lessonGrammarOpen(${L.n},${i})`, color: 'var(--text-primary)', bg: 'var(--card-soft)', icon: COURSE_ICONS.grammar,
         name: item.title, sub: item.sub || `${item.sections.length} ${item.sections.length > 2 ? 'أجزاء' : 'جزء'}` })
   ).join('');
@@ -88,13 +94,17 @@ function playBookTrack(file, btn) {
   stopBookTrack();
   if(playing) return; // a second tap stops it
   try { window.speechSynthesis.cancel(); } catch(e) {}
-  const a = new Audio(`audio/${COURSE.id}/book/${file}.mp3`);
+  const a = new Audio(), url = `audio/${COURSE.id}/book/${file}.mp3`;
   a.dataset.file = file;
   a.onended = a.onpause = () => setBookTrackButtons(file, false);
-  a.onerror = () => { setBookTrackButtons(file, false); tzToast('التسجيل مش متاح دلوقتي'); };
+  a.onerror = () => { setBookTrackButtons(file, false); tzToast(navigator.onLine ? 'التسجيل مش متاح دلوقتي' : 'التسجيل ده لسه مش متنزّل — نزّل الأصوات من «حسابي»'); };
   _bookTrack = a;
   setBookTrackButtons(file, true);
-  a.play().catch(() => setBookTrackButtons(file, false));
+  fetch(url).then(r => { if(!r.ok) throw new Error(r.status); return r.blob(); }).then(b => {
+    if(_bookTrack !== a) return;
+    a.src = URL.createObjectURL(b);
+    return a.play();
+  }).catch(() => { if(_bookTrack === a) a.onerror(); });
 }
 
 function stopBookTrack() {
