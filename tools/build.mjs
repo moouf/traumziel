@@ -128,6 +128,32 @@ function readCourses() {
   return sandbox.__courses;
 }
 
+/**
+ * Every reading line must carry a meaning for each of its words (tokens), like German: runs the built course with the
+ * registry and fails the build on a line with no tokens, a word with no meaning, or Japanese tokens that do not add up
+ * to the line.
+ */
+function checkReadingTokens(id) {
+  const sandbox = {
+    window: { APP_VERSION: VERSION_PLACEHOLDER },
+    localStorage: { getItem: () => id, setItem() {} },
+    document: { write() {}, documentElement: { setAttribute() {} } },
+    location: { reload() {} },
+    console,
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(read(COURSE_REGISTRY), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(out, 'courses', id + '.js'), 'utf8') + '\n;this.__lessons = LESSONS;', sandbox);
+  const bad = [], word = /[A-Za-zÀ-ɏ぀-ヿ一-鿿]/;
+  for (const L of sandbox.__lessons) for (const r of L.reading || []) for (const ln of r.lines || []) {
+    const at = `${id} lesson ${L.n} «${ln.de}»`;
+    if (!ln.tokens || !ln.tokens.length) { bad.push(`${at}: no word meanings`); continue; }
+    if (ln.tokens.map(t => t.t).join('').replace(/\s/g, '') !== ln.de.replace(/\s/g, '')) bad.push(`${at}: tokens do not add up to the line`);
+    for (const t of ln.tokens) if (word.test(t.t) && !/[؀-ۿ]/.test(t.t) && !(t.ar || '').trim()) bad.push(`${at}: «${t.t}» has no meaning`);
+  }
+  if (bad.length) throw new Error(`reading lines without word meanings (${bad.length}):\n  ` + bad.slice(0, 30).join('\n  '));
+}
+
 /** One merged, minified data file per course: dist/courses/<id>.js */
 function buildCourses() {
   fs.mkdirSync(path.join(out, 'courses'), { recursive: true });
@@ -139,6 +165,7 @@ function buildCourses() {
     const missing = files.filter(f => !fs.existsSync(path.join(root, f)));
     if (missing.length) throw new Error(`course ${course.id}: missing ${missing.join(', ')}`);
     write(`courses/${course.id}.js`, minifyScript(files.map(read).join('\n')));
+    if (course.features.readingTokens) checkReadingTokens(course.id);
     sizes.push(`${course.id} ${Math.round(fs.statSync(path.join(out, 'courses', course.id + '.js')).size / 1024)} KB`);
   }
   return sizes.join(', ');

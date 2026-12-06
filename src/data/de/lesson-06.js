@@ -108,6 +108,10 @@ const W6 = [
   {de:"Alles klar?",      ar:"تمام؟ / كله تمام؟",         cat:"wendungen6",                                   ex:"Alles klar bei dir?",                 exar:"كله تمام عندك؟"},
   {de:"Wann denn?",       ar:"إمتى بالظبط؟",             cat:"wendungen6",                                   ex:"Wann denn genau?",                    exar:"إمتى بالظبط؟"},
   {de:"Klingt gut.",      ar:"يبان حلو / كويس.",          cat:"wendungen6",                                   ex:"Klingt gut, machen wir das!",         exar:"يبان كويس، يلا نعمل كده!"},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"werden", ar:"يبقى / يصير", cat:"fragen6", note:"du wirst, er wird (شاذ)", conj:["werde", "wirst", "wird", "werden", "werdet", "werden"], ex:"Sie wird 30 Jahre alt.", exar:"هتبقى عندها 30 سنة."},
+  {de:"gestern", ar:"امبارح", cat:"fragen6", ex:"Ich hatte gestern keine Zeit.", exar:"امبارح ماكانش عندي وقت."},
+  {de:"kein / keine / keinen", ar:"مفيش / مش (قبل الاسم)", cat:"fragen6", ex:"Ich habe keine Zeit.", exar:"معنديش وقت."},
 ];
 
 // Vocabulary categories
@@ -119,6 +123,7 @@ const CATS6 = [
   { key:"veranstaltungen",name:"الفعاليات",              icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`, color:"#8b5cf6", bg:"#ede9fe" },
   { key:"trennbare",      name:"الأفعال المنفصلة",       icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3"/><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3"/></svg>`, color:"#6366f1", bg:"#e0e7ff" },
   { key:"wendungen6",     name:"تعبيرات مهمة",           icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#ef4444", bg:"#fee2e2" },
+  { key:"fragen6", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#f97316", bg:"#ffedd5" },
 ];
 
 // Reading dialogues

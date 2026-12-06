@@ -119,6 +119,9 @@ const W12 = [
   {de:"der Vorschlag",      ar:"اقتراح",      plural:"die Vorschläge", cat:"wendungen12", ex:"Welche Vorschläge hören Sie?",       exar:"سمعت أنهي اقتراحات؟"},
   {de:"wecken",             ar:"يصحّي",                       cat:"wendungen12", ex:"Der Schaffner hat uns geweckt.",      exar:"الكمساري صحّانا."},
   {de:"wünschen",           ar:"يتمنى",                       cat:"wendungen12", ex:"Ich wünsche Ihnen eine schöne Reise.", exar:"أتمنالك رحلة حلوة."},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"seit", ar:"من (وقت) / بقالي", cat:"fragen12", ex:"Seit einer Woche sind wir zu Hause.", exar:"إحنا في البيت بقالنا أسبوع."},
+  {de:"losgehen — losgegangen", ar:"يبدأ يمشي / يطلع — طلع", cat:"fragen12", ex:"Nach dem Frühstück sind wir losgegangen.", exar:"بعد الفطار طلعنا."},
 ];
 
 // Vocabulary categories
@@ -130,6 +133,7 @@ const CATS12 = [
   { key:"wetter12",         name:"الطقس",                  icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.3-8.8 6 6 0 0 0-11.4 2.1A4 4 0 0 0 5.5 19h12z"/></svg>`, color:"#06b6d4", bg:"#ecfeff" },
   { key:"himmel12",         name:"الجهات",                 icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`, color:"#10b981", bg:"#d1fae5" },
   { key:"wendungen12",      name:"تعبيرات مهمة",           icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#ec4899", bg:"#fce7f3" },
+  { key:"fragen12", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#14b8a6", bg:"#ccfbf1" },
 ];
 
 // Reading dialogues

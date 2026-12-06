@@ -33,7 +33,7 @@ const COURSES = {
     lessonLabel: 'Ünite',
     features: { articles: false, spelling: true, readingTokens: true },
     specialKeys: ['ç', 'ğ', 'ı', 'İ', 'ö', 'ş', 'ü'],
-    files: ['course', 'unit-01', 'unit-02', 'unit-03', 'unit-04', 'unit-05', 'unit-06', 'unit-07', 'unit-08'],
+    files: ['course', 'unit-01', 'unit-02', 'unit-03', 'unit-04', 'unit-05', 'unit-06', 'unit-07', 'unit-08', 'glosses'],
   },
   ja: {
     id: 'ja',
@@ -47,7 +47,7 @@ const COURSES = {
     lessonLabel: 'Lesson',
     features: { articles: false, spelling: false, readingTokens: true, kana: true },
     specialKeys: [],
-    files: ['course', 'kana', 'lesson-01', 'lesson-02', 'lesson-03', 'lesson-04', 'lesson-05', 'lesson-06', 'lesson-07', 'lesson-08', 'lesson-09', 'lesson-10', 'lesson-11', 'lesson-12', 'lesson-13', 'lesson-14', 'lesson-15', 'lesson-16', 'lesson-17', 'lesson-18'], // grows as each lesson is written,
+    files: ['course', 'kana', 'lesson-01', 'lesson-02', 'lesson-03', 'lesson-04', 'lesson-05', 'lesson-06', 'lesson-07', 'lesson-08', 'lesson-09', 'lesson-10', 'lesson-11', 'lesson-12', 'lesson-13', 'lesson-14', 'lesson-15', 'lesson-16', 'lesson-17', 'lesson-18', 'glosses-a', 'glosses-b', 'glosses-c', 'glosses-d', 'glosses-e', 'glosses-f', 'glosses-g'], // grows as each lesson is written,
   },
 };
 const COURSE_ORDER = ['de', 'tr', 'ja'];
@@ -65,6 +65,23 @@ const COURSE = (() => {
  * { n, title, topic, color, words, cats, grammar, reading, bookQuiz, grammarSummary?, readingSummary? }
  */
 const LESSONS = [];
+
+/**
+ * Word-by-word meanings for reading lines, kept per course in src/data/<id>/glosses.js and keyed by the line's text.
+ * Gives each line `tokens: [{ t, ar }]` (Japanese also `rd`, the word's reading), the shape German has inline.
+ *  • Turkish: "meaning | meaning | …", one meaning per space-separated word of the line.
+ *  • Japanese (no spaces between words): "word;reading;meaning | …"; the words joined give the line back.
+ * A token with no letters (… – / 。) takes an empty meaning and shows as plain text.
+ */
+function readingGloss(map) {
+  for (const L of LESSONS) for (const r of L.reading || []) for (const ln of r.lines || []) {
+    const g = map[ln.de];
+    if (g == null || ln.tokens) continue;
+    const parts = g.split(' | ');
+    if (parts[0].includes(';')) ln.tokens = parts.map(p => { const [t, rd, ar] = p.split(';'); return { t, rd, ar: ar || '' }; });
+    else { const words = ln.de.split(' '); ln.tokens = words.map((t, i) => ({ t, ar: (parts[i] || '').trim() })); }
+  }
+}
 
 /** Saves the course choice and reloads the app on it. */
 function setCourse(id) {

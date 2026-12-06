@@ -545,6 +545,7 @@ function bookQuizRenderStep(n, idx) {
     <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
     ${q.audio ? bookTrackButton(q.audio) : ''}
     <div class="bq-q">${bidiFix(q.q)}</div>
+    ${q.qar ? `<div class="bq-qar" dir="rtl">${q.qar}</div>` : ''}
     <div class="bq-opts">${optsHtml}</div>
     ${fbHtml}
   </div>`;

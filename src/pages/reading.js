@@ -27,16 +27,17 @@ function rdOpen(){
   }, 800);
   _rdActiveDlg.forEach(function(sc){
     h+='<div class="rd-scene">مشهد '+sc.scene+'</div>';
-    if(sc.audio) h+=bookTrackButton(sc.audio); // the textbook's own recording of this text
     sc.lines.forEach(function(ln){
       var tokens=ln.tokens||ln.de.split(" ").map(function(w){return {t:w,ar:"—"};});
       var tHtml=tokens.map(function(tk){
+        if(!/[A-Za-zÀ-ɏ぀-ヿ一-鿿]/.test(tk.t)) return '<span class="rd-p">'+tk.t+'</span>'; // … – / 。 are not words
         var gi=_rdAllTokens.length;
         _rdAllTokens.push({text:tk.t,lineEl:lineIdx});
         var cls="rd-w"+(tk.phrase?" rd-phrase":"");
         var st=tk.t.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
         var sa=tk.ar.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
-        return '<button class="'+cls+'" id="rdt'+gi+'" onclick="rdTap(this,\''+st+'\',\''+sa+'\',event)" type="button">'+tk.t+'</button>';
+        var sr=(tk.rd||"").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+        return '<button class="'+cls+'" id="rdt'+gi+'" onclick="rdTap(this,\''+st+'\',\''+sa+'\',event,\''+sr+'\')" type="button">'+tk.t+'</button>';
       }).join(" ");
       h+='<div class="rd-line"><div class="rd-spk">'+ln.spk+'</div><div class="rd-de">'+tHtml+'</div>'+(ln.rd?'<div class="rd-rd" dir="ltr">'+ln.rd+'</div>':'')+'<div class="rd-ar">'+ln.ar+'</div></div>';
       lineIdx++;
@@ -45,12 +46,12 @@ function rdOpen(){
   document.getElementById("rd-body").innerHTML=h;
   goTo("s-rd");
 }
-function rdTap(el,word,ar,e){
+function rdTap(el,word,ar,e,rd){
   if(e&&e.stopPropagation)e.stopPropagation();
   var ws=document.querySelectorAll(".rd-w.lit");
   for(var i=0;i<ws.length;i++)ws[i].classList.remove("lit");
   el.classList.add("lit"); _rdW=word;
-  document.getElementById("rd-pop-de").textContent=word;
+  document.getElementById("rd-pop-de").textContent=rd?word+" · "+rd:word; // Japanese: the word and how it is read
   document.getElementById("rd-pop-ar").textContent=(ar&&ar!=="—")?ar:"—";
   document.getElementById("rd-pop").style.display="block";
 }

@@ -124,6 +124,9 @@ const W8 = [
   {de:"Hurra!",           ar:"هايلة! / يا سلام!",         cat:"wendungen8",                                   ex:"Hurra, fertig!",                       exar:"يا سلام، خلصت!"},
   {de:"sicher",           ar:"متأكد",                     cat:"wendungen8",                                   ex:"Ich bin sicher die Erste.",            exar:"أنا متأكد إني هاكون الأولى."},
   {de:"die App",          ar:"التطبيق",                   cat:"wendungen8", art:"die", pl:"die Apps",          ex:"Hast du eine Fitness-App?",            exar:"عندك تطبيق لياقة؟"},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"das Bett", ar:"السرير", cat:"fragen8", ex:"Ich muss im Bett bleiben.", exar:"لازم أفضل في السرير."},
+  {de:"wechseln", ar:"يغيّر", cat:"fragen8", conj:["wechsle", "wechselst", "wechselt", "wechseln", "wechselt", "wechseln"], ex:"Ich muss den Verband wechseln.", exar:"لازم أغيّر الرباط."},
 ];
 
 // Vocabulary categories
@@ -136,6 +139,7 @@ const CATS8 = [
   { key:"krankenhaus8", name:"في المستشفى",            icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="10" y1="11" x2="14" y2="11"/></svg>`, color:"#f59e0b", bg:"#fef3c7" },
   { key:"kurs8",        name:"في الفصل",               icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>`, color:"#6366f1", bg:"#e0e7ff" },
   { key:"wendungen8",   name:"تعبيرات مهمة",           icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#06b6d4", bg:"#ecfeff" },
+  { key:"fragen8", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#f97316", bg:"#ffedd5" },
 ];
 
 // Reading dialogues

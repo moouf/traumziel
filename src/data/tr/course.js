@@ -50,11 +50,11 @@ function trText(scene, title, lines, audio) {
 }
 
 /**
- * A listening exercise from the book: the recording plays from the book; the lines are the key phrases to listen
- * for (the book does not print the recordings' text).
+ * A listening exercise from the book, shown as a short text: full sentences with their translation and word meanings,
+ * so it reads on its own without the recording.
  */
 function trListen(scene, title, audio, phrases) {
-  return { scene, title, audio, sub: '🎧 استماع من الكتاب', lines: phrases.map(([de, ar]) => ({ spk: '🎧', de, ar })) };
+  return { scene, title, audio, lines: phrases.map(([de, ar]) => ({ spk: '', de, ar })) };
 }
 
 // Nothing in this course uses these German-only lists

@@ -103,6 +103,13 @@ const W3 = [
   {de:"das Glück",       ar:"الحظ",                   cat:"wendungen3", art:"das", ex:"So ein Glück!",             exar:"يا حظي!"},
   {de:"die Gruppe",      ar:"المجموعة",               cat:"wendungen3", art:"die", pl:"die Gruppen", ex:"Die Gruppe ist groß.", exar:"المجموعة كبيرة."},
   {de:"das Bild",        ar:"الصورة",                 cat:"wendungen3", art:"das", pl:"die Bilder",  ex:"Das Bild ist schön.",  exar:"الصورة جميلة."},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"da", ar:"هناك", cat:"fragen3", ex:"Da ist der Hafen.", exar:"هناك الميناء."},
+  {de:"sehen", ar:"يشوف", cat:"fragen3", note:"er sieht (شاذ)", conj:["sehe", "siehst", "sieht", "sehen", "seht", "sehen"], ex:"Da sieht man den Hafen.", exar:"من هناك تشوف الميناء."},
+  {de:"man", ar:"الواحد / الناس (فاعل عام)", cat:"fragen3", ex:"Da sieht man den Hafen.", exar:"من هناك الواحد يشوف الميناء."},
+  {de:"den", ar:"الـ (للمذكر لما يكون مفعول)", cat:"fragen3", note:"der ← den", ex:"Ich sehe den Hafen.", exar:"أنا شايف الميناء."},
+  {de:"finden", ar:"يلاقي / شايف إن (رأي)", cat:"fragen3", conj:["finde", "findest", "findet", "finden", "findet", "finden"], ex:"Findest du das Konzert gut?", exar:"شايف الحفلة حلوة؟"},
+  {de:"kalt", ar:"برد / بارد", cat:"fragen3", ex:"Im Winter ist es sehr kalt.", exar:"في الشتا الجو برد جداً."},
 ];
 
 // Vocabulary categories
@@ -114,6 +121,7 @@ const CATS3 = [
   { key:"events",       name:"الفعاليات والترفيه",      icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`, color:"#ec4899", bg:"#fce7f3" },
   { key:"jahreszeiten", name:"الفصول والشهور",          icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>`, color:"#6366f1", bg:"#e0e7ff" },
   { key:"wendungen3",   name:"تعبيرات مهمة",            icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#ef4444", bg:"#fee2e2" },
+  { key:"fragen3", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#14b8a6", bg:"#ccfbf1" },
 ];
 
 // Textbook exercises quiz

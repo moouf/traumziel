@@ -170,6 +170,33 @@ const W = [
   {de:"au → أاو", ar:"المقطع au ينطق أاو — مثل: Auto عربية", cat:"buchstaben", note:"au = أاو (مثل OW)", ex:"auch", exar:"كمان / أيضاً"},
   {de:"sp → شب", ar:"sp في أول الكلمة ينطق شب — مثل: sprechen", cat:"buchstaben", note:"sp في أول الكلمة = شب", ex:"sprechen", exar:"يتكلم"},
   {de:"st → شت", ar:"st في أول الكلمة ينطق شت — مثل: Straße", cat:"buchstaben", note:"st في أول الكلمة = شت", ex:"studieren", exar:"يدرس"},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"du", ar:"إنت (للصحاب)", cat:"fragen1", ex:"Wie heißt du?", exar:"اسمك إيه؟"},
+  {de:"Sie", ar:"حضرتك (رسمي)", cat:"fragen1", note:"بحرف كبير دايماً", ex:"Wie heißen Sie?", exar:"اسم حضرتك إيه؟"},
+  {de:"er", ar:"هو", cat:"fragen1", ex:"Er kommt aus Österreich.", exar:"هو من النمسا."},
+  {de:"sie", ar:"هي / هما", cat:"fragen1", ex:"Sie wohnt in Berlin.", exar:"هي ساكنة في برلين."},
+  {de:"wir", ar:"إحنا", cat:"fragen1", ex:"Wir wohnen in Salzburg.", exar:"إحنا ساكنين في سالزبورج."},
+  {de:"in", ar:"في", cat:"fragen1", ex:"Ich wohne in Berlin.", exar:"أنا ساكن في برلين."},
+  {de:"auch", ar:"كمان / برضه", cat:"fragen1", ex:"Wir wohnen auch in Salzburg.", exar:"إحنا كمان ساكنين في سالزبورج."},
+  {de:"und", ar:"و", cat:"fragen1", ex:"Ich heiße Emma und wohne in Hamburg.", exar:"اسمي إيما وساكنة في هامبورج."},
+  {de:"mein / meine", ar:"بتاعي / بتاعتي", cat:"fragen1", ex:"Mein Name ist Weber.", exar:"اسمي فيبر."},
+  {de:"welch- (welcher, welches, welchem)", ar:"أنهي", cat:"fragen1", note:"النهاية بتتغير حسب الكلمة", ex:"Aus welchem Land kommst du?", exar:"إنت من أنهي بلد؟"},
+  {de:"Jakob", ar:"ياكوب (اسم ولد)", cat:"fragen1", ex:"Tschüs, Jakob!", exar:"سلام يا ياكوب!"},
+  {de:"Niko", ar:"نيكو (اسم ولد)", cat:"fragen1", ex:"Niko kommt aus Österreich.", exar:"نيكو من النمسا."},
+  {de:"Emma Reiter", ar:"إيما رايتر (اسم ست واسم عيلتها)", cat:"fragen1", ex:"Ich bin Emma Reiter.", exar:"أنا إيما رايتر."},
+  {de:"Anna", ar:"آنا (اسم بنت)", cat:"fragen1", ex:"Anna spielt Tennis.", exar:"آنا بتلعب تنس."},
+  {de:"Weber", ar:"فيبر (اسم عيلة)", cat:"fragen1", ex:"Mein Familienname ist Weber.", exar:"اسم عيلتي فيبر."},
+  {de:"Sofia", ar:"صوفيا (اسم بنت)", cat:"fragen1", ex:"Sie wollen Sofia abholen.", exar:"عايزين ياخدوا صوفيا."},
+  {de:"Daniel", ar:"دانيال (اسم ولد)", cat:"fragen1", ex:"Daniel lernt Deutsch.", exar:"دانيال بيتعلم ألماني."},
+  {de:"Siemens", ar:"سيمنز (اسم شركة)", cat:"fragen1", ex:"Er arbeitet bei Siemens.", exar:"هو بيشتغل في سيمنز."},
+  // countries and cities the questions name
+  {de:"Ägypten", ar:"مصر", cat:"laender", note:"das Land", ex:"Ich komme aus Ägypten.", exar:"أنا من مصر."},
+  {de:"Berlin", ar:"برلين (عاصمة ألمانيا)", cat:"laender", note:"die Stadt", ex:"Ich wohne in Berlin.", exar:"أنا ساكن في برلين."},
+  {de:"Hamburg", ar:"هامبورج (مدينة في ألمانيا)", cat:"laender", note:"die Stadt", ex:"Hamburg liegt in Deutschland.", exar:"هامبورج في ألمانيا."},
+  {de:"Frankfurt", ar:"فرانكفورت (مدينة في ألمانيا)", cat:"laender", note:"die Stadt", ex:"Sie wohnt in Frankfurt.", exar:"هي ساكنة في فرانكفورت."},
+  {de:"Salzburg", ar:"سالزبورج (مدينة في النمسا)", cat:"laender", note:"die Stadt", ex:"Wir wohnen in Salzburg.", exar:"إحنا ساكنين في سالزبورج."},
+  {de:"Innsbruck", ar:"إنسبروك (مدينة في النمسا)", cat:"laender", note:"die Stadt", ex:"Er wohnt in Innsbruck.", exar:"هو ساكن في إنسبروك."},
+  {de:"Basel", ar:"بازل (مدينة في سويسرا)", cat:"laender", note:"die Stadt", ex:"Was kann man in Basel machen?", exar:"ممكن الواحد يعمل إيه في بازل؟"},
 ];
 
 // Vocabulary categories
@@ -184,6 +211,7 @@ const CATS = [
   { key:"imkurs",     name:"في الفصل",                 icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>`, color:"#6366f1", bg:"#e0e7ff" },
   { key:"wendungen",  name:"تعبيرات مهمة",             icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#ef4444", bg:"#fee2e2" },
   { key:"buchstaben", name:"الأبجدية والنطق",           icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>`, color:"#7c3aed", bg:"#ede9fe" },
+  { key:"fragen1", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#14b8a6", bg:"#ccfbf1" },
 ];
 
 // Textbook exercises quiz

@@ -119,7 +119,7 @@ jaLesson({
       ['客', 'Suicaでお願いします。', 'Suika de onegaishimasu.', 'هدفع بكارت سويكا.'],
       ['店員', 'こちらにタッチしてください。ありがとうございました。', 'Kochira ni tatchi shite kudasai. Arigatoo gozaimashita.', 'قرّب الكارت هنا. شكراً لزيارتك.']]),
   ],
-  readingSummary: '14 حوار بصوت الكتاب',
+  readingSummary: '14 حوار',
   bookQuiz: [
     { type: 'mc', section: 'الأسعار', audio: '16-08', q: 'اسمع: الحاجة بكام؟', opts: ['1980 ين', '1890 ين', '2000 ين', '980 ين'], a: '1980 ين' },
     { type: 'mc', section: 'الأسعار', audio: '16-10', q: 'اسمع: الحاجة بكام؟', opts: ['34,500 ين', '3,450 ين', '43,500 ين', '34,050 ين'], a: '34,500 ين' },

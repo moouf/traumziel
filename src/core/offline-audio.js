@@ -15,7 +15,6 @@ function oaCourseUrls(withBook) {
   if(withBook && COURSE.id !== 'de') {
     const ids = new Set();
     for(const L of LESSONS) {
-      for(const r of L.reading || []) if(r.audio) ids.add(r.audio);
       for(const q of L.bookQuiz || []) if(q.audio) ids.add(q.audio);
     }
     for(const id of ids) urls.push(`audio/${COURSE.id}/book/${id}.mp3`);
@@ -27,7 +26,7 @@ function oaLessonUrls(n) {
   const L = LESSONS[n - 1]; if(!L || !_clips) return [];
   const out = new Set(), clip = t => { if(!t) return; const k = tzClipKey(ttsClean(t)); if(_clips.keys.has(k)) out.add(`audio/${_clips.v}/${k}.mp3`); };
   for(const w of L.words || []) { clip(w.de); clip(w.ex); }
-  for(const r of L.reading || []) { if(r.audio && COURSE.id !== 'de') out.add(`audio/${COURSE.id}/book/${r.audio}.mp3`); for(const l of r.lines || []) clip(l.de); }
+  for(const r of L.reading || []) for(const l of r.lines || []) clip(l.de);
   return [...out];
 }
 /** Stores the given sounds in the cache, a few at a time, skipping what is already there. */

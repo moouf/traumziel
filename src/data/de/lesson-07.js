@@ -112,6 +112,12 @@ const W7 = [
   {de:"später",           ar:"بعدين",                     cat:"wendungen7",                                  ex:"Ich rufe dich später an.",              exar:"هكلمك بعدين."},
   {de:"wohin",            ar:"رايح فين",                  cat:"wendungen7",                                  ex:"Wohin gehst du?",                       exar:"رايح فين؟"},
   {de:"zu",               ar:"إلى (شخص)",                 cat:"wendungen7",                                  ex:"Meine Chefin nimmt mich zu Kunden mit.", exar:"شيفتي بتاخدني للعملاء."},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"langsam", ar:"بطيء", cat:"fragen7", ex:"Das WLAN ist langsam.", exar:"الواي فاي بطيء."},
+  {de:"der Chef / die Chefin", ar:"المدير / المديرة", cat:"fragen7", ex:"Sie spricht mit der Chefin.", exar:"هي بتكلم المديرة."},
+  {de:"zur (= zu der)", ar:"لـ / عند (مؤنث)", cat:"fragen7", ex:"Ich gehe zur Bank.", exar:"أنا رايح البنك."},
+  {de:"viele", ar:"كتير (للعدد)", cat:"fragen7", ex:"Sie hat viele Kunden.", exar:"عندها عملاء كتير."},
+  {de:"der Kunde / die Kunden", ar:"العميل / العملاء", cat:"fragen7", ex:"Die Firma hat viele Kunden.", exar:"الشركة عندها عملاء كتير."},
 ];
 
 // Vocabulary categories
@@ -122,6 +128,7 @@ const CATS7 = [
   { key:"medien",     name:"الكمبيوتر والإعلام",       icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`, color:"#8b5cf6", bg:"#ede9fe" },
   { key:"club",       name:"النادي والحديث العام",     icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`, color:"#ec4899", bg:"#fce7f3" },
   { key:"wendungen7", name:"تعبيرات مهمة",             icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#ef4444", bg:"#fee2e2" },
+  { key:"fragen7", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#14b8a6", bg:"#ccfbf1" },
 ];
 
 // Reading dialogues

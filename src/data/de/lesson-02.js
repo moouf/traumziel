@@ -155,6 +155,13 @@ const W2 = [
   {de:"toll",            ar:"رائع",                  cat:"wendungen2", ex:"Das Konzert war toll.",    exar:"الحفلة كانت رائعة."},
   {de:"viel",            ar:"كتير",                  cat:"wendungen2", ex:"Er arbeitet viel.",        exar:"هو بيشتغل كتير."},
   {de:"wirklich",        ar:"فعلاً / حقيقي",         cat:"wendungen2", ex:"Das ist wirklich toll!",  exar:"ده فعلاً رائع!"},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"schwimmen", ar:"يعوم", cat:"fragen2", conj:["schwimme", "schwimmst", "schwimmt", "schwimmen", "schwimmt", "schwimmen"], ex:"Ich schwimme gern.", exar:"بحب أعوم."},
+  {de:"fotografieren", ar:"يصوّر", cat:"fragen2", conj:["fotografiere", "fotografierst", "fotografiert", "fotografieren", "fotografiert", "fotografieren"], ex:"Er fotografiert gern.", exar:"هو بيحب يصوّر."},
+  {de:"am (= an dem)", ar:"في / يوم (مع الأيام)", cat:"fragen2", ex:"Am Freitag gehen wir ins Kino.", exar:"يوم الجمعة هنروح السينما."},
+  {de:"ins (= in das)", ar:"لـ / إلى", cat:"fragen2", ex:"Gehen wir ins Kino?", exar:"نروح السينما؟"},
+  {de:"Wann?", ar:"إمتى؟", cat:"fragen2", ex:"Wann gehen wir?", exar:"هنروح إمتى؟"},
+  {de:"vierzigtausend", ar:"أربعين ألف (40.000)", cat:"fragen2", note:"vierzig + tausend", ex:"Das Auto kostet vierzigtausend Euro.", exar:"العربية بأربعين ألف يورو."},
 ];
 
 // Vocabulary categories
@@ -167,6 +174,7 @@ const CATS2 = [
   { key:"persinfo",   name:"معلومات شخصية",             icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`, color:"#0ea5e9", bg:"#e0f2fe" },
   { key:"verben2",    name:"أفعال الدرس الثاني",        icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`, color:"#ef4444", bg:"#fee2e2" },
   { key:"wendungen2", name:"تعبيرات مهمة",              icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#22c55e", bg:"#d1fae5" },
+  { key:"fragen2", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#f97316", bg:"#ffedd5" },
 ];
 
 // Textbook exercises quiz

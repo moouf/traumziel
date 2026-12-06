@@ -73,7 +73,7 @@ function courseRenderList() {
   const items = (reading ? L.reading : L.grammar) || [];
   document.getElementById('clist-body').innerHTML = items.map((item, i) => reading
     ? courseCard({ onclick: `lessonReadingOpen(${L.n},${i})`, color: '#06b6d4', bg: '#ecfeff', icon: COURSE_ICONS.reading,
-        name: item.title ? `${item.scene ? item.scene + ' — ' : ''}${item.title}` : `مشهد ${item.scene}`, sub: item.sub || (item.audio ? '🔊 فيه تسجيل من الكتاب' : `${item.lines.length} سطر`) })
+        name: item.title ? `${item.scene ? item.scene + ' — ' : ''}${item.title}` : `مشهد ${item.scene}`, sub: `${item.lines.length} سطر` })
     : courseCard({ onclick: `lessonGrammarOpen(${L.n},${i})`, color: 'var(--text-primary)', bg: 'var(--card-soft)', icon: COURSE_ICONS.grammar,
         name: item.title, sub: item.sub || `${item.sections.length} ${item.sections.length > 2 ? 'أجزاء' : 'جزء'}` })
   ).join('');

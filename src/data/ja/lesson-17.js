@@ -62,7 +62,7 @@ jaLesson({
     jaDialog('5', 'نمت لحد الضهر 😴', '17-05', [['A', 'ルディさん、土日は、何をしましたか？', 'Rudi-san, donichi wa, nani o shimashita ka?', 'يا رودي، عملت إيه السبت والحد؟'], ['B', '土曜日は、友だちと、飲みに行きました。', 'Doyoobi wa, tomodachi to, nomi ni ikimashita.', 'السبت خرجت مع صحابي.'], ['B', '日曜日は、昼まで寝ました。', 'Nichiyoobi wa, hiru made nemashita.', 'والحد نمت لحد الضهر.']]),
     jaDialog('6', 'معملتش حاجة', '17-06', [['A', 'アンドレアさん、週末は、何をしましたか？', 'Andorea-san, shuumatsu wa, nani o shimashita ka?', 'يا أندريا، عملتي إيه في الويك إند؟'], ['B', '何もしませんでした。家でゆっくりしました。', 'Nani mo shimasen deshita. Ie de yukkuri shimashita.', 'معملتش حاجة. ريّحت في البيت.'], ['B', 'あ、ネットで、家族と話しました。', 'A, netto de, kazoku to hanashimashita.', 'أه، كلمت عيلتي أونلاين.'], ['A', 'ああ、いいですね。', 'Aa, ii desu ne.', 'آه، حلو.']]),
   ],
-  readingSummary: '6 حوارات بصوت الكتاب',
+  readingSummary: '6 حوارات',
   bookQuiz: [
     { type: 'mc', section: 'عملت إيه', audio: '17-01', q: 'اسمع: هندرا عمل إيه؟', opts: ['نضّف', 'اتمرن', 'نام', 'اتسوق'], a: 'نضّف' },
     { type: 'mc', section: 'عملت إيه', audio: '17-04', q: 'اسمع: ماي اشترت إيه؟', opts: ['هدوم', 'أكل', 'كتب', 'كاميرا'], a: 'هدوم' },

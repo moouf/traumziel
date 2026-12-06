@@ -115,7 +115,7 @@ jaLesson({
     jaDialog('16', 'إزاي أروح البلدية؟', '13-31', [['A', 'すみません。市役所まで、どうやって行きますか？', 'Sumimasen. Shiyakusho made, doo yatte ikimasu ka?', 'لو سمحت، أروح البلدية إزاي؟'], ['B', '市役所は……ここから、12番のバスに乗ります。バスセンターで、バスを降ります。5番のバスに乗り換えます。市役所は終点です。', 'Shiyakusho wa... koko kara, juuni-ban no basu ni norimasu. Basu sentaa de, basu o orimasu. Go-ban no basu ni norikaemasu. Shiyakusho wa shuuten desu.', 'البلدية… اركب أتوبيس 12 من هنا، وانزل في موقف الأتوبيسات، وغيّر لأتوبيس 5. البلدية آخر محطة.'], ['A', 'わかりました。', 'Wakarimashita.', 'فهمت.']]),
     jaDialog('17', 'إزاي أروح المول؟', '13-32', [['A', 'すみません。さくらモールまで、どうやって行きますか？', 'Sumimasen. Sakura mooru made, doo yatte ikimasu ka?', 'لو سمحت، أروح ساكورا مول إزاي؟'], ['B', 'さくらモールですか？　えーと、もみじ駅からさくら駅まで、南北線に乗ります。さくら駅で、東西線に乗り換えます。新さくら駅で降ります。新さくら駅から、バスがあります。', 'Sakura mooru desu ka? Eeto, Momiji eki kara Sakura eki made, Nanboku-sen ni norimasu. Sakura eki de, Toozai-sen ni norikaemasu. Shin-Sakura eki de orimasu. Shin-Sakura eki kara, basu ga arimasu.', 'ساكورا مول؟ امم، اركب خط نانبوكو من موميجي لساكورا، وغيّر في ساكورا لخط توزاي، وانزل في شين ساكورا. ومن هناك فيه أتوبيس.'], ['A', 'ありがとうございます。', 'Arigatoo gozaimasu.', 'شكراً.']]),
   ],
-  readingSummary: '17 حوار بصوت الكتاب',
+  readingSummary: '17 حوار',
   bookQuiz: [
     { type: 'mc', section: 'المحطة', audio: '13-04', q: 'اسمع: أنهي أتوبيس رايح المستشفى؟', opts: ['23', '12', '7', '5'], a: '23' },
     { type: 'mc', section: 'المحطة', audio: '13-05', q: 'اسمع: قطر أوساكا من رصيف كام؟', opts: ['7', '5', '3', '1'], a: '7' },

@@ -116,6 +116,9 @@ const W9 = [
   {de:"der Glückwunsch",  ar:"التهنئة / مبروك",           cat:"wendungen9", art:"der", pl:"die Glückwünsche",  ex:"Glückwunsch, ich komme sehr gern!",    exar:"مبروك، هاجي بكل سرور!"},
   {de:"nicht mehr",       ar:"مش هتفضل / خلاص مش",        cat:"wendungen9",                                    ex:"Mein Kinderzimmer passt nicht mehr zu mir.", exar:"أوضتي خلاص مابقتش تناسبني."},
   {de:"zurzeit",          ar:"حالياً",                    cat:"wendungen9",                                    ex:"Ich habe zurzeit kein Geld.",          exar:"معيش فلوس حالياً."},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"stehen", ar:"يقف / يكون موجود (واقف)", cat:"fragen9", conj:["stehe", "stehst", "steht", "stehen", "steht", "stehen"], ex:"Der Schrank steht im Flur.", exar:"الدولاب في الطرقة."},
+  {de:"dem", ar:"الـ (بعد in, mit, bei… للمذكر والمحايد)", cat:"fragen9", note:"in + dem = im", ex:"Der Schrank steht in dem Flur.", exar:"الدولاب في الطرقة."},
 ];
 
 // Vocabulary categories
@@ -128,6 +131,7 @@ const CATS9 = [
   { key:"ortsangaben9", name:"تحديد المكان",           icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`, color:"#8b5cf6", bg:"#ede9fe" },
   { key:"farben9",      name:"الألوان",                icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d946ef" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 0-20 8 8 0 0 1 8 8c0 2-1 3-3 3h-2a2 2 0 0 0-2 2c0 1 1 1 1 2a2 2 0 0 1-2 2z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>`, color:"#d946ef", bg:"#fae8ff" },
   { key:"wendungen9",   name:"تعبيرات مهمة",           icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#06b6d4", bg:"#ecfeff" },
+  { key:"fragen9", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#14b8a6", bg:"#ccfbf1" },
 ];
 
 // Reading dialogues

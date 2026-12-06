@@ -99,6 +99,8 @@ const W10 = [
   {de:"der Spaziergang",  ar:"المشوار / التمشية",         cat:"wendungen10", art:"der", pl:"die Spaziergänge", ex:"Ich habe einen Spaziergang gemacht.", exar:"عملت تمشية."},
   {de:"der Tennisplatz",  ar:"ملعب التنس",                cat:"wendungen10", art:"der", pl:"die Tennisplätze", ex:"Ich bin zum Tennisplatz gefahren.",  exar:"رحت ملعب التنس."},
   {de:"trainieren",       ar:"يتمرن",                     cat:"wendungen10",                                 ex:"Ich trainiere im Fitness-Studio.",     exar:"باتمرن في الجيم."},
+  // ── كلمات الأسئلة: words the textbook questions of this lesson use ──
+  {de:"lernen — gelernt", ar:"يتعلم / يذاكر — اتعلم", cat:"fragen10", conj:["lerne", "lernst", "lernt", "lernen", "lernt", "lernen"], ex:"Daniel hat sechs Stunden gelernt.", exar:"دانيال ذاكر ست ساعات."},
 ];
 
 // Vocabulary categories
@@ -110,6 +112,7 @@ const CATS10 = [
   { key:"telefon10",   name:"في التليفون",            icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`, color:"#8b5cf6", bg:"#ede9fe" },
   { key:"veranst10",   name:"الفعاليات والمهرجانات",  icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`, color:"#ec4899", bg:"#fce7f3" },
   { key:"wendungen10", name:"تعبيرات مهمة",           icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#06b6d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`, color:"#06b6d4", bg:"#ecfeff" },
+  { key:"fragen10", name:"كلمات الأسئلة", icon:`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`, color:"#f97316", bg:"#ffedd5" },
 ];
 
 // Reading dialogues
