@@ -25,6 +25,9 @@ const LMAP_PLACES = {
   'طوكيو': ['شيبويا', 'شينجوكو', 'نهر سوميدا', 'أساكوسا', 'حديقة أوينو'], 'كيوتو': ['معبد كينكاكوجي', 'جيون', 'نهر كامو', 'أراشيياما', 'فوشيمي إناري'],
   'أكيتا': ['قلعة كوبوتا', 'نهر أوموني', 'حديقة سينشو', 'سوق أكيتا', 'محطة أكيتا'], 'سابورو': ['حديقة أودوري', 'برج التلفزيون', 'سوسوكينو', 'نهر تويوهيرا', 'جبل موإيوا'],
 };
+// Previous points right and next points left, as reading goes in Arabic. Drawn, because ‹ › flip inside Arabic text
+const LMAP_ARROW_PREV = '<svg class="lg-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LMAP_ARROW_NEXT = '<svg class="lg-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LMAP_BOSS = /bookQuiz|BookQuiz|s-bookquiz|s-final-exam/; // the test at the end of a lesson's line
 const LMAP_REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e) { return false; } })();
 
@@ -101,7 +104,7 @@ function lgSheet() {
     <div class="lg-bar"><i style="width:${it.pct}%;background:${it.color}"></i></div>
     <div class="lg-btns"><button type="button" class="lg-go" onclick="vibe(); ${lmEsc(it.on)}">${it.done ? 'ادخل وراجع' : 'ادخل الدرس'} <span class="lg-sub">${it.learned}/${it.total}</span></button>
       </div>
-    <div class="lg-nav"><button type="button" class="lg-alt" onclick="vibe(); lgPick(${i - 1})" ${i > 0 ? '' : 'disabled'}>› الدرس اللي قبله</button><button type="button" class="lg-alt" onclick="vibe(); lgPick(${i + 1})" ${i < _lg.items.length - 1 ? '' : 'disabled'}>الدرس اللي بعده ‹</button></div>
+    <div class="lg-nav"><button type="button" class="lg-alt" onclick="vibe(); lgPick(${i - 1})" ${i > 0 ? '' : 'disabled'}>${LMAP_ARROW_PREV}<span>الدرس اللي قبله</span></button><button type="button" class="lg-alt" onclick="vibe(); lgPick(${i + 1})" ${i < _lg.items.length - 1 ? '' : 'disabled'}><span>الدرس اللي بعده</span>${LMAP_ARROW_NEXT}</button></div>
     ${extras ? `<div class="lg-extras">${extras}</div>` : ''}`;
 }
 function lglobeMount() {
