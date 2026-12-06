@@ -117,7 +117,7 @@ function lgLoadWorld() {
   return _lgWorld;
 }
 function lglobeMount() {
-  lgLoadWorld();
+  lgLoadWorld().then(() => { if(_lg.cv) lgDraw(); }); // draw the countries once they arrive
   const cv = document.getElementById('lg-cv'); if(!cv || cv === _lg.cv) return;
   _lg.cv = cv; _lg.ctx = cv.getContext('2d');
   // Where we were last time: if you have moved on since, the camera starts at the old lesson and flies to the new one
