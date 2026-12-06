@@ -26,6 +26,7 @@ function courseCard({ onclick, color, bg, icon, name, sub, pct, count }) {
 
 function courseOpenLesson(n) {
   _courseLesson = n;
+  appState.currentLesson = n; // the lesson's city map and the avatar's place depend on it
   currentCatSource = 'lesson' + n;
   lastCatsScreen = 's-course-lesson';
   try { localStorage.setItem(progressKey('last_lesson'), n); } catch(e) {}

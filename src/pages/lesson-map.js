@@ -281,11 +281,16 @@ function lgBind(cv) {
 // ═════════ Inside a lesson: its city, the sections as stations on one line ═════════
 const _lc = { pts: [], at: 0, key: '' };
 function lcityHtml(items) {
-  const n = appState.currentLesson || 1, city = (LMAP_CITIES[COURSE.id] || [])[n - 1] || ['', 0, 0];
-  let at = items.findIndex(it => it.tracked && !it.done);
-  if(at < 0) at = items.findIndex(it => !it.tracked && !it.boss); // words all learned: next stop is grammar / reading
-  if(at < 0) at = items.length - 1;
-  _lc.items = items; _lc.at = at; _lc.key = 'city' + n; _lc.city = city[0];
+  const n = appState.currentLesson || 1, city = (LMAP_CITIES[COURSE.id] || [])[n - 1] || ['', 0, 0], key = 'city' + n;
+  const firstOpen = () => { let k = items.findIndex(it => it.tracked && !it.done); if(k < 0) k = items.findIndex(it => !it.tracked && !it.boss); return k < 0 ? items.length - 1 : k; };
+  const opened = lmSeen.get(key + '_open');
+  let at;
+  if(typeof opened === 'number' && opened >= 0 && opened < items.length) {
+    at = opened;
+    // that station is finished: the avatar moves on to the next one that is not
+    if(items[at].done) { let k = at + 1; while(k < items.length - 1 && items[k].done) k++; at = Math.min(k, items.length - 1); }
+  } else at = firstOpen();
+  _lc.items = items; _lc.at = at; _lc.key = key; _lc.city = city[0];
   const gap = 118, top = 124, H = top + (items.length - 1) * gap + 90;
   _lc.gap = gap; _lc.top = top; _lc.H = H;
   // the summary on top: words learned across the lesson's sections, and stations left
@@ -317,7 +322,7 @@ function lcityMount() {
   names.forEach((t, k) => { const j = k * 2 + 1; if(j < n) h += `<span class="lc-place" style="top:${(top + (j - .5) * gap).toFixed(0)}px">📍 ${t}</span>`; });
   items.forEach((it, k) => {
     const [x, y] = P[k], isNow = k === _lc.at, cls = it.boss ? 'end' : it.done ? 'done' : isNow ? 'now' : it.tracked ? 'todo' : 'open';
-    const tap = `onclick="vibe(); ${lmEsc(it.on)}"`;
+    const tap = `onclick="vibe(); lcOpened(${k}); ${lmEsc(it.on)}"`;
     h += `<button type="button" class="lc-st ${cls}" style="left:${x}px;top:${y}px;--c:${it.color}" ${tap} aria-label="${lmEsc(it.name)}">${it.boss ? '🏁' : ''}</button>`;
     const bar = it.tracked && (it.done || it.pct || isNow) ? `<i class="lc-bar"><u style="width:${it.pct}%;background:${it.color}"></u></i>` : '';
     h += `<div class="lc-sign ${cls === 'todo' ? 'todo' : ''}" style="top:${y}px;right:${(w - x + 30).toFixed(0)}px;--c:${it.color};--bg:${it.iconBg || 'var(--card-soft)'}" ${tap}><div class="lc-ico">${it.boss ? '🏁' : it.icon}</div><div class="lc-txt"><b>${lmEsc(it.name)}</b><span>${lmEsc(it.sub)}${it.done ? ' · ✓' : ''}</span>${bar}</div></div>`;
@@ -325,10 +330,11 @@ function lcityMount() {
   h += `<div class="lc-walker" aria-hidden="true">${avaFigure(_lc.at >= n - 1 ? 'cheer' : 'idle')}</div>`;
   box.querySelector('.lc-layer').innerHTML = h;
   // the avatar walks from where it stood last time, if you have moved on since
-  const seen = lmSeen.get(_lc.key), from = typeof seen === 'number' && seen < _lc.at && seen >= 0 ? seen : _lc.at;
+  const seen = lmSeen.get(_lc.key), from = typeof seen === 'number' && seen >= 0 && seen < n ? seen : _lc.at;
   lmSeen.set(_lc.key, _lc.at);
   lcWalk(box, from, _lc.at);
 }
+function lcOpened(k) { lmSeen.set(_lc.key + '_open', k); }
 function lcLenAt(path, k) { const tot = path.getTotalLength(), ty = _lc.pts[k][1]; let lo = 0, hi = tot;
   for(let j = 0; j < 28; j++) { const mid = (lo + hi) / 2; if(path.getPointAtLength(mid).y < ty - .5) lo = mid; else hi = mid; } return hi; }
 function lcWalk(box, from, to) {
@@ -340,7 +346,8 @@ function lcWalk(box, from, to) {
   if(sc) sc.scrollTop = Math.max(0, off + mid.y - sc.clientHeight * .45);
   set(a);
   if(a === b || LMAP_REDUCE) { set(b); return; }
-  const t0 = performance.now() + 450, dur = 1200 + 300 * (to - from);
-  const step = now => { if(!path.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / dur)), L = a + (b - a) * lmEase(k); set(L); if(k < 1) requestAnimationFrame(step); };
+  const t0 = performance.now() + 450, dur = 1000 + 320 * Math.abs(to - from);
+  wk.classList.add('walking');
+  const step = now => { if(!path.isConnected) return; const k = Math.max(0, Math.min(1, (now - t0) / dur)), L = a + (b - a) * lmEase(k); set(L); if(k < 1) requestAnimationFrame(step); else wk.classList.remove('walking'); };
   requestAnimationFrame(step);
 }
