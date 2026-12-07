@@ -246,7 +246,11 @@ async function start() {
     async leaderboard() {
       if (!user) throw new Error('not signed in');
       await syncBoard().catch(e => console.warn('Traumziel: board sync failed', e));
-      const col = F.collection(db, 'leaderboard'), myXp = Math.max(0, Math.floor(Number(snapshot().xp) || 0));
+      const col = F.collection(db, 'leaderboard'), snap = snapshot();
+      // Rank must use the same total as the leaderboard rows (xpAll, all
+      // courses). It used to use snapshot().xp, which is German only, so a
+      // user studying Turkish/Japanese ranked lower than their shown XP.
+      const myXp = Math.max(0, Math.floor(Number(snap.xpAll ?? snap.xp) || 0));
       const [top, total, above] = await Promise.all([
         F.getDocs(F.query(col, F.orderBy('xp', 'desc'), F.limit(BOARD_LIMIT))),
         F.getCountFromServer(col),
