@@ -80,7 +80,7 @@ function refreshHome() {
     $('hm-hero-bar').style.width = p.p + '%';
     // Fresh lesson: no bare 0% — the bar already shows 0, the label shows the next step
     $('hm-hero-pct').textContent = p.p ? p.p + '%' : 'ابدأ!';
-    $('hm-hero-btn-lbl').textContent = p.l ? 'كمّل المذاكرة' : 'ابدأ Lektion ' + n;
+    $('hm-hero-btn-lbl').textContent = p.l ? 'كمّل المذاكرة' : (COURSE.id === 'de' ? 'ابدأ Lektion ' + n : 'ابدأ الدرس ' + n);
   }
 
   // Word of the day (changes daily)
