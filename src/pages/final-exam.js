@@ -5,6 +5,11 @@ function startFinalExam() {
   renderFinalExam();
   goTo('s-final-exam');
 }
+// Placement exam is optional: skip it and start Lesson 1. Resume still works via feAnswered.
+function feSkipToLesson1() {
+  tzTrack('final_exam_skipped');
+  openLesson(1);
+}
 function renderFinalExam() {
   const total = FINAL_EXAM.length;
   if(Object.keys(feAnswered).length === total) { showFeResult(); return; }

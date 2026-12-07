@@ -35,15 +35,16 @@ function renderProf() {
   const arc = $('pd-ring-arc'), ra = $('pd-ring-rev');
   arc.style.strokeDasharray = lA.toFixed(1) + ' ' + C.toFixed(1); arc.style.display = learned ? '' : 'none';
   ra.style.strokeDasharray = rA.toFixed(1) + ' ' + C.toFixed(1); ra.style.display = rev ? '' : 'none';
-  $('pd-ring-pct').textContent = (total ? Math.min(100, Math.round(learned / total * 100)) : 0) + '%';
+  // Fresh account: no bare 0% — the ring shows the first step instead
+  $('pd-ring-pct').textContent = learned ? (total ? Math.min(100, Math.round(learned / total * 100)) : 0) + '%' : 'ابدأ!';
   $('pn-l').textContent = learned;
   $('pd-rev').textContent = rev;
   $('pd-left').textContent = Math.max(0, total - learned - rev);
-  $('pd-total').textContent = 'من ' + total + ' كلمة في المستوى كله';
+  $('pd-total').textContent = learned ? 'من ' + total + ' كلمة في المستوى كله' : 'أول خطوة: اتعلم 5 كلمات من الدرس 1';
 
   // Quick numbers
   const qN = hist.reduce((a, h) => a + (h.c || 0), 0);
-  $('pd-acc').textContent = qN ? Math.round(hist.reduce((a, h) => a + (h.s || 0) * (h.c || 0), 0) / qN) + '%' : '—';
+  $('pd-acc').textContent = qN ? Math.round(hist.reduce((a, h) => a + (h.s || 0) * (h.c || 0), 0) / qN) + '%' : 'لسه';
   $('pn-s').textContent = hist.length;
   const bqs = LESSONS.map(l => [l.bookQuiz || [], bookQuizState.answers[l.n] || {}]);
   $('pd-bq').textContent = bqs.filter(([q, a]) => q.length && Object.keys(a || {}).length >= q.length).length + ' / ' + bqs.length;
