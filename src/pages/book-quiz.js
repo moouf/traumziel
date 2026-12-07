@@ -541,8 +541,13 @@ function bookQuizRenderStep(n, idx) {
     return `<button class="${cls}" onclick="bookQuizAnswer(${n},${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
   }).join('');
   const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
+  // Lesson 4 (German) is the longest quiz in the level (36 vs 23-25): explain why instead of
+  // splitting it. A split would need new per-lesson screens + migrating answers keyed by
+  // absolute index — see first-4-edits.md.
+  const bq4Note = (COURSE.id === 'de' && n === 4) ? `<div class="gr-note" style="margin-bottom:10px">📚 اختبار الدرس ده أطول من غيره (36 سؤال) لأنه بيجمع كل قواعد الأكل والتسوق — Nominativ &amp; Akkusativ وmögen — خد وقتك، وتقدر توقف وتكمل بعدين من حيث وقفت.</div>` : '';
   bookQuizEl(n, 'body').innerHTML = `<div class="bq-card fade-up">
     <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
+    ${bq4Note}
     ${q.audio ? bookTrackButton(q.audio) : ''}
     <div class="bq-q">${bidiFix(q.q)}</div>
     ${q.qar ? `<div class="bq-qar" dir="rtl">${q.qar}</div>` : ''}
