@@ -10,23 +10,23 @@ service cloud.firestore {
                             && request.resource.data.state.size() < 900000;
     }
     // Anyone signed in can see the ranking, and each user can write or delete only their own row.
-    // Anti-cheat mitigation (rules only — there is no server code in this project):
-    // the app writes the user's TOTAL xp, so one write can never be a small
-    // increment. The caps below therefore limit the total per write instead:
-    // a new row may start at most at 5000 XP, and an existing row may grow
-    // by at most 5000 XP per write, never shrink, and its updatedAt must
-    // always move forward. A one-line console paste of 10,000,000 XP no
-    // longer works. This is NOT a full fix: a determined cheater can still
-    // delete their row and re-create it at 5000, or script repeated +5000
-    // writes. A real fix needs a Cloud Function (Blaze plan) that awards XP
-    // server-side from actual quiz history instead of trusting the client.
-    // Honest edge case: a guest who earned over 5000 XP before their first
-    // sign-in cannot create a leaderboard row until their total is under
-    // the cap — their progress itself is unaffected, only the ranking row.
+    //
+    // About cheating: these rules cannot stop it. The app writes the user's
+    // TOTAL xp, so any per-write cap is only a speed bump — a scripted console
+    // just adds the cap again and again. The caps that were here before were
+    // removed because they cost honest users and bought almost nothing:
+    //   - a 5000 cap on create locked out anyone who had earned more than
+    //     5000 XP before their first sign-in (the app is guest-first, and the
+    //     German course alone is worth roughly 14,500 XP);
+    //   - a +5000 cap on update froze the row permanently for anyone whose
+    //     offline progress spanned more than 5000 XP between two writes;
+    //   - requiring updatedAt to move forward broke devices with a slow clock.
+    // The real fix is a Cloud Function (Blaze plan) that awards XP server-side
+    // from actual quiz history instead of trusting the client.
     match /leaderboard/{uid} {
       allow read: if request.auth != null;
       allow delete: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid
+      allow create, update: if request.auth != null && request.auth.uid == uid
                             && request.resource.data.keys().hasAll(['name', 'avatar', 'xp', 'updatedAt'])
                             && request.resource.data.keys().hasOnly(['name', 'avatar', 'avaCfg', 'xp', 'updatedAt'])
                             && request.resource.data.name is string
@@ -35,23 +35,8 @@ service cloud.firestore {
                             && request.resource.data.avatar is int
                             && request.resource.data.xp is int
                             && request.resource.data.xp >= 0
-                            && request.resource.data.xp <= 5000
+                            && request.resource.data.xp <= 10000000
                             && request.resource.data.updatedAt is int
-                            && (!('avaCfg' in request.resource.data)
-                                || (request.resource.data.avaCfg is string
-                                    && request.resource.data.avaCfg.size() < 1000));
-      allow update: if request.auth != null && request.auth.uid == uid
-                            && request.resource.data.keys().hasAll(['name', 'avatar', 'xp', 'updatedAt'])
-                            && request.resource.data.keys().hasOnly(['name', 'avatar', 'avaCfg', 'xp', 'updatedAt'])
-                            && request.resource.data.name is string
-                            && request.resource.data.name.size() > 0
-                            && request.resource.data.name.size() <= 30
-                            && request.resource.data.avatar is int
-                            && request.resource.data.xp is int
-                            && request.resource.data.xp >= resource.data.xp
-                            && request.resource.data.xp <= resource.data.xp + 5000
-                            && request.resource.data.updatedAt is int
-                            && request.resource.data.updatedAt > resource.data.updatedAt
                             && (!('avaCfg' in request.resource.data)
                                 || (request.resource.data.avaCfg is string
                                     && request.resource.data.avaCfg.size() < 1000));
