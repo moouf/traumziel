@@ -624,10 +624,16 @@ function bookQuizReset(n) {
 }
 // A finished quiz goes into the history once per attempt (the stats, the week chart and "recent sessions" read it);
 // showing the same score screen again does not add it twice. Returns true the first time.
+// Skipped answers ('skip') count neither right nor wrong: the logged entry uses the
+// ANSWERED count as its denominator, like the score screen does — otherwise the
+// profile accuracy (weighted by c) and the session % would disagree with the %
+// the user just saw. Same convention as quiz.js: c = answered, total = original total.
 function quizLogOnce(key, answers, total, correct, type) {
   const sig = JSON.stringify(answers || {}), k = progressKey('logged_' + key);
   try { if(localStorage.getItem(k) === sig) return false; localStorage.setItem(k, sig); } catch(e) {}
-  hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: total, s: total ? Math.round(correct / total * 100) : 0, type, score: correct, total });
+  const skipped = Object.values(answers || {}).filter(v => v === 'skip').length;
+  const answered = total - skipped;
+  hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: answered, s: answered ? Math.round(correct / answered * 100) : 0, type, score: correct, total });
   saveState();
   return true;
 }
@@ -658,7 +664,7 @@ function bookQuizReport(lesson, quiz, answers) {
     const pct = answered ? Math.round(correct / answered * 100) : 0;
     if(quizLogOnce('bq' + lesson, answers, total, correct, 'book_quiz')) {
       quizMistakesToReview(quiz, answers, (LESSONS[lesson - 1] || {}).words || []);
-      tzTrack('book_quiz_complete', { lesson, score_pct: pct, questions: total });
+      tzTrack('book_quiz_complete', { lesson, score_pct: pct, questions: answered });
     }
     buddyQuizEnd(pct);
   } catch(e) {}
