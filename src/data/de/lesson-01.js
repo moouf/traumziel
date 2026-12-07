@@ -429,13 +429,13 @@ const BOOK_QUIZ = [
 
 // Reading dialogues
 var _RD=[
-  {scene:"A",lines:[
+  {scene:"A",title:"Hallo, wie geht's? 👋",lines:[
     {spk:"Niklas",de:"Hallo Nina!",               ar:"مرحباً نينا!",    tokens:[{t:"Hallo",ar:"مرحباً"},{t:"Nina!",ar:"نينا"}]},
     {spk:"Nina",  de:"Hallo Niklas! Wie geht's?", ar:"مرحباً نيكلاس! كيف حالك؟", tokens:[{t:"Hallo",ar:"مرحباً"},{t:"Niklas!",ar:"نيكلاس"},{t:"Wie geht's?",ar:"كيف حالك؟",phrase:true}]},
     {spk:"Niklas",de:"Danke, sehr gut! Und dir?", ar:"شكراً، بخير جداً! وأنت؟", tokens:[{t:"Danke,",ar:"شكراً"},{t:"sehr gut!",ar:"بخير جداً",phrase:true},{t:"Und dir?",ar:"وأنت؟",phrase:true}]},
     {spk:"Nina",  de:"Ganz gut, danke.",           ar:"بخير تماماً، شكراً.", tokens:[{t:"Ganz gut,",ar:"بخير تماماً",phrase:true},{t:"danke.",ar:"شكراً"}]}
   ]},
-  {scene:"B",lines:[
+  {scene:"B",title:"Wer bist du? 🙋",lines:[
     {spk:"Julia", de:"Hallo Nina!",               ar:"مرحباً نينا!",    tokens:[{t:"Hallo",ar:"مرحباً"},{t:"Nina!",ar:"نينا"}]},
     {spk:"Nina",  de:"Hallo Julia! Wie geht's dir?", ar:"مرحباً جوليا! كيف حالك؟", tokens:[{t:"Hallo",ar:"مرحباً"},{t:"Julia!",ar:"جوليا"},{t:"Wie geht's dir?",ar:"كيف حالك؟",phrase:true}]},
     {spk:"Julia", de:"Danke, gut. Und dir?",      ar:"شكراً، بخير. وأنت؟", tokens:[{t:"Danke,",ar:"شكراً"},{t:"gut.",ar:"بخير"},{t:"Und dir?",ar:"وأنت؟",phrase:true}]},
@@ -445,7 +445,7 @@ var _RD=[
     {spk:"Julia", de:"Entschuldigung, wie heißt du?", ar:"عفواً، ما اسمك؟", tokens:[{t:"Entschuldigung,",ar:"عفواً"},{t:"wie heißt du?",ar:"ما اسمك؟",phrase:true}]},
     {spk:"Niklas",de:"Niklas.",                   ar:"نيكلاس.",         tokens:[{t:"Niklas.",ar:"نيكلاس"}]}
   ]},
-  {scene:"C",lines:[
+  {scene:"C",title:"Tschüs! Bis bald! 👋",lines:[
     {spk:"Julia", de:"Tschüs!",                   ar:"وداعاً!",         tokens:[{t:"Tschüs!",ar:"وداعاً"}]},
     {spk:"Niklas",de:"Tschüs Julia! Bis bald!",   ar:"وداعاً جوليا! إلى اللقاء!", tokens:[{t:"Tschüs",ar:"وداعاً"},{t:"Julia!",ar:"جوليا"},{t:"Bis bald!",ar:"إلى اللقاء",phrase:true}]},
     {spk:"Nina",  de:"Ciao!",                     ar:"وداعاً!",         tokens:[{t:"Ciao!",ar:"وداعاً"}]}
@@ -454,11 +454,11 @@ var _RD=[
 
 // Reading dialogues
 var _RD2=[
-  {scene:"A",lines:[
+  {scene:"A",title:"Mein Name ist … 💼",lines:[
     {spk:"Weber", de:"Guten Morgen. Mein Name ist Nina Weber.",  ar:"صباح الخير. اسمي نينا ويبر.", tokens:[{t:"Guten Morgen.",ar:"صباح الخير",phrase:true},{t:"Mein Name ist Nina Weber.",ar:"اسمي نينا ويبر",phrase:true}]},
     {spk:"Hansen",de:"Guten Morgen, Frau Weber! Ich heiße Oliver Hansen.", ar:"صباح الخير، السيدة ويبر! اسمي أوليفر هانسن.", tokens:[{t:"Guten Morgen,",ar:"صباح الخير",phrase:true},{t:"Frau Weber!",ar:"السيدة ويبر"},{t:"Ich heiße Oliver Hansen.",ar:"اسمي أوليفر هانسن",phrase:true}]}
   ]},
-  {scene:"B",lines:[
+  {scene:"B",title:"Wie geht es Ihnen? 🤝",lines:[
     {spk:"Weber",  de:"Guten Tag, Frau Kowalski.", ar:"نهارك سعيد، السيدة كوالسكي.", tokens:[{t:"Guten Tag,",ar:"نهارك سعيد",phrase:true},{t:"Frau Kowalski.",ar:"السيدة كوالسكي"}]},
     {spk:"Kowalski",de:"Guten Tag, Frau Weber. Wie geht es Ihnen?", ar:"نهارك سعيد، السيدة ويبر. كيف حالك؟", tokens:[{t:"Guten Tag,",ar:"نهارك سعيد",phrase:true},{t:"Frau Weber.",ar:"السيدة ويبر"},{t:"Wie geht es Ihnen?",ar:"كيف حالك؟ (رسمي)",phrase:true}]},
     {spk:"Weber",  de:"Danke, gut. Und Ihnen?", ar:"شكراً، بخير. وأنت؟", tokens:[{t:"Danke,",ar:"شكراً"},{t:"gut.",ar:"بخير"},{t:"Und Ihnen?",ar:"وأنت؟ (رسمي)",phrase:true}]},
@@ -469,7 +469,7 @@ var _RD2=[
     {spk:"Kowalski",de:"Guten Tag! Entschuldigung, wie heißen Sie?", ar:"نهارك سعيد! عفواً، ما اسمك؟", tokens:[{t:"Guten Tag!",ar:"نهارك سعيد",phrase:true},{t:"Entschuldigung,",ar:"عفواً"},{t:"wie heißen Sie?",ar:"ما اسمك؟ (رسمي)",phrase:true}]},
     {spk:"Hansen", de:"Oliver Hansen.", ar:"أوليفر هانسن.", tokens:[{t:"Oliver Hansen.",ar:"أوليفر هانسن"}]}
   ]},
-  {scene:"C",lines:[
+  {scene:"C",title:"Auf Wiedersehen! 👋",lines:[
     {spk:"Kowalski",de:"Auf Wiedersehen, Herr Hansen. Tschüs, Frau Weber.", ar:"مع السلامة، السيد هانسن. وداعاً، السيدة ويبر.", tokens:[{t:"Auf Wiedersehen,",ar:"مع السلامة",phrase:true},{t:"Herr Hansen.",ar:"السيد هانسن"},{t:"Tschüs,",ar:"وداعاً"},{t:"Frau Weber.",ar:"السيدة ويبر"}]},
     {spk:"Weber",  de:"Auf Wiedersehen, Frau Kowalski.", ar:"مع السلامة، السيدة كوالسكي.", tokens:[{t:"Auf Wiedersehen,",ar:"مع السلامة",phrase:true},{t:"Frau Kowalski.",ar:"السيدة كوالسكي"}]},
     {spk:"Hansen", de:"Auf Wiedersehen!", ar:"مع السلامة!", tokens:[{t:"Auf Wiedersehen!",ar:"مع السلامة",phrase:true}]}
