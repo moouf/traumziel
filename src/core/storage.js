@@ -75,7 +75,12 @@ function courseProgress(id) {
     return { lrnW: [...lrnW], revW: [...revW], hist, wordStats, xp, bq, fe: feAnswered };
   }
   const get = (k, d) => { try { const v = localStorage.getItem(id + '_' + k); return v === null ? d : JSON.parse(v); } catch(e) { return d; } };
-  const bq = {}, re = new RegExp('^' + id + '_bqa(\d*)$');
+  const bq = {}, re = new RegExp('^' + id + '_bqa([0-9]*)$');
+  // NOTE: this used to be '(\d*)' — but '\d' inside a string literal collapses
+  // to just 'd', so the regex only matched 'bqa' (lesson 1) and silently
+  // dropped every lesson 2+ book-quiz answer for any course read from
+  // localStorage (i.e. every course except the active one). German looked
+  // fine because it is usually the active course and comes from memory.
   try {
     for(let i = 0; i < localStorage.length; i++) {
       const m = re.exec(localStorage.key(i) || '');
