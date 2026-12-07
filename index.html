@@ -70,7 +70,6 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
       <button class="auth-btn" onclick="vibe(); openAuthSheet('signin')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg><span>ادخل بالإيميل</span></button>
       <div class="auth-or">أو</div>
       <button class="auth-link" onclick="vibe(); showWelcomeStep('profile')">جرّب من غير حساب</button>
-      <div class="auth-note">الدخول اختياري — تقدر تجرّب من غير حساب وتبدأ الدرس 1 على طول</div>
       <button class="auth-link wlc-lang-back" id="wlc-lang-back" onclick="vibe(); wlcBackToLang()"></button>
       <div class="auth-note">بتسجيلك انت موافق على <a href="privacy.html" target="_blank" rel="noopener">سياسة الخصوصية</a></div>
     </div>
@@ -293,7 +292,7 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
       <div class="gr-card" style="text-align:center;margin-bottom:16px">
         <div style="font-size:48px;margin-bottom:8px">📝</div>
         <div style="font-size:18px;font-weight:900;color:var(--text-primary);margin-bottom:6px">امتحان شامل على كل الدروس (1-12)</div>
-        <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">الامتحان ده بيغطي كل المهارات: المفردات، القواعد، القراءة، الاستماع، التحدث والكتابة — وبيدّيك نتيجة من 100% مع تقييم مستواك وأهم حاجة محتاج تراجعها.</div>
+        <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">الامتحان ده 30 سؤال اختيار من متعدد بيغطي المفردات، القواعد، القراءة، والاستماع، وأسئلة مواقف لمهارتي التحدث والكتابة — بتختار الرد أو الصيغة الصح، من غير نطق بالمايك ولا كتابة حرة — وبيدّيك نتيجة من 100% مع تقييم مستواك وأهم حاجة محتاج تراجعها.</div>
       </div>
       <div class="gr-card" style="margin-bottom:16px">
         <div class="gr-rule-title" style="margin-bottom:10px">تفاصيل الامتحان</div>
@@ -302,14 +301,12 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
           <div>📘 القواعد — 5 أسئلة</div>
           <div>📖 القراءة — نص + 5 أسئلة</div>
           <div>🎧 الاستماع — حوار + 5 أسئلة</div>
-          <div>🗣️ التحدث — 5 أسئلة مواقف</div>
-          <div>✍️ الكتابة — 5 أسئلة</div>
+          <div>🗣️ التحدث — 5 أسئلة مواقف (اختار الرد المناسب)</div>
+          <div>✍️ الكتابة — 5 أسئلة (اختار الصيغة الصح)</div>
         </div>
         <div style="margin-top:10px;font-size:12px;color:var(--text-tertiary)">إجمالي 30 سؤال — خد وقتك وركّز 💪</div>
       </div>
       <button class="btn btn-pri" style="width:100%" onclick="vibe();startFinalExam()">ابدأ الامتحان 🚀</button>
-      <div style="margin-top:10px;font-size:12px;color:var(--text-secondary);text-align:center;line-height:1.7">اختياري — مش لازم تعمله دلوقتي، وتقدر تكمل من حيث وقفت في أي وقت.</div>
-      <button class="btn btn-sec" style="width:100%;margin-top:10px" onclick="vibe();feSkipToLesson1()">تخطَّ الامتحان وابدأ Lektion 1 ⏭️</button>
     </div>
   </div>
 </div>
