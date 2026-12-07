@@ -5,6 +5,11 @@ function startFinalExam() {
   renderFinalExam();
   goTo('s-final-exam');
 }
+// Placement exam is optional: skip it and start Lesson 1. Resume still works via feAnswered.
+function feSkipToLesson1() {
+  tzTrack('final_exam_skipped');
+  openLesson(1);
+}
 function renderFinalExam() {
   const total = FINAL_EXAM.length;
   if(Object.keys(feAnswered).length === total) { showFeResult(); return; }
@@ -130,6 +135,14 @@ function showFeResult() {
     💡 أكتر مهارة محتاجة شغل: <b>${FE_SKILL_LABELS[weakest.skill]}</b> — ${FE_ADVICE[weakest.skill] || 'راجع الدروس اللي فيها الموضوع ده'}.
   </div>` : '';
 
+  // Start-here recommendation from the OVERALL score (bands, not the weakest skill alone:
+  // one weak skill out of 5 questions is noisy; the weakest skill still drives the advice above).
+  // 85%+ = polish the last lesson · 60-84% = second half · 40-59% = first big grammar step (L4, Akkusativ) · <40% = from the start.
+  const FE_START_BANDS = [[85, 12], [60, 7], [40, 4], [0, 1]];
+  const feStart = (FE_START_BANDS.find(([min]) => pct >= min) || [0, 1])[1];
+  const feStartLesson = LESSONS[feStart - 1];
+  const startHtml = `<button class="btn btn-pri" style="margin-top:8px;width:100%" onclick="vibe();openLesson(${feStart})">ابدأ من الدرس ${feStart}${feStartLesson ? ' — ' + feStartLesson.topic : ''} 📚</button>`;
+
   document.getElementById('fe-body').innerHTML = `<div class="bq-score-box fade-up">
     <div style="font-size:48px;margin-bottom:12px">${verdictIcon}</div>
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:4px">نتيجة امتحان تحديد المستوى</div>
@@ -139,6 +152,7 @@ function showFeResult() {
     <div style="text-align:right">${skillRowsHtml}</div>
     ${recommendHtml}
     <button class="btn btn-sec" style="margin-top:16px;width:100%" onclick="vibe();feAnswered={};feStep=0;saveState();renderFinalExam()">أعد الامتحان 🔄</button>
+    ${startHtml}
     <button class="btn btn-pri" style="margin-top:8px;width:100%" onclick="vibe();goTo('s-lesson')">رجوع للدروس 📚</button>
   </div>`;
 }

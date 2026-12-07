@@ -70,8 +70,11 @@ function nextBookQ2() {
 function showBq2FinalScore() {
   const total = BOOK_QUIZ2.length;
   const correct = Object.entries(bq2Answered).filter(([i,a])=>a===bqCorrectAnswer(BOOK_QUIZ2,i)).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
+  // Skipped speaking questions count neither right nor wrong (see showBqFinalScore).
+  const skipped = Object.values(bq2Answered).filter(a=>a==='skip').length;
+  const answered = total - skipped;
+  const wrong = answered - correct;
+  const pct = answered ? Math.round(correct / answered * 100) : 0;
   document.getElementById('bq2-progfill').style.width = '100%';
   document.getElementById('bq2-counter').textContent = `${total} / ${total}`;
   document.getElementById('bq2-next-btn').style.display = 'none';
@@ -79,6 +82,7 @@ function showBq2FinalScore() {
     <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
     <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
+    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} سؤال — متحسبوش في النتيجة</div>`:''}
     <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
       <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
         <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
@@ -353,8 +357,12 @@ function bqCorrectAnswer(quiz, i) {
 function showBqFinalScore() {
   const total = BOOK_QUIZ.length;
   const correct = Object.entries(bqAnswered).filter(([i,a])=>a===bqCorrectAnswer(BOOK_QUIZ,i)).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
+  // Skipped speaking questions count neither right nor wrong: they are out
+  // of both the score and the denominator (they used to count as wrong).
+  const skipped = Object.values(bqAnswered).filter(a=>a==='skip').length;
+  const answered = total - skipped;
+  const wrong = answered - correct;
+  const pct = answered ? Math.round(correct / answered * 100) : 0;
 
   document.getElementById('bq-progfill').style.width = '100%';
   document.getElementById('bq-counter').textContent = `${total} / ${total}`;
@@ -364,6 +372,7 @@ function showBqFinalScore() {
     <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
     <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
+    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} سؤال — متحسبوش في النتيجة</div>`:''}
     <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
       <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
         <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
@@ -383,9 +392,11 @@ function renderBqSpeak(idx, q, bodyId, nextBtnId, quizKey) {
   const answered = store[idx] !== undefined;
   const savedAns = store[idx];
   const isCorrect = savedAns === 'correct';
-  const fbHtml = answered
-    ? `<div class="bq-feedback ${isCorrect ? 'bq-fb-cor' : 'bq-fb-wrg'}">${isCorrect ? '✅ ممتاز! نطق رائع! 🎤' : '❌ حاول مرة تانية — الصح: ' + q.de}</div>`
-    : '';
+  const isSkipped = savedAns === 'skip';
+  // A skipped question is neither right nor wrong: neutral feedback, no red ❌
+  const fbHtml = !answered ? '' : isSkipped
+    ? `<div class="bq-feedback">⏭️ تخطّيت السؤال ده — لا صح ولا غلط، ومتحسبش في النتيجة</div>`
+    : `<div class="bq-feedback ${isCorrect ? 'bq-fb-cor' : 'bq-fb-wrg'}">${isCorrect ? '✅ ممتاز! نطق رائع! 🎤' : '❌ حاول مرة تانية — الصح: ' + q.de}</div>`;
 
   const de = q.de.replace(/'/g, "\\'");
   const ar = q.ar.replace(/'/g, "\\'");
@@ -541,8 +552,13 @@ function bookQuizRenderStep(n, idx) {
     return `<button class="${cls}" onclick="bookQuizAnswer(${n},${idx},'${o.replace(/'/g,"\\'")}','${q.a.replace(/'/g,"\\'")}',this)"${answered?' disabled style="cursor:default;"':''}>${o}</button>`;
   }).join('');
   const fbHtml = answered ? `<div class="bq-feedback ${ans===q.a?'bq-fb-cor':'bq-fb-wrg'}">${bidiFix(ans===q.a?'✅ صح! '+q.a:'❌ الصحيح: '+q.a)}</div>` : '';
+  // Lesson 4 (German) is the longest quiz in the level (36 vs 23-25): explain why instead of
+  // splitting it. A split would need new per-lesson screens + migrating answers keyed by
+  // absolute index — see first-4-edits.md.
+  const bq4Note = (COURSE.id === 'de' && n === 4) ? `<div class="gr-note" style="margin-bottom:10px">📚 اختبار الدرس ده أطول من غيره (36 سؤال) لأنه بيجمع كل قواعد الأكل والتسوق — Nominativ &amp; Akkusativ وmögen — خد وقتك، وتقدر توقف وتكمل بعدين من حيث وقفت.</div>` : '';
   bookQuizEl(n, 'body').innerHTML = `<div class="bq-card fade-up">
     <div class="bq-num">سؤال ${idx+1} — ${q.section}</div>
+    ${bq4Note}
     ${q.audio ? bookTrackButton(q.audio) : ''}
     <div class="bq-q">${bidiFix(q.q)}</div>
     ${q.qar ? `<div class="bq-qar" dir="rtl">${q.qar}</div>` : ''}
@@ -571,8 +587,13 @@ function bookQuizNext(n) {
 function bookQuizShowScore(n) {
   const total = bookQuizOf(n).length;
   const correct = Object.entries(bookQuizState.answers[n]).filter(([i,a])=>a===bookQuizOf(n)[i]?.a).length;
-  const wrong = total - correct;
-  const pct = Math.round(correct / total * 100);
+  // Defensive: a skipped answer ('skip') counts neither right nor wrong.
+  // The shared engine has no speaking questions today, but the same rule
+  // must hold if one is ever added.
+  const skipped = Object.values(bookQuizState.answers[n]).filter(a=>a==='skip').length;
+  const answered = total - skipped;
+  const wrong = answered - correct;
+  const pct = answered ? Math.round(correct / answered * 100) : 0;
   bookQuizEl(n, 'progfill').style.width = '100%';
   bookQuizEl(n, 'counter').textContent = `${total} / ${total}`;
   bookQuizEl(n, 'next-btn').style.display = 'none';
@@ -580,6 +601,7 @@ function bookQuizShowScore(n) {
     <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
     <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
+    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} سؤال — متحسبوش في النتيجة</div>`:''}
     <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
       <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
         <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
@@ -602,10 +624,16 @@ function bookQuizReset(n) {
 }
 // A finished quiz goes into the history once per attempt (the stats, the week chart and "recent sessions" read it);
 // showing the same score screen again does not add it twice. Returns true the first time.
+// Skipped answers ('skip') count neither right nor wrong: the logged entry uses the
+// ANSWERED count as its denominator, like the score screen does — otherwise the
+// profile accuracy (weighted by c) and the session % would disagree with the %
+// the user just saw. Same convention as quiz.js: c = answered, total = original total.
 function quizLogOnce(key, answers, total, correct, type) {
   const sig = JSON.stringify(answers || {}), k = progressKey('logged_' + key);
   try { if(localStorage.getItem(k) === sig) return false; localStorage.setItem(k, sig); } catch(e) {}
-  hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: total, s: total ? Math.round(correct / total * 100) : 0, type, score: correct, total });
+  const skipped = Object.values(answers || {}).filter(v => v === 'skip').length;
+  const answered = total - skipped;
+  hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: answered, s: answered ? Math.round(correct / answered * 100) : 0, type, score: correct, total });
   saveState();
   return true;
 }
@@ -617,7 +645,7 @@ function quizMistakesToReview(quiz, answers, words) {
   let added = 0;
   Object.entries(answers || {}).forEach(([i, a]) => {
     const q = quiz[i], right = bqCorrectAnswer(quiz, i);
-    if(!q || a === right) return;
+    if(!q || a === 'skip' || a === right) return;
     const w = byText.get(norm(right)) || byText.get(norm(q.de)) || byText.get(norm(q.q));
     if(!w) return;
     updateStats(w.de, false);
@@ -631,10 +659,12 @@ function bookQuizReport(lesson, quiz, answers) {
   try {
     const total = quiz.length;
     const correct = Object.entries(answers || {}).filter(([i, v]) => v === bqCorrectAnswer(quiz, i)).length;
-    const pct = total ? Math.round(correct / total * 100) : 0;
+    const skipped = Object.values(answers || {}).filter(v => v === 'skip').length;
+    const answered = total - skipped;
+    const pct = answered ? Math.round(correct / answered * 100) : 0;
     if(quizLogOnce('bq' + lesson, answers, total, correct, 'book_quiz')) {
       quizMistakesToReview(quiz, answers, (LESSONS[lesson - 1] || {}).words || []);
-      tzTrack('book_quiz_complete', { lesson, score_pct: pct, questions: total });
+      tzTrack('book_quiz_complete', { lesson, score_pct: pct, questions: answered });
     }
     buddyQuizEnd(pct);
   } catch(e) {}

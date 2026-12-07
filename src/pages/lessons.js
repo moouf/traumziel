@@ -26,13 +26,14 @@ function renderLessonsList() {
     </div>`;
   }
   const feTotal = FINAL_EXAM.length;
+  const feAns = Object.keys(feAnswered).length;
   const feCorrect = Object.entries(feAnswered).filter(([i,a])=>a===FINAL_EXAM[i]?.a).length;
-  const feDone = Object.keys(feAnswered).length === feTotal && feTotal>0;
+  const feDone = feAns === feTotal && feTotal>0;
   if(feTotal) html += `<div class="ls-cat-card" onclick="vibe(); goTo('s-final-exam-intro')" style="border-right-color:var(--text-primary);margin-top:8px">
     <div class="ls-cat-ico" style="background:#fef9c3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
     <div class="ls-cat-info">
       <div class="ls-cat-name">امتحان تحديد المستوى 🎓</div>
-      <div class="ls-cat-count">${feDone ? `نتيجتك: ${Math.round(feCorrect/feTotal*100)}%` : `امتحان شامل على كل الدروس — ${feTotal} سؤال`}</div>
+      <div class="ls-cat-count">${feDone ? `نتيجتك: ${Math.round(feCorrect/feTotal*100)}%` : `امتحان شامل على كل الدروس — ${feTotal} سؤال · اختياري${feAns ? ' · تقدر تكمل من حيث وقفت' : ' · تقدر تتخطاه وتبدأ من الدرس 1'}`}</div>
       <div class="ls-cat-prog"><div class="ls-cat-bar" style="background:#fef9c3"><div class="ls-cat-bar-f" style="width:${feDone?Math.round(feCorrect/feTotal*100):0}%;background:#b45309"></div></div></div>
     </div>
     <div style="color:#b45309"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></div>

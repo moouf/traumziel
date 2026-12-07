@@ -9,7 +9,20 @@ service cloud.firestore {
                             && request.resource.data.state is string
                             && request.resource.data.state.size() < 900000;
     }
-    // Anyone signed in can see the ranking, and each user can write or delete only their own row
+    // Anyone signed in can see the ranking, and each user can write or delete only their own row.
+    //
+    // About cheating: these rules cannot stop it. The app writes the user's
+    // TOTAL xp, so any per-write cap is only a speed bump — a scripted console
+    // just adds the cap again and again. The caps that were here before were
+    // removed because they cost honest users and bought almost nothing:
+    //   - a 5000 cap on create locked out anyone who had earned more than
+    //     5000 XP before their first sign-in (the app is guest-first, and the
+    //     German course alone is worth roughly 14,500 XP);
+    //   - a +5000 cap on update froze the row permanently for anyone whose
+    //     offline progress spanned more than 5000 XP between two writes;
+    //   - requiring updatedAt to move forward broke devices with a slow clock.
+    // The real fix is a Cloud Function (Blaze plan) that awards XP server-side
+    // from actual quiz history instead of trusting the client.
     match /leaderboard/{uid} {
       allow read: if request.auth != null;
       allow delete: if request.auth != null && request.auth.uid == uid;

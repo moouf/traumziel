@@ -74,11 +74,13 @@ function refreshHome() {
     const p = _hmLessonProg(n);
     $('hm-hero-lbl').textContent = lbl;
     $('hm-hero-ttl').textContent = COURSE.id === 'de' ? 'الدرس ' + n : LESSONS[n - 1].title;
-    $('hm-hero-sub').innerHTML = LESSONS[n - 1].topic + ' · <span style="white-space:nowrap">' + p.l + ' من ' + p.n + ' كلمة</span>';
+    // Fresh lesson: no bare "0 من N كلمة" — show a small first-session goal (5 words) instead
+    $('hm-hero-sub').innerHTML = LESSONS[n - 1].topic + ' · <span style="white-space:nowrap">' + (p.l ? p.l + ' من ' + p.n + ' كلمة' : 'أول خطوة: اتعلم 5 كلمات 💪') + '</span>';
     $('hm-hero-num').textContent = n;
     $('hm-hero-bar').style.width = p.p + '%';
-    $('hm-hero-pct').textContent = p.p + '%';
-    $('hm-hero-btn-lbl').textContent = p.l ? 'كمّل المذاكرة' : 'ابدأ الدرس';
+    // Fresh lesson: no bare 0% — the bar already shows 0, the label shows the next step
+    $('hm-hero-pct').textContent = p.p ? p.p + '%' : 'ابدأ!';
+    $('hm-hero-btn-lbl').textContent = p.l ? 'كمّل المذاكرة' : (COURSE.id === 'de' ? 'ابدأ Lektion ' + n : 'ابدأ الدرس ' + n);
   }
 
   // Word of the day (changes daily)

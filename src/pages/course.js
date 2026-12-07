@@ -54,7 +54,7 @@ function courseRenderLesson() {
   // German lessons 1 and 2 keep their own quiz screens (they have spelling and speaking questions)
   const bqOpen = COURSE.id === 'de' && L.n === 1 ? "goTo('s-bookquiz')" : COURSE.id === 'de' && L.n === 2 ? 'startBookQuiz2()' : `bookQuizStart(${L.n})`;
   if(L.bookQuiz && L.bookQuiz.length) html += courseCard({ onclick: bqOpen, color: '#f59e0b', bg: 'var(--tint-orange)',
-    icon: COURSE_ICONS.quiz, name: 'اختبر نفسك', sub: `${L.bookQuiz.length} سؤال على الدرس` });
+    icon: COURSE_ICONS.quiz, name: 'اختبر نفسك', sub: (COURSE.id === 'de' && L.n === 4) ? `${L.bookQuiz.length} سؤال — أطول اختبار في المستوى (بيجمع قواعد الأكل)` : `${L.bookQuiz.length} سؤال على الدرس` });
   document.getElementById('cl-cats').innerHTML = lessonMap(html, 'lesson');
   document.getElementById('bqc-title').textContent = `اختبر نفسك — ${L.title}`;
 }
