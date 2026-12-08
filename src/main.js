@@ -21,17 +21,11 @@ loadState();
 pruneStaleWords();
 applyTheme();
 if(document.getElementById('splash')) setTimeout(hideSplash, Math.max(400, 2500 - performance.now())); // the splash screen stays for 2.5 seconds
-// Lessons 1 and 2 keep their own book-quiz code, so their score screens are wrapped here to report the result
-if(COURSE.id === 'de') {
-  [[1, 'showBqFinalScore', BOOK_QUIZ], [2, 'showBq2FinalScore', BOOK_QUIZ2]].forEach(([lesson, fn, quiz]) => {
-    const orig = window[fn];
-    window[fn] = function() {
-      const r = orig.apply(this, arguments);
-      bookQuizReport(lesson, quiz, bookQuizState.answers[lesson]);
-      return r;
-    };
-  });
-}
+// Lessons 1 and 2 keep their own book-quiz code; their score screens report
+// the result themselves (book-quiz.js), gated so only an in-session
+// completion logs the attempt — a revisit only shows the score again.
+// (Do not re-add a wrapper here that reports on every score render: its
+// localStorage-only guard cannot stop a re-log on a new device.)
 (function() { const q = document.getElementById('br-q'); if(q) q.placeholder = `دوّر على كلمة بال${COURSE.name.replace(/^ال/, '')} أو بالعربي`; })();
 // Voice credit for the active course (the Turkish and Japanese voices' licence, CC BY-NC-SA 4.0, asks for it)
 (function() {
