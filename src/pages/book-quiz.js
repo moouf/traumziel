@@ -82,7 +82,7 @@ function showBq2FinalScore() {
     <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
     <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} سؤال — متحسبوش في النتيجة</div>`:''}
+    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} ${skipped >= 3 && skipped <= 10 ? 'أسئلة' : 'سؤال'} — متحسبوش في النتيجة</div>`:''}
     <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
       <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
         <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
@@ -372,7 +372,7 @@ function showBqFinalScore() {
     <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
     <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} سؤال — متحسبوش في النتيجة</div>`:''}
+    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} ${skipped >= 3 && skipped <= 10 ? 'أسئلة' : 'سؤال'} — متحسبوش في النتيجة</div>`:''}
     <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
       <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
         <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
@@ -601,7 +601,7 @@ function bookQuizShowScore(n) {
     <div style="font-size:48px;margin-bottom:12px">${pct>=80?'🏆':pct>=60?'👍':'💪'}</div>
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:8px">النتيجة النهائية</div>
     <div style="font-size:42px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} سؤال — متحسبوش في النتيجة</div>`:''}
+    ${skipped?`<div style="font-size:13px;font-weight:700;color:var(--text-secondary);margin-bottom:8px">⏭️ تخطّيت ${skipped} ${skipped >= 3 && skipped <= 10 ? 'أسئلة' : 'سؤال'} — متحسبوش في النتيجة</div>`:''}
     <div style="display:flex;gap:16px;justify-content:center;margin:12px 0">
       <div style="text-align:center;background:#dcfce7;border-radius:14px;padding:12px 20px">
         <div style="font-size:28px;font-weight:900;color:#166534">${correct}</div>
