@@ -9,5 +9,5 @@ export const firebaseConfig = {
   storageBucket: 'traumziel.firebasestorage.app',
   messagingSenderId: '402474373223',
   appId: '1:402474373223:web:19a29a78c0cf2be216c4c2',
-  measurementId: 'G-HSC4PP6K7B',
+  // Google Analytics disabled until consent (issue 6) — add measurementId back to re-enable.
 };
