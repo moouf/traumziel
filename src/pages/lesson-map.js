@@ -29,6 +29,19 @@ const LMAP_PLACES = {
 const LMAP_ARROW_PREV = '<svg class="lg-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LMAP_ARROW_NEXT = '<svg class="lg-arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const LMAP_BOSS = /bookQuiz|BookQuiz|s-bookquiz|s-final-exam/; // the test at the end of a lesson's line
+/** Is a boss station (book quiz / final exam) finished? From the saved answers, not the card. */
+function lmBossDone(it) {
+  if(/s-final-exam/.test(it.on)) return FINAL_EXAM.length > 0 && Object.keys(feAnswered || {}).length >= FINAL_EXAM.length;
+  let n = null, m;
+  if((m = /bookQuizStart\((\d+)\)/.exec(it.on))) n = +m[1];
+  else if(/startBookQuiz2\(\)/.test(it.on)) n = 2;
+  else if(/startBookQuiz\(\)/.test(it.on)) n = 1;
+  else if((m = /s-bookquiz(\d*)/.exec(it.on))) n = +(m[1] || 1);
+  if(n === null) return false;
+  const total = ((LESSONS[n - 1] || {}).bookQuiz || []).length;
+  const ans = (typeof bookQuizState !== 'undefined' && bookQuizState.answers[n]) || {};
+  return total > 0 && Object.keys(ans).length >= total;
+}
 const LMAP_REDUCE = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e) { return false; } })();
 
 /** The cards a screen built, as plain data. */
@@ -46,6 +59,9 @@ function lessonMapItems(cardsHtml) {
     };
   });
   items.forEach(it => { it.pct = it.total ? Math.round(it.learned / it.total * 100) : 0; it.done = it.tracked && it.total > 0 && it.learned >= it.total; });
+  // A book-quiz ("boss") station has no word count, so it can never be done
+  // from the card — it is done when all its questions are answered.
+  items.forEach(it => { if(it.boss && !it.done) it.done = lmBossDone(it); });
   return items;
 }
 /** kind: 'lessons' (the list of lessons → globe) or 'lesson' (the sections of one lesson → its city). */
@@ -302,7 +318,14 @@ function lcityHtml(items) {
   if(typeof opened === 'number' && opened >= 0 && opened < items.length) {
     at = opened;
     // that station is finished: the avatar moves on to the next one that is not
-    if(items[at].done) { let k = at + 1; while(k < items.length - 1 && items[k].done) k++; at = Math.min(k, items.length - 1); }
+    if(items[at].done) {
+      let k = at + 1;
+      while(k < items.length && items[k].done) k++;
+      // Nothing unfinished ahead (e.g. the finished quiz is the last station
+      // but earlier ones are not done): go back to the first unfinished one
+      // instead of parking on a done station.
+      at = k < items.length ? k : firstOpen();
+    }
   } else at = firstOpen();
   _lc.items = items; _lc.at = at; _lc.key = key; _lc.city = city[0];
   const gap = 118, top = 124, H = top + (items.length - 1) * gap + 90;
@@ -310,7 +333,8 @@ function lcityHtml(items) {
   // the summary on top: words learned across the lesson's sections, and stations left
   const tracked = items.filter(it => it.tracked), total = tracked.reduce((s, it) => s + it.total, 0), learned = tracked.reduce((s, it) => s + it.learned, 0);
   const pct = total ? Math.round(learned / total * 100) : 0, left = items.length - at;
-  const hero = `<div class="lc-hero"><div class="lc-ring" style="--p:${pct}"><b>${pct}%</b></div><div class="lc-hero-t"><b>${city[0] ? `📍 ${city[0]} · ` : ''}${pct >= 100 ? 'خلصت كلمات الدرس 🎉' : learned ? 'كمّل من حيث وقفت' : 'يلا نبدأ الدرس'}</b><span>المحطة الجاية: ${lmEsc(items[at].name)} · باقي ${left} ${left > 2 && left < 11 ? 'محطات' : 'محطة'}</span></div></div>`;
+  const allDone = items.length > 0 && items.every(it => it.done);
+  const hero = `<div class="lc-hero"><div class="lc-ring" style="--p:${pct}"><b>${pct}%</b></div><div class="lc-hero-t"><b>${city[0] ? `📍 ${city[0]} · ` : ''}${allDone ? 'خلصت الدرس 🎉' : pct >= 100 ? 'خلصت كلمات الدرس 🎉' : learned ? 'كمّل من حيث وقفت' : 'يلا نبدأ الدرس'}</b><span>${allDone ? 'كل المحطات خلصت ✓ — راجع أي محطة تحب' : `المحطة الجاية: ${lmEsc(items[at].name)} · باقي ${left} ${left > 2 && left < 11 ? 'محطات' : 'محطة'}`}</span></div></div>`;
   return hero + `<div class="lc" style="height:${H}px"><svg class="lc-map" aria-hidden="true"></svg><div class="lc-layer"></div></div>`;
 }
 function lcityMount() {

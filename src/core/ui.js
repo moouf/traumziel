@@ -52,6 +52,10 @@ function triggerAnim(id) {
 function updateXPUI() {
   const pXp = document.getElementById('prof-xp-val');
   if(pXp) pXp.textContent = xp;
+  // The value is the active course's XP (the leaderboard shows the total
+  // across courses), so say which course it belongs to.
+  const pXl = document.getElementById('prof-xp-lbl');
+  if(pXl) pXl.textContent = 'XP في ' + (typeof COURSE !== 'undefined' && COURSE.name ? COURSE.name : '');
 }
 function showFloatingXP(btn, amount=10) {
   const el=document.createElement('div'); el.className='floating-xp'; el.textContent=`+${amount} XP 🔥`;

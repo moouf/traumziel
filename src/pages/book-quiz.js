@@ -1,5 +1,12 @@
 // Textbook exercises quiz for each lesson.
 
+// Set when a book quiz is finished in this session (the "next" button on the
+// last question) and consumed by the score screen, so only the completion
+// logs the attempt. A revisit of a finished quiz only shows the score:
+// the localStorage guard in quizLogOnce alone cannot stop a re-log, because
+// it does not exist on a new device.
+var bookQuizJustFinished = {};
+
 // bq state
 
 // bq2 state
@@ -64,7 +71,7 @@ function ansBq2(idx, chosen, correct, btn) {
 function nextBookQ2() {
   const total = BOOK_QUIZ2.length;
   bq2Step++;
-  if(bq2Step >= total) showBq2FinalScore();
+  if(bq2Step >= total) { bookQuizJustFinished[2] = true; showBq2FinalScore(); }
   else { renderBq2Step(bq2Step); _resetScroll('bq2-body'); }
 }
 function showBq2FinalScore() {
@@ -95,6 +102,11 @@ function showBq2FinalScore() {
     </div>
     <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bq2Answered={};bq2Step=0;saveState();renderBookQuiz2()">ابدأ من أول وجديد 🔄</button>
   </div>`;
+  // Only an in-session completion logs the attempt (history, mistakes,
+  // analytics): reopening a finished quiz only shows this score again.
+  const justFinished2 = !!bookQuizJustFinished[2];
+  bookQuizJustFinished[2] = false;
+  if(justFinished2) bookQuizReport(2, BOOK_QUIZ2, bq2Answered);
 }
 function renderBqSpell(idx, q, bodyId, nextBtnId, quizKey) {
   const store = quizKey === 'bq1' ? bqAnswered : bq2Answered;
@@ -341,6 +353,7 @@ function nextBookQ() {
   const total = BOOK_QUIZ.length;
   bqStep++;
   if(bqStep >= total) {
+    bookQuizJustFinished[1] = true;
     showBqFinalScore();
   } else {
     renderBqStep(bqStep);
@@ -385,6 +398,11 @@ function showBqFinalScore() {
     </div>
     <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bqAnswered={};bqStep=0;saveState();renderBookQuiz()">ابدأ من أول وجديد 🔄</button>
   </div>`;
+  // Only an in-session completion logs the attempt (history, mistakes,
+  // analytics): reopening a finished quiz only shows this score again.
+  const justFinished1 = !!bookQuizJustFinished[1];
+  bookQuizJustFinished[1] = false;
+  if(justFinished1) bookQuizReport(1, BOOK_QUIZ, bqAnswered);
 }
 // ── Book quiz SPEAK type ──
 function renderBqSpeak(idx, q, bodyId, nextBtnId, quizKey) {
@@ -475,7 +493,7 @@ function _completeBqSpeak(quizKey, idx, isCorrect, targetDe, targetAr, said) {
   const store = quizKey === 'bq1' ? bqAnswered : bq2Answered;
   store[idx] = isCorrect ? 'correct' : 'wrong';
   saveState();
-  if (isCorrect) { playSfx('cor'); vibe(30); xp += 10; updateXPUI(); }
+  if (isCorrect) { playSfx('cor'); vibe(30); }
   else { playSfx('wrg'); vibe([30, 50, 30]); }
   const bodyId = quizKey === 'bq1' ? 'bq-body' : 'bq2-body';
   const nextBtnId = quizKey === 'bq1' ? 'bq-next-btn' : 'bq2-next-btn';
@@ -509,7 +527,7 @@ window.ansBookQ = function(idx, chosen, correct, btn) {
     fb.className='bq-feedback '+(chosen===correct?'bq-fb-cor':'bq-fb-wrg');
     fb.innerHTML = bidiFix(chosen===correct?'✅ صح! '+correct:'❌ الصحيح: '+correct);
     card.appendChild(fb);
-    if(chosen===correct){ playSfx('cor'); vibe(30); xp+=5; updateXPUI(); saveState(); }
+    if(chosen===correct){ playSfx('cor'); vibe(30); saveState(); }
     else { playSfx('wrg'); vibe([20,30,20]); }
   }
   const total = BOOK_QUIZ.length;
@@ -581,7 +599,7 @@ function bookQuizAnswer(n, idx, chosen, correct) {
 function bookQuizNext(n) {
   const total = bookQuizOf(n).length;
   bookQuizState.step[n]++;
-  if(bookQuizState.step[n] >= total) bookQuizShowScore(n);
+  if(bookQuizState.step[n] >= total) { bookQuizJustFinished[n] = true; bookQuizShowScore(n); }
   else { bookQuizRenderStep(n, bookQuizState.step[n]); _resetScroll(bookQuizEl(n, 'body').id); }
 }
 function bookQuizShowScore(n) {
@@ -614,7 +632,11 @@ function bookQuizShowScore(n) {
     </div>
     <button class="btn btn-sec" style="margin-top:12px;width:100%" onclick="vibe();bookQuizReset(${n})">ابدأ من أول وجديد 🔄</button>
   </div>`;
-  bookQuizReport(n, bookQuizOf(n), bookQuizState.answers[n]);
+  // Only an in-session completion logs the attempt (history, mistakes,
+  // analytics): reopening a finished quiz only shows this score again.
+  const justFinished = !!bookQuizJustFinished[n];
+  bookQuizJustFinished[n] = false;
+  if(justFinished) bookQuizReport(n, bookQuizOf(n), bookQuizState.answers[n]);
 }
 function bookQuizReset(n) {
   bookQuizState.answers[n] = {};
