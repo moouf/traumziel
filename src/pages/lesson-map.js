@@ -315,14 +315,15 @@ const _lc = { pts: [], at: 0, key: '' };
 const firstOpen = items => { let k = items.findIndex(it => it.tracked && !it.done); if(k < 0) k = items.findIndex(it => !it.tracked && !it.boss); return k < 0 ? items.length - 1 : k; };
 function lcityHtml(items) {
   const n = appState.currentLesson || 1, city = (LMAP_CITIES[COURSE.id] || [])[n - 1] || ['', 0, 0], key = 'city' + n;
-  // The "next station" is always the first unfinished one. It used to resume
-  // at the last station the user tapped (lmSeen 'cityN_open'): tapping the
-  // boss just to peek made the map park on it afterwards and claim
-  // "المحطة الجاية: اختبر نفسك · باقي 1 محطة" while a dozen word stations
-  // before it were still unfinished (German L2, 2026-12-11 browser test).
-  // A station you are part-way through is still the first unfinished one,
-  // so resuming there needs no stored station.
-  const at = firstOpen(items);
+  // The "next station" label stays on the first unfinished one (PR #7):
+  // it must not park on a station merely peeked at. The AVATAR, though,
+  // stands where the user last was: the station they last opened
+  // (lmSeen 'cityN_last'), falling back to the first unfinished one
+  // when nothing was opened yet in this lesson. The boss counts too:
+  // if it was opened, the avatar stands there.
+  const next = firstOpen(items);
+  const last = lmSeen.get(key + '_last');
+  const at = (typeof last === 'number' && last >= 0 && last < items.length) ? last : next;
   _lc.items = items; _lc.at = at; _lc.key = key; _lc.city = city[0];
   const gap = 118, top = 124, H = top + (items.length - 1) * gap + 90;
   _lc.gap = gap; _lc.top = top; _lc.H = H;
@@ -330,9 +331,15 @@ function lcityHtml(items) {
   const tracked = items.filter(it => it.tracked), total = tracked.reduce((s, it) => s + it.total, 0), learned = tracked.reduce((s, it) => s + it.learned, 0);
   const pct = total ? Math.round(learned / total * 100) : 0, left = items.filter(it => !it.done).length;
   const allDone = items.length > 0 && items.every(it => it.done);
-  const hero = `<div class="lc-hero"><div class="lc-ring" style="--p:${pct}"><b>${pct}%</b></div><div class="lc-hero-t"><b>${city[0] ? `📍 ${city[0]} · ` : ''}${allDone ? 'خلصت الدرس 🎉' : pct >= 100 ? 'خلصت كلمات الدرس 🎉' : learned ? 'كمّل من حيث وقفت' : 'يلا نبدأ الدرس'}</b><span>${allDone ? 'كل المحطات خلصت ✓ — راجع أي محطة تحب' : `المحطة الجاية: ${lmEsc(items[at].name)} · باقي ${left} ${left > 2 && left < 11 ? 'محطات' : 'محطة'}`}</span></div></div>`;
+  const hero = `<div class="lc-hero"><div class="lc-ring" style="--p:${pct}"><b>${pct}%</b></div><div class="lc-hero-t"><b>${city[0] ? `📍 ${city[0]} · ` : ''}${allDone ? 'خلصت الدرس 🎉' : pct >= 100 ? 'خلصت كلمات الدرس 🎉' : learned ? 'كمّل من حيث وقفت' : 'يلا نبدأ الدرس'}</b><span>${allDone ? 'كل المحطات خلصت ✓ — راجع أي محطة تحب' : `المحطة الجاية: ${lmEsc(items[next].name)} · باقي ${left} ${left > 2 && left < 11 ? 'محطات' : 'محطة'}`}</span></div></div>`;
   return hero + `<div class="lc" style="height:${H}px"><svg class="lc-map" aria-hidden="true"></svg><div class="lc-layer"></div></div>`;
 }
+// A station was tapped and opened: remember it, so the avatar stands
+// there next time the map is shown. The lesson key is embedded in the
+// tap so it still records the right lesson even if another map was
+// rendered in between. This records the AVATAR's place only — the
+// "next station" label never reads this key (see lcityHtml).
+function lcTap(key, k) { lmSeen.set(key + '_last', k); }
 function lcityMount() {
   // German lessons each have their own screen, so several maps can exist: mount the one just rendered
   const box = [...document.querySelectorAll('.lc')].find(b => !b.dataset.ready); if(!box) return;
@@ -356,7 +363,7 @@ function lcityMount() {
   names.forEach((t, k) => { const j = k * 2 + 1; if(j < n) h += `<span class="lc-place" style="top:${(top + (j - .5) * gap).toFixed(0)}px">📍 ${t}</span>`; });
   items.forEach((it, k) => {
     const [x, y] = P[k], isNow = k === _lc.at, cls = it.boss ? 'end' : it.done ? 'done' : isNow ? 'now' : it.tracked ? 'todo' : 'open';
-    const tap = `onclick="vibe(); ${lmEsc(it.on)}"`;
+    const tap = `onclick="vibe(); lcTap('${_lc.key}', ${k}); ${lmEsc(it.on)}"`;
     h += `<button type="button" class="lc-st ${cls}" style="left:${x}px;top:${y}px;--c:${it.color}" ${tap} aria-label="${lmEsc(it.name)}">${it.boss ? '🏁' : ''}</button>`;
     const bar = it.tracked && (it.done || it.pct || isNow) ? `<i class="lc-bar"><u style="width:${it.pct}%;background:${it.color}"></u></i>` : '';
     h += `<div class="lc-sign ${cls === 'todo' ? 'todo' : ''}" style="top:${y}px;right:${(w - x + 30).toFixed(0)}px;--c:${it.color};--bg:${it.iconBg || 'var(--card-soft)'}" ${tap}><div class="lc-ico">${it.boss ? '🏁' : it.icon}</div><div class="lc-txt"><b>${lmEsc(it.name)}</b><span>${lmEsc(it.sub)}${it.done ? ' · ✓' : ''}</span>${bar}</div></div>`;
