@@ -310,29 +310,25 @@ function lgBind(cv) {
 
 // ═════════ Inside a lesson: its city, the sections as stations on one line ═════════
 const _lc = { pts: [], at: 0, key: '' };
+// First station that is not finished: a word station with words left, else the
+// first untracked non-boss station, else the last station (the boss).
+const firstOpen = items => { let k = items.findIndex(it => it.tracked && !it.done); if(k < 0) k = items.findIndex(it => !it.tracked && !it.boss); return k < 0 ? items.length - 1 : k; };
 function lcityHtml(items) {
   const n = appState.currentLesson || 1, city = (LMAP_CITIES[COURSE.id] || [])[n - 1] || ['', 0, 0], key = 'city' + n;
-  const firstOpen = () => { let k = items.findIndex(it => it.tracked && !it.done); if(k < 0) k = items.findIndex(it => !it.tracked && !it.boss); return k < 0 ? items.length - 1 : k; };
-  const opened = lmSeen.get(key + '_open');
-  let at;
-  if(typeof opened === 'number' && opened >= 0 && opened < items.length) {
-    at = opened;
-    // that station is finished: the avatar moves on to the next one that is not
-    if(items[at].done) {
-      let k = at + 1;
-      while(k < items.length && items[k].done) k++;
-      // Nothing unfinished ahead (e.g. the finished quiz is the last station
-      // but earlier ones are not done): go back to the first unfinished one
-      // instead of parking on a done station.
-      at = k < items.length ? k : firstOpen();
-    }
-  } else at = firstOpen();
+  // The "next station" is always the first unfinished one. It used to resume
+  // at the last station the user tapped (lmSeen 'cityN_open'): tapping the
+  // boss just to peek made the map park on it afterwards and claim
+  // "المحطة الجاية: اختبر نفسك · باقي 1 محطة" while a dozen word stations
+  // before it were still unfinished (German L2, 2026-12-11 browser test).
+  // A station you are part-way through is still the first unfinished one,
+  // so resuming there needs no stored station.
+  const at = firstOpen(items);
   _lc.items = items; _lc.at = at; _lc.key = key; _lc.city = city[0];
   const gap = 118, top = 124, H = top + (items.length - 1) * gap + 90;
   _lc.gap = gap; _lc.top = top; _lc.H = H;
   // the summary on top: words learned across the lesson's sections, and stations left
   const tracked = items.filter(it => it.tracked), total = tracked.reduce((s, it) => s + it.total, 0), learned = tracked.reduce((s, it) => s + it.learned, 0);
-  const pct = total ? Math.round(learned / total * 100) : 0, left = items.length - at;
+  const pct = total ? Math.round(learned / total * 100) : 0, left = items.filter(it => !it.done).length;
   const allDone = items.length > 0 && items.every(it => it.done);
   const hero = `<div class="lc-hero"><div class="lc-ring" style="--p:${pct}"><b>${pct}%</b></div><div class="lc-hero-t"><b>${city[0] ? `📍 ${city[0]} · ` : ''}${allDone ? 'خلصت الدرس 🎉' : pct >= 100 ? 'خلصت كلمات الدرس 🎉' : learned ? 'كمّل من حيث وقفت' : 'يلا نبدأ الدرس'}</b><span>${allDone ? 'كل المحطات خلصت ✓ — راجع أي محطة تحب' : `المحطة الجاية: ${lmEsc(items[at].name)} · باقي ${left} ${left > 2 && left < 11 ? 'محطات' : 'محطة'}`}</span></div></div>`;
   return hero + `<div class="lc" style="height:${H}px"><svg class="lc-map" aria-hidden="true"></svg><div class="lc-layer"></div></div>`;
@@ -360,7 +356,7 @@ function lcityMount() {
   names.forEach((t, k) => { const j = k * 2 + 1; if(j < n) h += `<span class="lc-place" style="top:${(top + (j - .5) * gap).toFixed(0)}px">📍 ${t}</span>`; });
   items.forEach((it, k) => {
     const [x, y] = P[k], isNow = k === _lc.at, cls = it.boss ? 'end' : it.done ? 'done' : isNow ? 'now' : it.tracked ? 'todo' : 'open';
-    const tap = `onclick="vibe(); lcOpened(${k}); ${lmEsc(it.on)}"`;
+    const tap = `onclick="vibe(); ${lmEsc(it.on)}"`;
     h += `<button type="button" class="lc-st ${cls}" style="left:${x}px;top:${y}px;--c:${it.color}" ${tap} aria-label="${lmEsc(it.name)}">${it.boss ? '🏁' : ''}</button>`;
     const bar = it.tracked && (it.done || it.pct || isNow) ? `<i class="lc-bar"><u style="width:${it.pct}%;background:${it.color}"></u></i>` : '';
     h += `<div class="lc-sign ${cls === 'todo' ? 'todo' : ''}" style="top:${y}px;right:${(w - x + 30).toFixed(0)}px;--c:${it.color};--bg:${it.iconBg || 'var(--card-soft)'}" ${tap}><div class="lc-ico">${it.boss ? '🏁' : it.icon}</div><div class="lc-txt"><b>${lmEsc(it.name)}</b><span>${lmEsc(it.sub)}${it.done ? ' · ✓' : ''}</span>${bar}</div></div>`;
@@ -372,7 +368,6 @@ function lcityMount() {
   lmSeen.set(_lc.key, _lc.at);
   lcWalk(box, from, _lc.at);
 }
-function lcOpened(k) { lmSeen.set(_lc.key + '_open', k); }
 function lcLenAt(path, k) { const tot = path.getTotalLength(), ty = _lc.pts[k][1]; let lo = 0, hi = tot;
   for(let j = 0; j < 28; j++) { const mid = (lo + hi) / 2; if(path.getPointAtLength(mid).y < ty - .5) lo = mid; else hi = mid; } return hi; }
 function lcWalk(box, from, to) {
