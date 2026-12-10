@@ -659,7 +659,11 @@ function quizLogOnce(key, answers, total, correct, type) {
   saveState();
   return true;
 }
-// A wrong answer whose right answer (or question) is a word of the course sends that word to the mistakes review
+// A wrong answer whose right answer (or question) is a word of the course sends that word to the mistakes review.
+// One wrong answer must NOT unlearn a word: updateStats() only moves a word from learned to review
+// after its second wrong answer (w >= 2). Previously this function moved it unconditionally, so a
+// single slip in a book quiz or the placement test dropped lesson progress (e.g. 126 -> 123 words
+// learned after a 98% book quiz + an 83% placement test on 2026-12-10).
 function quizMistakesToReview(quiz, answers, words) {
   const norm = t => String(t || '').toLocaleLowerCase(COURSE.speechLang).replace(/[.!?؟،,…"'«»()\[\]]/g, '').replace(/\s+/g, ' ').trim();
   const byText = new Map();
@@ -670,8 +674,10 @@ function quizMistakesToReview(quiz, answers, words) {
     if(!q || a === 'skip' || a === right) return;
     const w = byText.get(norm(right)) || byText.get(norm(q.de)) || byText.get(norm(q.q));
     if(!w) return;
+    const wasLearned = lrnW.has(w.de);
     updateStats(w.de, false);
-    if(!revW.has(w.de)) { revW.add(w.de); lrnW.delete(w.de); added++; }
+    // updateStats() moved it to review only if this was (at least) the second wrong answer.
+    if(wasLearned && !lrnW.has(w.de)) added++;
   });
   if(added) saveState();
   return added;
