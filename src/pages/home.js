@@ -40,6 +40,7 @@ function refreshHome() {
   const $ = id => document.getElementById(id);
   const greeting = getGermanGreeting();
   $('home-greet').textContent = greeting;
+  mascotRender();
   $('home-name').textContent = userName || 'أهلاً بيك';
   paintAva($('home-ava'));
   paintLangChip();

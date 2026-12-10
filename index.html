@@ -202,6 +202,30 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
         </button>
       </div>
 
+      <!-- Talking mascot (trial): tap to hear the greeting in the course language -->
+      <div class="hm-mascot hm-full" id="hm-mascot">
+        <button type="button" class="hm-mascot-fig" id="hm-mascot-fig" onclick="vibe(); mascotSpeak()" aria-label="تيمو يتكلم">
+          <svg viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="42" r="34" fill="#6366f1"/>
+            <ellipse cx="22" cy="46" rx="7" ry="12" fill="#4f46e5"/>
+            <ellipse cx="58" cy="46" rx="7" ry="12" fill="#4f46e5"/>
+            <circle cx="29" cy="32" r="9" fill="#fff"/><circle cx="51" cy="32" r="9" fill="#fff"/>
+            <circle class="mascot-pupil" cx="30" cy="33" r="4" fill="#1e1b4b"/>
+            <circle class="mascot-pupil" cx="50" cy="33" r="4" fill="#1e1b4b"/>
+            <path d="M36 44 L44 44 L40 50 Z" fill="#f59e0b"/>
+            <ellipse class="mascot-mouth" cx="40" cy="58" rx="6" ry="2.5" fill="#1e1b4b"/>
+            <path d="M30 74 h20" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="hm-mascot-body">
+          <div class="hm-mascot-head"><span>تيمو</span><span class="hm-mascot-tag">تجريبي</span></div>
+          <div class="hm-mascot-say" id="hm-mascot-say" dir="ltr"></div>
+          <div class="hm-mascot-ar" id="hm-mascot-ar"></div>
+          <button type="button" class="hm-mascot-btn" onclick="vibe(); mascotSpeak()">🔊 اسمع التحية</button>
+          <div class="hm-mascot-note" id="hm-mascot-note" hidden>الصوت مش متاح على جهازك — بس دي التحية مكتوبة فوق</div>
+        </div>
+      </div>
+
       <!-- Daily goal: distinct words answered correctly today, against a goal the learner picks (tap to change) -->
       <button type="button" class="hm-goal hm-full" id="hm-goal" onclick="vibe(); hmGoalCycle()">
         <span class="hm-goal-ring"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="t" cx="22" cy="22" r="18"/><circle class="f" id="hm-goal-arc" cx="22" cy="22" r="18"/></svg><b id="hm-goal-num">0</b></span>
@@ -1873,6 +1897,7 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
 <script src="src/core/speech-input.js"></script>
 <script src="src/core/updates.js"></script>
 <script src="src/pages/home.js"></script>
+<script src="src/pages/mascot.js"></script>
 <script src="src/pages/lessons.js"></script>
 <script src="src/pages/lesson-map.js"></script>
 <script src="src/pages/category.js"></script>
