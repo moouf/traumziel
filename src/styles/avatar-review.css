@@ -5,7 +5,7 @@
 .rv-head{display:flex;align-items:flex-start;gap:12px}
 .rv-fig{width:78px;height:146px;flex-shrink:0;margin-top:-6px;animation:rvPop .45s cubic-bezier(.2,.9,.3,1.3) both}
 .rv-fig svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.14))}
-.rv-fig.talk > *{animation:avaSpeak .45s ease;transform-origin:50% 100%}
+.rv-fig.talk > *{animation:avaSpeak .45s ease infinite;transform-origin:50% 100%} /* loops while the avatar speaks; the class is removed when speech ends */
 .rv-fig.round{width:70px;height:70px;margin-top:0}
 @keyframes rvPop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
 @keyframes rvTalk{0%,100%{transform:rotate(0)}30%{transform:rotate(-6deg)}65%{transform:rotate(5deg)}}
