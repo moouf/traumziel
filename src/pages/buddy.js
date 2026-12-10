@@ -4,7 +4,7 @@
 const B_OK = ['برافو! 👏', 'أيوه كده! 🔥', 'جامد جداً! 💪', 'صح! ماشي حلو 🌟', 'عاش! كمّل كده 🚀', 'ممتاز! 😍', 'الله ينوّر! ✨', 'في الجون! ⚽'];
 const B_BAD = ['ولا يهمك! 💙', 'عادي، كلنا بنغلط 🤍', 'المرة الجاية هتجيبها 💪', 'ولا يهمك، الغلط بيعلّم 😉', 'ركّز وهتجيبها 🙌', 'قرّبت! جرّب تاني 💫'];
 const B_STREAK = { 3: '3 صح ورا بعض! مولّع 🔥', 5: '5 ورا بعض! مفيش حاجة توقفك 💥', 10: '10 ورا بعض!! أسطورة 🏆' };
-let _bTimer = 0, _bStreak = 0, _bKey = '';
+let _bTimer = 0, _bStreak = 0, _bKey = '', _bSeq = 0;
 function buddyBlocked() { // Not on top of the avatar review, the avatar maker or the welcome screen
   const on = id => { const e = document.getElementById(id); return !!e && e.classList.contains('on'); };
   return on('rv-sheet') || on('ava-maker') || on('s-welcome') || !!document.getElementById('splash');
@@ -15,13 +15,24 @@ function buddySay(text, sub, pose, big) {
   const fig = document.getElementById('buddy-fig'), key = userAvatar + JSON.stringify(buddyCfg()) + pose;
   fig.innerHTML = avaFigure(pose); _bKey = key; // always redraw so the pose animation replays
   el.classList.toggle('round', avaRound());
-  fig.classList.remove('jump', 'tilt'); void fig.offsetWidth; fig.classList.add(pose === 'cheer' ? 'jump' : 'tilt');
+  fig.classList.remove('jump', 'tilt', 'talk'); void fig.offsetWidth; fig.classList.add(pose === 'cheer' ? 'jump' : 'tilt');
   document.getElementById('buddy-bubble').innerHTML = text + (sub ? `<small>${sub}</small>` : '');
   el.classList.toggle('big', !!big);
   const nav = document.getElementById('main-nav'); // If the bottom bar is visible, stand above it
   el.style.bottom = nav && nav.getClientRects().length ? 'calc(env(safe-area-inset-bottom,0px) + 84px)' : '';
   el.classList.add('on');
-  clearTimeout(_bTimer); _bTimer = setTimeout(buddyHide, big ? 5200 : 1700);
+  clearTimeout(_bTimer);
+  // The avatar speaks its own line out loud (Arabic in an Arabic voice, course
+  // words in the course voice). The bubble stays up until the speech finishes,
+  // then hides after the usual display time — never mid-sentence.
+  const dur = big ? 5200 : 1700, t0 = Date.now(), mySeq = ++_bSeq;
+  const tmp = document.createElement('div'); tmp.innerHTML = text + (sub ? ' ' + sub : '');
+  const spoke = avaSpeak(tmp.textContent || '', { fig, onend: () => {
+    if(mySeq !== _bSeq) return;
+    const remain = Math.max(0, dur - (Date.now() - t0));
+    clearTimeout(_bTimer); _bTimer = setTimeout(buddyHide, remain + 400);
+  }});
+  if(!spoke) _bTimer = setTimeout(buddyHide, dur);
 }
 function buddyHide() { clearTimeout(_bTimer); const el = document.getElementById('buddy'); if(el) el.classList.remove('on', 'big'); }
 function buddyOnAnswer(ok) {

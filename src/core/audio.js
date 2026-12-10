@@ -208,3 +208,91 @@ function spkWord(w, useExample) {
     spk(part);
   }
 }
+// ────────────────────────────────────────────
+// AVATAR VOICE — the user's own avatar speaks its bubble text out loud
+// ────────────────────────────────────────────
+// The avatar's lines are Arabic encouragement with the occasional course-language
+// greeting ("Hallo", "Merhaba", "こんにちは"), not lesson words, so no recorded clip
+// is looked up: the device voice is used directly, through the same speechSynthesis
+// path as spk() (same A1 rate 0.88, same voice selection). Mixed bubbles are split
+// by script and each part is spoken in its own language, in order.
+// avaSpeak(text, opts): opts.fig = figure element that gets the .talk class while
+// speaking; opts.onend = called when all parts finish (also called immediately when
+// nothing is spoken, e.g. sound off — so callers can chain the next sound).
+// Returns true when speech actually started.
+let _avaGen = 0;
+function _avaVoiceFor(lang) {
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    if(!voices.length) return null;
+    if(lang === COURSE.speechLang) return _getBestVoice() || _ttsVoice;
+    const base = lang.slice(0, 2);
+    return voices.find(v => v.lang === lang) || voices.find(v => (v.lang || '').replace('_', '-').startsWith(base)) || null;
+  } catch(e) { return null; }
+}
+function _avaSplit(text) { // group consecutive characters by script: Arabic / Japanese / course language
+  // Digits, spaces and punctuation are neutral: they stay with the language around them
+  const cls = ch => /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]/.test(ch) ? 'ar'
+    : /[\u3040-\u30FF\u4E00-\u9FFF]/.test(ch) ? 'ja' : /[\p{L}]/u.test(ch) ? 'lat' : 'n';
+  const chars = [...String(text)], langs = chars.map(cls);
+  for(let i = 0; i < chars.length; i++) {
+    if(langs[i] !== 'n') continue;
+    let j = i - 1; while(j >= 0 && langs[j] === 'n') j--;
+    if(j >= 0) langs[i] = langs[j];
+    else { let k = i + 1; while(k < chars.length && langs[k] === 'n') k++; langs[i] = k < chars.length ? langs[k] : 'lat'; }
+  }
+  const langOf = c => c === 'ar' ? 'ar-EG' : c === 'ja' ? 'ja-JP' : COURSE.speechLang;
+  const segs = [];
+  chars.forEach((ch, i) => {
+    const lang = langOf(langs[i]), last = segs[segs.length - 1];
+    if(last && last.lang === lang) last.text += ch;
+    else segs.push({ lang, text: ch });
+  });
+  return segs.map(s => ({ lang: s.lang, text: ttsClean(s.text) })).filter(s => s.text);
+}
+function avaSpeak(text, opts) {
+  const o = opts || {};
+  const done = () => { if(o.onend) { try { o.onend(); } catch(e) {} } };
+  if(!soundEnabled || !text || !window.speechSynthesis) { done(); return false; }
+  const clean = ttsClean(String(text).replace(/<[^>]*>/g, ' '));
+  const segs = _avaSplit(clean);
+  if(!segs.length) { done(); return false; }
+  const myGen = ++_avaGen, fig = o.fig || null, mySeq = fig ? (fig._avaSeq = (fig._avaSeq || 0) + 1) : 0;
+  if(fig) fig.classList.add('talk');
+  const finish = () => {
+    if(myGen !== _avaGen) return;
+    if(fig && fig._avaSeq === mySeq) fig.classList.remove('talk');
+    done();
+  };
+  _warmTTS();
+  try { window.speechSynthesis.cancel(); } catch(e) {}
+  const slow = _spkSlow;
+  let i = 0;
+  function next() {
+    if(myGen !== _avaGen) return;
+    if(i >= segs.length) { finish(); return; }
+    const seg = segs[i++];
+    try {
+      const u = new SpeechSynthesisUtterance(seg.text);
+      u.lang = seg.lang;
+      u.rate = slow ? DEVICE_SLOW : 0.88;
+      u.pitch = 1.0;
+      const v = _avaVoiceFor(seg.lang);
+      if(v) u.voice = v;
+      let advanced = false;
+      const advance = () => { if(advanced) return; advanced = true; clearTimeout(watch); next(); };
+      // Safety net: onend sometimes never fires (long utterances, some browsers)
+      const watch = setTimeout(advance, Math.min(15000, 2500 + seg.text.length * 120));
+      u.onend = advance; u.onerror = advance;
+      window.speechSynthesis.speak(u);
+    } catch(e) { next(); }
+  }
+  next();
+  return true;
+}
+// Stop any avatar speech and drop the talking animation (e.g. the review sheet is closed)
+function avaStop(fig) {
+  _avaGen++;
+  try { window.speechSynthesis.cancel(); } catch(e) {}
+  if(fig) fig.classList.remove('talk');
+}

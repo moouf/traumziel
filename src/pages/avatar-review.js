@@ -24,11 +24,18 @@ function rvBuild(w) {
   if(Math.random() < 0.5) return { w, type: 'ar2de', ans: w.de, opts: sh([w.de, ...rvOthers(w, 'de', 3)]) };
   return { w, type: 'de2ar', ans: w.ar, opts: sh([w.ar, ...rvOthers(w, 'ar', 3)]) };
 }
-function rvSay(html, pose) { // The standing avatar talks. pose: wave / idle / cheer / thumb / sad
+function rvSay(html, pose, opts) { // The standing avatar talks. pose: wave / idle / cheer / thumb / sad
+  // opts: a function (onend) or { onend, speak }. The avatar speaks its own bubble
+  // out loud — Arabic in an Arabic voice, course-language words in the course voice.
+  // speak:false = show the bubble silently (the launch greeting: no autoplay on load).
   document.getElementById('rv-bubble').innerHTML = html;
   const f = document.getElementById('rv-fig');
   f.innerHTML = avaFigure(pose); f.classList.toggle('round', avaRound());
-  f.classList.remove('talk'); void f.offsetWidth; f.classList.add('talk');
+  f.classList.remove('talk');
+  const o = typeof opts === 'function' ? { onend: opts } : (opts || {});
+  if(o.speak === false) return false;
+  const tmp = document.createElement('div'); tmp.innerHTML = html;
+  return avaSpeak(tmp.textContent || '', { fig: f, onend: o.onend });
 }
 function rvDots() { return `<div class="rv-dots">${_rv.qs.map((_, k) => `<i class="${k < _rv.i ? (_rv.res[k] ? 'ok' : 'bad') : k === _rv.i ? 'on' : ''}"></i>`).join('')}</div>`; }
 function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w); }
@@ -52,7 +59,7 @@ function rvMaybeStart(tries) {
   const hi1 = ({ tr: 'Merhaba', ja: 'こんにちは' })[COURSE.id] || 'Hallo'; // hello in the language being learned
   const hiAr = ({ tr: 'أهلاً', ja: 'أهلاً' })[COURSE.id] || ''; // its Arabic meaning, so the greeting is never a bare foreign word
   const hello = /[؀-ۿ]/.test(userName) ? `${hi1} ${rvEsc(userName)}!` : `<bdi dir="ltr">${hi1} ${rvEsc(userName)}!</bdi>`;
-  rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave');
+  rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave', { speak: false }); // silent until the user taps: no autoplay on load
   document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
   document.getElementById('rv-sheet').classList.add('on');
   tzTrack('avatar_review_shown', { questions: n });
@@ -62,14 +69,14 @@ function rvNext() {
   _rv.i++;
   if(_rv.i >= _rv.qs.length) { rvEnd(); return; }
   const q = _rv.qs[_rv.i];
-  rvSay(`${q.type === 'art' ? 'der ولا die ولا das؟ 🤔' : q.type === 'ar2de' ? `إزاي تقولها بال${COURSE.name.replace(/^ال/, '')}؟` : 'فاكر معناها إيه؟'}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'idle');
+  // The word itself is spoken after the avatar's question, so it is not cut off
+  rvSay(`${q.type === 'art' ? 'der ولا die ولا das؟ 🤔' : q.type === 'ar2de' ? `إزاي تقولها بال${COURSE.name.replace(/^ال/, '')}؟` : 'فاكر معناها إيه؟'}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'idle', q.type === 'de2ar' ? { onend: () => { if(soundEnabled) spkWord(q.w); } } : undefined);
   const qHtml = q.type === 'art' ? `<div class="rv-q" dir="ltr"><span class="blank">___</span> ${rvEsc(q.w.de.slice(q.ans.length + 1))}</div>`
     : q.type === 'ar2de' ? `<div class="rv-q ar">${rvEsc(q.w.ar)}</div>`
     : `<div class="rv-q" dir="ltr"><span>${rvEsc(q.w.de)}</span><button class="rv-spk" onclick="vibe(); rvSpeak()" aria-label="استمع">${RV_SPK}</button><button type="button" class="slowbtn" style="min-height:40px;padding:0 11px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(rvSpeak)">🐢</button></div>`;
   document.getElementById('rv-body').innerHTML = rvDots() + qHtml
     + `<div class="qopts">${q.opts.map((o, k) => `<button class="qo" dir="${q.type === 'de2ar' ? 'rtl' : 'ltr'}" onclick="rvAnswer(this, ${k})">${rvEsc(o)}</button>`).join('')}</div><div class="qfb" id="rv-fb"></div>`
     + `<button class="ava-sheet-close" onclick="vibe(); rvClose()">كمّل بعدين</button>`;
-  if(q.type === 'de2ar') spkWord(q.w); // In the other question types the speech gives the answer away, so it is spoken after they answer
 }
 function rvAnswer(btn, k) {
   const q = _rv && _rv.qs[_rv.i];
@@ -79,22 +86,25 @@ function rvAnswer(btn, k) {
   opts.forEach(b => b.style.pointerEvents = 'none');
   _rv.res[_rv.i] = ok;
   updateStats(q.w.de, ok);
+  // In the other question types the word's speech gives the answer away, so it is
+  // spoken after the avatar's feedback — chained, not cut off by it
+  const wordAfter = () => { if(q.type !== 'de2ar' && soundEnabled) spkWord(q.w); };
+  let spokeFb = false;
   if(ok) {
     playSfx('cor'); vibe(30); btn.classList.add('flash-green');
     _rv.score++; xp += 10; updateXPUI(); showFloatingXP(btn);
     lrnW.add(q.w.de); revW.delete(q.w.de);
     fb.style.color = 'var(--ok-text)'; fb.textContent = sh(msgs)[0];
-    rvSay(`${sh(B_OK)[0]}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'cheer');
+    spokeFb = rvSay(`${sh(B_OK)[0]}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'cheer', { onend: wordAfter });
   } else {
     playSfx('wrg'); vibe([30, 50, 30]); btn.classList.add('shake', 'wrg');
     opts.forEach((b, j) => { if(q.opts[j] === q.ans) b.classList.add('flash-green'); });
     revW.add(q.w.de); lrnW.delete(q.w.de);
     fb.style.color = 'var(--bad-text)'; fb.textContent = '❌ الصح: ' + q.ans;
-    rvSay(`${sh(B_BAD)[0]}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'sad');
+    spokeFb = rvSay(`${sh(B_BAD)[0]}<small>السؤال ${_rv.i + 1} من ${_rv.qs.length}</small>`, 'sad', { onend: wordAfter });
   }
-  if(q.type !== 'de2ar') spkWord(q.w);
   saveState();
-  setTimeout(rvNext, ok ? 1200 : 2000);
+  setTimeout(rvNext, (ok ? 1200 : 2000) + (spokeFb ? 1000 : 0)); // leave room for the feedback + the word
 }
 function rvEnd() {
   const n = _rv.qs.length, s = _rv.score, pct = Math.round(s / n * 100);
@@ -122,7 +132,7 @@ function rvClose() {
   }
   if(_rv && _rv.i >= 0) tzRefreshScreen(); // If it is closed midway, the answers are already saved
   _rv = null;
-  try { window.speechSynthesis.cancel(); } catch(e) {}
+  avaStop(document.getElementById('rv-fig'));
 }
 window.addEventListener('load', () => setTimeout(rvMaybeStart, 1200));
 // And coming back after a long absence (the app was in the background) counts as a new launch

@@ -120,6 +120,7 @@ html[data-theme="dark"] .avm-open{color:#c7d2fe;border-color:#4f46e5}
 .buddy-fig svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
 .buddy-fig.jump > .ava-fig-round{animation:bJump .55s ease}
 .buddy-fig.tilt > *{animation:avaSpeak .5s ease;transform-origin:50% 100%}
+.buddy-fig.talk > *{animation:avaSpeak .45s ease infinite;transform-origin:50% 100%} /* loops while the avatar speaks; removed when speech ends */
 @keyframes bJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-12px)}}
 .buddy-bubble{margin-bottom:92px;max-width:min(230px,calc(100vw - 90px));padding:10px 14px;border-radius:18px;border-bottom-left-radius:5px;background:var(--card-bg);color:var(--text-primary);box-shadow:0 10px 30px rgba(0,0,0,.16);direction:rtl;font-size:15px;font-weight:800;line-height:1.55}
 .buddy-bubble small{display:block;margin-top:2px;font-size:12.5px;font-weight:700;color:var(--text-secondary)}
