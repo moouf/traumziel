@@ -4,7 +4,7 @@
 const B_OK = ['برافو! 👏', 'أيوه كده! 🔥', 'جامد جداً! 💪', 'صح! ماشي حلو 🌟', 'عاش! كمّل كده 🚀', 'ممتاز! 😍', 'الله ينوّر! ✨', 'في الجون! ⚽'];
 const B_BAD = ['ولا يهمك! 💙', 'عادي، كلنا بنغلط 🤍', 'المرة الجاية هتجيبها 💪', 'ولا يهمك، الغلط بيعلّم 😉', 'ركّز وهتجيبها 🙌', 'قرّبت! جرّب تاني 💫'];
 const B_STREAK = { 3: '3 صح ورا بعض! مولّع 🔥', 5: '5 ورا بعض! مفيش حاجة توقفك 💥', 10: '10 ورا بعض!! أسطورة 🏆' };
-let _bTimer = 0, _bStreak = 0, _bKey = '', _bSeq = 0, _bBubbleText = '';
+let _bTimer = 0, _bStreak = 0, _bKey = '', _bSeq = 0, _bBubbleText = '', _bWatch = 0, _bScreen = '', _bResultKey = '', _bResultAt = 0;
 function buddyBlocked() { // Not on top of the avatar review, the avatar maker or the welcome screen
   const on = id => { const e = document.getElementById(id); return !!e && e.classList.contains('on'); };
   return on('rv-sheet') || on('ava-maker') || on('s-welcome') || !!document.getElementById('splash');
@@ -32,10 +32,23 @@ function buddySay(text, sub, pose, big) {
   _bBubbleText = tmp.textContent || '';
   avaSpeak(_bBubbleText, { fig });
   _bTimer = setTimeout(buddyHide, dur + 400);
+  // Result-balloon watchdog: goTo() already hides the buddy, but a result
+  // balloon could outlive its screen via re-renders or navigation that does
+  // not pass through goTo. While it is up, if the visible screen is no longer
+  // the one it appeared on, hide it. Buddy-after-answer is unaffected: it
+  // appears and expires on the same quiz screen.
+  const cur = document.querySelector('.sc.on');
+  _bScreen = cur ? cur.id : '';
+  clearInterval(_bWatch);
+  _bWatch = setInterval(() => {
+    const now = document.querySelector('.sc.on');
+    if(!el.classList.contains('on')) { clearInterval(_bWatch); return; }
+    if(now && _bScreen && now.id !== _bScreen) buddyHide();
+  }, 300);
 }
 function buddyListen() { return avaSpeak(_bBubbleText, { fig: document.getElementById('buddy-fig') }); }
 function buddyHide() {
-  clearTimeout(_bTimer);
+  clearTimeout(_bTimer); clearInterval(_bWatch); _bScreen = '';
   avaStop(document.getElementById('buddy-fig')); // owned cancel: only its own speech
   const el = document.getElementById('buddy'); if(el) el.classList.remove('on', 'big');
 }
@@ -45,6 +58,12 @@ function buddyOnAnswer(ok) {
 }
 function buddyQuizEnd(pct) {
   _bStreak = 0;
+  // Result screens re-render (and re-report) on revisit: show the result
+  // balloon once per result, not again on every render of the same screen.
+  const cur = document.querySelector('.sc.on');
+  const key = (cur ? cur.id : '') + ':' + pct;
+  if(key === _bResultKey && Date.now() - _bResultAt < 30000) return;
+  _bResultKey = key; _bResultAt = Date.now();
   if(pct >= 90) buddySay(`برافو عليك! 🎉 ${pct}%`, 'أنا فخور بيك — كمّل كده', 'cheer', true);
   else if(pct >= 60) buddySay(`حلو أوي! 👏 ${pct}%`, 'شوية مراجعة وتبقى 100%', 'cheer', true);
   else buddySay(`ولا يهمك! 💪 ${pct}%`, 'راجع غلطاتك وجرّب تاني، أنا معاك', 'thumb', true);
