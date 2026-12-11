@@ -129,7 +129,7 @@ trUnit({
       ['', 'Hafta sonu dinleneceğiz.', 'في الويك إند هنرتاح.']]),
     trListen('4', 'Bizim sokağımız — شارعنا', '16', [['Sokağımızda bir fırın, bir market var.', 'في شارعنا فرن وسوبر ماركت.'], ['Fırın parkın yanında, okul parkın karşısında.', 'الفرن جنب البارك، والمدرسة قدام البارك.']]),
     trListen('5', 'Kızılay Meydanı — ميدان كزلاي', '17', [['Düz gidin, sağa dönün.', 'امشي على طول، لف يمين.'], ['Meydana kadar düz gidin.', 'امشي على طول لحد الميدان.']]),
-    trListen('6', 'Alo, evde kimse yok mu?', '18', [['Alo, kim arıyor?', 'ألو، مين معايا؟'], ['Evde değil.', 'مش في البيت.']]),
+    trListen('6', 'Alo, evde kimse yok mu? — ألو، مفيش حد في البيت؟', '18', [['Alo, kim arıyor?', 'ألو، مين معايا؟'], ['Evde değil.', 'مش في البيت.']]),
     trListen('7', 'Hacı Bayram gezisi — رحلة حاجي بيرم', '19', [['Hafta sonu gezeceğiz.', 'هنتفسّح في الويك إند.'], ['Şehirde cami, müze ve çarşı var.', 'في المدينة جامع ومتحف وسوق.']]),
   ],
   readingSummary: '7 نصوص بترجمة كل كلمة',

@@ -680,24 +680,29 @@ function quizLogOnce(key, answers, total, correct, type) {
   return true;
 }
 // A wrong answer whose right answer (or question) is a word of the course sends that word to the mistakes review.
-// One wrong answer must NOT unlearn a word: updateStats() only moves a word from learned to review
-// after its second wrong answer (w >= 2). Previously this function moved it unconditionally, so a
-// single slip in a book quiz or the placement test dropped lesson progress (e.g. 126 -> 123 words
-// learned after a 98% book quiz + an 83% placement test on 2026-12-10).
+// One wrong answer must NOT unlearn a word: a learned word only moves to review after its second
+// wrong answer (updateStats, w >= 2) — moving it unconditionally dropped lesson progress on a
+// single slip (e.g. 126 -> 123 words learned after a 98% book quiz + an 83% placement test on
+// 2026-12-10). But a word that was never learned has no progress to lose, and gating it behind
+// w >= 2 as well meant a fresh user's exam/book-quiz mistakes never reached the review list at
+// all (6/30 in the placement exam, profile still "محتاجة مراجعة 0" on 2026-12-11). So:
+// not learned yet -> review immediately; learned -> only on the second wrong answer.
 function quizMistakesToReview(quiz, answers, words) {
   const norm = t => String(t || '').toLocaleLowerCase(COURSE.speechLang).replace(/[.!?؟،,…"'«»()\[\]]/g, '').replace(/\s+/g, ' ').trim();
   const byText = new Map();
   words.forEach(w => [w.de, w.ar, w.de && w.de.replace(/^(der|die|das)\s+/i, '')].forEach(t => { const n = norm(t); if(n && !byText.has(n)) byText.set(n, w); }));
   let added = 0;
+  const seen = new Set(); // one word once per quiz, even if two questions map to it
   Object.entries(answers || {}).forEach(([i, a]) => {
     const q = quiz[i], right = bqCorrectAnswer(quiz, i);
     if(!q || a === 'skip' || a === right) return;
     const w = byText.get(norm(right)) || byText.get(norm(q.de)) || byText.get(norm(q.q));
-    if(!w) return;
-    const wasLearned = lrnW.has(w.de);
-    updateStats(w.de, false);
-    // updateStats() moved it to review only if this was (at least) the second wrong answer.
-    if(wasLearned && !lrnW.has(w.de)) added++;
+    if(!w || seen.has(w.de)) return;
+    seen.add(w.de);
+    const wasInReview = revW.has(w.de), wasLearned = lrnW.has(w.de);
+    updateStats(w.de, false); // learned word: moves to review only on its second wrong answer
+    if(!wasLearned) revW.add(w.de); // never learned: the mistake itself is what review is for
+    if(!wasInReview && revW.has(w.de)) added++;
   });
   if(added) saveState();
   return added;

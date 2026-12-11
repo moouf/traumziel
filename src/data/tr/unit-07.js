@@ -126,9 +126,9 @@ trUnit({
       ['Ayşe', 'Tebrikler! Notun kaç?', 'مبروك! درجتك كام؟'],
       ['Mert', 'Seksen beş. Senin sonucun ne?', '85. وإنتي نتيجتك إيه؟'],
       ['Ayşe', 'Doksan! Sınıfın en yüksek notu.', '90! أعلى درجة في الفصل.']]),
-    trListen('4', 'Cep telefonu alıyoruz', '27', [['Fiyatı ne kadar?', 'سعره كام؟'], ['Bu telefon daha ucuz ve daha iyi.', 'التليفون ده أرخص وأحسن.']]),
-    trListen('5', 'Bilgisayarla iletişim', '28', [['İnternet şifresi ne? E-posta göndereceğim.', 'باسورد النت إيه؟ هبعت إيميل.']]),
-    trListen('6', 'Sınav sonucunu öğrenme', '29', [['Sınavı geçtim!', 'نجحت!'], ['Tebrikler!', 'مبروك!']]),
+    trListen('4', 'Cep telefonu alıyoruz — بنشتري موبايل', '27', [['Fiyatı ne kadar?', 'سعره كام؟'], ['Bu telefon daha ucuz ve daha iyi.', 'التليفون ده أرخص وأحسن.']]),
+    trListen('5', 'Bilgisayarla iletişim — التواصل بالكمبيوتر', '28', [['İnternet şifresi ne? E-posta göndereceğim.', 'باسورد النت إيه؟ هبعت إيميل.']]),
+    trListen('6', 'Sınav sonucunu öğrenme — معرفة نتيجة الامتحان', '29', [['Sınavı geçtim!', 'نجحت!'], ['Tebrikler!', 'مبروك!']]),
   ],
   readingSummary: '6 نصوص بترجمة كل كلمة',
   bookQuiz: [
