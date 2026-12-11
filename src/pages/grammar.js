@@ -2,6 +2,7 @@
 
 var grCurrent = null, grQIdx = 0, grScore = 0, _grBackScreen = 's-grammar-list';
 function grOpen(idx) {
+  if(typeof grExplainStop === 'function') grExplainStop();
   grCurrent = GR_DATA[idx];
   _grBackScreen = 's-grammar-list';
   document.getElementById('gr-screen-title').textContent = grCurrent.title;
@@ -42,6 +43,7 @@ function grOpen(idx) {
   goTo('s-grammar');
 }
 function grOpen2(idx) {
+  if(typeof grExplainStop === 'function') grExplainStop();
   grCurrent = GR_DATA2[idx];
   _grBackScreen = 's-grammar2-list';
   document.getElementById('gr-screen-title').textContent = grCurrent.title;
@@ -172,6 +174,19 @@ function grShowResult() {
 // button is a stop control; stopping then tapping again restarts from the
 // first segment. Never device voice.
 var _grExplainPlaying = false, _grExplainGen = 0;
+// Point 12: avatar on the page while explaining (face + mouth on playing),
+// hidden again when playback ends, stops, or fails.
+function grExplainAva(show, text) {
+  const bar = document.getElementById('gr-explain-ava');
+  if(!bar) return;
+  if(!show) { bar.style.display = 'none'; return; }
+  const fig = document.getElementById('gr-ava-fig');
+  if(fig) { fig.innerHTML = avaFigure('idle'); fig.classList.remove('talk'); delete fig.dataset.mouth; }
+  if(fig) fig.classList.toggle('round', typeof avaRound === 'function' && avaRound());
+  const bubble = document.getElementById('gr-ava-bubble');
+  if(bubble && text != null) bubble.innerHTML = avaBidiHtml(String(text).replace(/\n/g, '<br>'));
+  bar.style.display = 'flex';
+}
 function grExplainSegments(g) {
   if(!g) return [];
   const segs = [];
@@ -194,10 +209,11 @@ function grExplainRefresh() {
   avaIndexesReady().then(show); // egy1 index may still be loading on first open
 }
 function grExplainStop() {
-  if(!_grExplainPlaying) return;
+  if(!_grExplainPlaying) { grExplainAva(false); return; }
   _grExplainPlaying = false;
   _grExplainGen++; // no next segment may start after stop
   avaStop(); // pauses the clip; next tap restarts from the first segment
+  grExplainAva(false);
   grExplainRefresh();
 }
 function grExplainToggle() {
@@ -208,11 +224,15 @@ function grExplainToggle() {
   const myGen = ++_grExplainGen;
   _grExplainPlaying = true;
   if(btn) { btn.textContent = 'وقف ⏹'; btn.setAttribute('aria-label', 'وقف الشرح'); }
+  const fig = document.getElementById('gr-ava-fig');
   let i = 0;
+  const done = () => { _grExplainPlaying = false; grExplainAva(false); grExplainRefresh(); };
   const next = () => {
     if(myGen !== _grExplainGen) return;
-    if(i >= segs.length) { _grExplainPlaying = false; grExplainRefresh(); return; }
-    if(!avaPlayArabicClip(segs[i++], null, next)) { _grExplainPlaying = false; grExplainRefresh(); }
+    if(i >= segs.length) { done(); return; }
+    const seg = segs[i++];
+    grExplainAva(true, seg); // face on page, bubble shows the segment spoken
+    if(!avaPlayArabicClip(seg, fig, next, done)) done();
   };
   next();
 }

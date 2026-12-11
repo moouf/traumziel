@@ -104,69 +104,132 @@ function nxtCardOnly() {
   si=Math.min(si+1,sesW.length-1); renderCard();
 }
 
-// ── Speaking avatar in "ذاكر القسم" (Mohamed, 2026-12-11): the avatar says
-// the word of the card currently on screen — never a random word from
-// another lesson (the sampled ~5/session prompts live in the launch review
-// now, avatar-review.js). It is bound to the card: changing card re-renders
-// it for the new word, leaving the study screen hides it (goTo), and
-// "قلتها" removes it for that card. All-or-nothing clips: if the card word
-// (or the Arabic frame) has no recorded clip, the avatar hides and says
-// nothing — never half the sentence, never device voice. No listen button:
-// it speaks on appearance, pending until the first tap if autoplay is
-// refused. Study-screen only — never inside a quiz/book test/exam.
+// ── Speaking avatar in "ذاكر القسم" (Mohamed, 2026-12-11, 18-point spec):
+// 1. NOT on every word: a random sample of ~5 words per session, drawn from
+//    all unlocked lessons (learned or in review), decides WHICH study cards
+//    trigger the avatar. Weighted: rarely-seen words more, frequent less.
+// 2. When it appears it says exactly the word of the card on screen.
+// 3. The written balloon text disappears while the audio actually plays;
+//    the card itself stays unchanged. 4. If audio fails, the text returns.
+// 5. "تاني" replays the foreign word only. 6. "قلتها" records it and moves
+//    the avatar to the next sampled word; "مش دلوقتي" hides it all session.
+// 7. The avatar is removed with the card (card change / leaving study).
+// All-or-nothing clips: no recorded clip = hidden, silent, never half the
+// sentence, never device voice. No listen button: speaks on appearance,
+// pending until the first tap if autoplay is refused. Study-screen only —
+// never inside a quiz/book test/exam.
 let _studyAvaTimer = 0, _studyAvaActive = false, _studyAvaCardKey = '', _studyAvaSaidKey = '';
+let _studyAvaSample = null, _studyAvaDone = null, _studyAvaBuilding = false;
 function studyAvaDismissed() {
   try { return sessionStorage.getItem(progressKey('ava_study_dismissed')) === '1'; } catch(e) { return false; }
 }
 function _studyAvaKey(w) { return si + ':' + (w && w.de); }
+function _studyAvaSeen(w) {
+  const st = (typeof wordStats !== 'undefined' && wordStats[w.de]) || {};
+  return (st.c || 0) + (st.w || 0) + (avaRepeatedMap()[w.de] || 0);
+}
+function _studyAvaSave() {
+  try { sessionStorage.setItem(progressKey('ava_study_sample'),
+    JSON.stringify({ words: _studyAvaSample || [], done: [...(_studyAvaDone || [])] })); } catch(e) {}
+}
+// Build (once per session, persisted in sessionStorage) the ~5 trigger words
+// from every unlocked lesson. Returns true when the sample is ready.
+function _studyAvaBuildSample() {
+  if(_studyAvaSample) return true;
+  if(!_egyClips || !_clips) return false; // indexes still loading
+  let stored = null;
+  try { stored = JSON.parse(sessionStorage.getItem(progressKey('ava_study_sample')) || 'null'); } catch(e) {}
+  if(stored && Array.isArray(stored.words)) {
+    _studyAvaSample = stored.words;
+    _studyAvaDone = new Set(stored.done || []);
+    return true;
+  }
+  const pool = (typeof fullWordPool === 'function' ? fullWordPool() : [])
+    .filter(w => !isLetterCard(w) && w.ar && (lrnW.has(w.de) || revW.has(w.de)) && avaPromptableWord(w));
+  _studyAvaSample = avaSampleWords(pool, 5, _studyAvaSeen).map(w => w.de);
+  _studyAvaDone = new Set();
+  _studyAvaSave();
+  return true;
+}
+function _studyAvaTriggered(w) { // is this card one of the session's ~5?
+  return !!w && !!_studyAvaSample && _studyAvaSample.includes(w.de) && !_studyAvaDone.has(w.de);
+}
 function studyAvaPending() {
   return _studyAvaActive && !studyAvaDismissed() && !window.inQuiz;
+}
+// Balloon text: hidden only while audio is actually playing (point 3),
+// restored on end or any failure (point 4). Layout kept via visibility.
+function _studyAvaText(show) {
+  const b = document.getElementById('study-ava-bubble');
+  if(b) b.style.visibility = show ? '' : 'hidden';
+}
+function _studyAvaHooks() {
+  return { onPlaying: () => _studyAvaText(false),
+           onFail: () => _studyAvaText(true) };
 }
 function studyAvaRender(w) {
   const box = document.getElementById('study-ava');
   if(!box) return;
   const key = _studyAvaKey(w);
-  if(key !== _studyAvaCardKey) { // card changed: previous prompt leaves with it
+  if(key !== _studyAvaCardKey) { // card changed: avatar leaves with the card
     _studyAvaCardKey = key;
     avaStop(document.getElementById('study-ava-fig'));
+    _studyAvaText(true);
   }
   _studyAvaActive = false;
   if(!w || studyAvaDismissed() || window.inQuiz || _studyAvaSaidKey === key) { box.style.display = 'none'; return; }
-  if(!avaPromptableWord(w)) {
-    box.style.display = 'none'; // no clip: hidden, silent, no partial sentence
-    if(!_egyClips || !_clips) { // indexes still loading: retry once ready
+  if(!_studyAvaBuildSample()) { // indexes loading: retry once ready
+    box.style.display = 'none';
+    if(!_studyAvaBuilding) {
+      _studyAvaBuilding = true;
       avaIndexesReady().then(() => {
+        _studyAvaBuilding = false;
         const sc = document.querySelector('.sc.on');
-        if(sc && sc.id === 's-study' && _studyAvaKey(sesW[si]) === key) studyAvaRender(sesW[si]);
+        if(sc && sc.id === 's-study' && _studyAvaKey(sesW[si]) === key) {
+          studyAvaRender(sesW[si]); // prompt clip supersedes card audio (same element/seq)
+        }
       });
     }
+    return;
+  }
+  if(!_studyAvaTriggered(w) || !avaPromptableWord(w)) {
+    box.style.display = 'none'; // not sampled, or no clip: hidden, silent
     return;
   }
   box.style.display = 'flex';
   _studyAvaActive = true;
   const fig = document.getElementById('study-ava-fig');
   fig.innerHTML = avaFigure('idle'); fig.classList.remove('talk'); delete fig.dataset.mouth;
-  document.getElementById('study-ava-bubble').innerHTML =
-    avaBidiHtml('قولها ورايا: ' + w.de + ' 🎤');
+  const bubble = document.getElementById('study-ava-bubble');
+  bubble.innerHTML = avaBidiHtml('قولها ورايا: ' + w.de + ' 🎤');
+  bubble.style.visibility = '';
   document.getElementById('study-ava-again').style.display = '';
   document.getElementById('study-ava-said').style.display = '';
   clearTimeout(_studyAvaTimer);
-  if(!avaSpeakWordPrompt(w, fig)) { // lost a clip meanwhile: hide, say nothing
+  const spoke = avaSpeakWordPrompt(w, fig, () => _studyAvaText(true), _studyAvaHooks());
+  if(!spoke) { // lost a clip meanwhile: hide, say nothing, text stays written
     _studyAvaActive = false;
     box.style.display = 'none';
+    _studyAvaText(true);
   }
 }
 function studyAvaAgain() { // تاني: the foreign word clip only, no Arabic frame
   const w = sesW[si];
   if(!w || _studyAvaKey(w) !== _studyAvaCardKey) return;
-  avaReplayWordOnly(w, document.getElementById('study-ava-fig'));
+  _studyAvaText(true);
+  if(!avaReplayWordOnly(w, document.getElementById('study-ava-fig'),
+      () => _studyAvaText(true), _studyAvaHooks())) _studyAvaText(true);
 }
-function studyAvaSaid() { // قلتها: record the repetition, avatar leaves this card
+function studyAvaSaid() { // قلتها: record it; avatar moves to the next sampled word
   const w = sesW[si];
   avaStop(document.getElementById('study-ava-fig'));
-  if(w) avaRecordRepeated(w.de);
+  if(w) {
+    avaRecordRepeated(w.de);
+    if(_studyAvaDone) { _studyAvaDone.add(w.de); _studyAvaSave(); }
+  }
   _studyAvaSaidKey = _studyAvaCardKey;
   _studyAvaActive = false;
+  _studyAvaText(true);
   const box = document.getElementById('study-ava');
   if(box) box.style.display = 'none';
 }
@@ -179,6 +242,7 @@ function studyAvaDismiss() { // مش دلوقتي: hide for this session only, p
 function studyAvaHide() {
   clearTimeout(_studyAvaTimer);
   _studyAvaActive = false;
+  _studyAvaText(true);
   const box = document.getElementById('study-ava');
   if(box) box.style.display = 'none';
   const fig = document.getElementById('study-ava-fig');

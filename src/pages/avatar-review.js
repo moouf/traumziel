@@ -114,9 +114,7 @@ function rvEnd() {
   hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: n, s: pct, type: 'avatar_review', score: s, total: n });
   saveState();
   tzTrack('avatar_review_complete', { questions: n, score_pct: pct });
-  _rvPromptShown = false;
-  rvSay(`${s === n ? 'برافو عليك! جاوبت كله صح 🎉' : s * 2 >= n ? 'حلو أوي! 👏' : 'ولا يهمك! 💪'}<small>${s === n ? 'نشوفك المرة الجاية 👋' : 'الكلمات اللي غلطت فيها راحت للمراجعة'}</small>`, s * 2 >= n ? 'cheer' : 'thumb', { onend: rvPromptMaybe });
-  setTimeout(rvPromptMaybe, 7000); // fallback if the result line has no onend
+  rvSay(`${s === n ? 'برافو عليك! جاوبت كله صح 🎉' : s * 2 >= n ? 'حلو أوي! 👏' : 'ولا يهمك! 💪'}<small>${s === n ? 'نشوفك المرة الجاية 👋' : 'الكلمات اللي غلطت فيها راحت للمراجعة'}</small>`, s * 2 >= n ? 'cheer' : 'thumb');
   rvFinalBody();
   tzRefreshScreen();
 }
@@ -124,88 +122,8 @@ function rvFinalBody() {
   const n = _rv.qs.length, s = _rv.score;
   document.getElementById('rv-body').innerHTML = rvDots() + `<div class="rv-score">${s} / ${n}<small dir="ltr">+${s * 10} XP 🔥</small></div><button class="wlc-btn" onclick="vibe(); rvClose()">يلا نكمل</button>`;
 }
-// ── Sampled word prompts (~5/session) live HERE in the launch review, not
-// in "ذاكر القسم" (Mohamed, 2026-12-11): sampled across all lessons from
-// unlocked words (learned or in review), weighted so frequently-seen words
-// appear less and rarely-seen more. Only words with BOTH the Arabic frame
-// clip and the word clip are sampled; a word missing either is skipped
-// silently — never half the sentence, never device voice.
-let _rvPromptQueue = null, _rvPromptIdx = 0, _rvPromptBuilding = false, _rvPromptShown = false;
-function rvPromptDismissed() {
-  try { return sessionStorage.getItem(progressKey('ava_rv_dismissed')) === '1'; } catch(e) { return false; }
-}
-function _rvPromptSeen(w) {
-  const st = (typeof wordStats !== 'undefined' && wordStats[w.de]) || {};
-  return (st.c || 0) + (st.w || 0) + (avaRepeatedMap()[w.de] || 0);
-}
-function _rvPromptSave() {
-  try { sessionStorage.setItem(progressKey('ava_sample'), JSON.stringify({ words: (_rvPromptQueue || []).map(w => w.de), idx: _rvPromptIdx })); } catch(e) {}
-}
-function _rvPromptBuild(cb) {
-  if(_rvPromptQueue) { cb(); return; }
-  if(_rvPromptBuilding) return;
-  _rvPromptBuilding = true;
-  avaIndexesReady().then(() => {
-    _rvPromptBuilding = false;
-    if(_rvPromptQueue) { cb(); return; }
-    const poolAll = (typeof fullWordPool === 'function' ? fullWordPool() : []);
-    const byDe = new Map(poolAll.map(w => [w.de, w]));
-    let stored = null;
-    try { stored = JSON.parse(sessionStorage.getItem(progressKey('ava_sample')) || 'null'); } catch(e) {}
-    if(stored && Array.isArray(stored.words)) {
-      _rvPromptQueue = stored.words.map(de => byDe.get(de)).filter(w => w && avaPromptableWord(w));
-      _rvPromptIdx = Math.min(Math.max(0, stored.idx || 0), _rvPromptQueue.length);
-    } else {
-      const unlocked = poolAll.filter(w => !isLetterCard(w) && w.ar && (lrnW.has(w.de) || revW.has(w.de)) && avaPromptableWord(w));
-      _rvPromptQueue = avaSampleWords(unlocked, 5, _rvPromptSeen);
-      _rvPromptIdx = 0;
-      _rvPromptSave();
-    }
-    cb();
-  });
-}
-function rvPromptMaybe() {
-  if(_rvPromptShown || !_rv || _rv.i < _rv.qs.length) return;
-  const sheet = document.getElementById('rv-sheet');
-  if(!sheet || !sheet.classList.contains('on') || rvPromptDismissed()) return;
-  _rvPromptShown = true;
-  _rvPromptBuild(rvPromptRender);
-}
-function rvPromptRender() {
-  if(!_rv) return;
-  const sheet = document.getElementById('rv-sheet');
-  if(!sheet || !sheet.classList.contains('on')) return;
-  while(_rvPromptQueue && _rvPromptQueue[_rvPromptIdx] && !avaPromptableWord(_rvPromptQueue[_rvPromptIdx])) _rvPromptIdx++;
-  const prompt = _rvPromptQueue && _rvPromptQueue[_rvPromptIdx];
-  if(!prompt || rvPromptDismissed()) { _rvPromptSave(); rvFinalBody(); return; }
-  const bubble = document.getElementById('rv-bubble');
-  bubble.innerHTML = avaBidiHtml('قولها ورايا: ' + prompt.de + ' 🎤');
-  const f = document.getElementById('rv-fig');
-  f.innerHTML = avaFigure('idle'); f.classList.toggle('round', avaRound());
-  f.classList.remove('talk'); delete f.dataset.mouth;
-  document.getElementById('rv-body').innerHTML = rvDots()
-    + `<div class="rv-score" style="font-size:15px">${_rvPromptIdx + 1} من ${_rvPromptQueue.length}</div>`
-    + `<button class="wlc-btn" onclick="vibe(); rvPromptSaid()">قلتها ✓</button>`
-    + `<button class="ava-sheet-close" onclick="vibe(); rvPromptAgain()">تاني</button>`
-    + `<button class="ava-sheet-close" onclick="vibe(); rvPromptDismiss()">مش دلوقتي</button>`;
-  // Frame + word, all-or-nothing; promptable was just re-checked above.
-  if(!avaSpeakWordPrompt(prompt, f)) { _rvPromptIdx++; rvPromptRender(); }
-}
-function rvPromptAgain() { // تاني: the foreign word clip only, no Arabic frame
-  const prompt = _rvPromptQueue && _rvPromptQueue[_rvPromptIdx];
-  if(prompt) avaReplayWordOnly(prompt, document.getElementById('rv-fig'));
-}
-function rvPromptSaid() { // قلتها: record the repetition and advance the sample
-  const prompt = _rvPromptQueue && _rvPromptQueue[_rvPromptIdx];
-  avaStop(document.getElementById('rv-fig'));
-  if(prompt) { avaRecordRepeated(prompt.de); _rvPromptIdx++; _rvPromptSave(); }
-  rvPromptRender();
-}
-function rvPromptDismiss() { // مش دلوقتي: no sampled prompts for this session
-  try { sessionStorage.setItem(progressKey('ava_rv_dismissed'), '1'); } catch(e) {}
-  avaStop(document.getElementById('rv-fig'));
-  if(_rv) rvFinalBody();
-}
+// Sampled word prompts (~5/session) live in "ذاكر القسم" as trigger
+// selection (study.js, 18-point spec point 1) — not in this review sheet.
 function rvClose() {
   const el = document.getElementById('rv-sheet');
   if(el) el.classList.remove('on');
@@ -223,7 +141,10 @@ function rvClose() {
   }
   if(_rv && _rv.i >= 0) tzRefreshScreen(); // If it is closed midway, the answers are already saved
   _rv = null;
-  avaStop(document.getElementById('rv-fig'));
+  // Point 10: a held (autoplay-refused) greeting must survive the sheet
+  // closing and be spoken on/after the closing tap — keepPending revives it
+  // across avaStop's generation bump instead of cancelling it.
+  avaStop(document.getElementById('rv-fig'), { keepPending: true });
 }
 window.addEventListener('load', () => setTimeout(rvMaybeStart, 1200));
 // And coming back after a long absence (the app was in the background) counts as a new launch
