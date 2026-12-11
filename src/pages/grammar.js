@@ -161,3 +161,58 @@ function grShowResult() {
   h += '</div></div>';
   document.getElementById('gr-quiz-body').innerHTML = h;
 }
+
+// ── Optional spoken grammar explanation (spec v3 C): "اشرحلي" next to the
+// title, never auto-starts. One recorded clip per explanation segment
+// (each section's content, then note, in page order — see
+// docs/tasks/grammar-lines.md), keyed by the exact segment text through the
+// Arabic (egy1) index: key = tzClipKey(ttsClean(segment)).
+// Button hidden unless EVERY segment on the page has a clip (initial state
+// everywhere, until explanation clips are generated). While playing the
+// button is a stop control; stopping then tapping again restarts from the
+// first segment. Never device voice.
+var _grExplainPlaying = false, _grExplainGen = 0;
+function grExplainSegments(g) {
+  if(!g) return [];
+  const segs = [];
+  (g.sections || []).forEach(sec => {
+    if(sec.content) segs.push(sec.content);
+    if(sec.note) segs.push(sec.note);
+  });
+  return segs;
+}
+function grExplainRefresh() {
+  const btn = document.getElementById('gr-explain-btn');
+  if(!btn) return;
+  const show = () => {
+    const segs = grExplainSegments(grCurrent);
+    const has = segs.length > 0 && segs.every(t => !!avaArabicClip(t));
+    btn.style.display = has ? '' : 'none';
+    if(!_grExplainPlaying) { btn.textContent = 'اشرحلي 🔊'; btn.setAttribute('aria-label', 'اشرحلي'); }
+  };
+  show();
+  avaIndexesReady().then(show); // egy1 index may still be loading on first open
+}
+function grExplainStop() {
+  if(!_grExplainPlaying) return;
+  _grExplainPlaying = false;
+  _grExplainGen++; // no next segment may start after stop
+  avaStop(); // pauses the clip; next tap restarts from the first segment
+  grExplainRefresh();
+}
+function grExplainToggle() {
+  if(_grExplainPlaying) { grExplainStop(); return; }
+  const btn = document.getElementById('gr-explain-btn');
+  const segs = grExplainSegments(grCurrent);
+  if(!segs.length || !segs.every(t => !!avaArabicClip(t))) { if(btn) btn.style.display = 'none'; return; }
+  const myGen = ++_grExplainGen;
+  _grExplainPlaying = true;
+  if(btn) { btn.textContent = 'وقف ⏹'; btn.setAttribute('aria-label', 'وقف الشرح'); }
+  let i = 0;
+  const next = () => {
+    if(myGen !== _grExplainGen) return;
+    if(i >= segs.length) { _grExplainPlaying = false; grExplainRefresh(); return; }
+    if(!avaPlayArabicClip(segs[i++], null, next)) { _grExplainPlaying = false; grExplainRefresh(); }
+  };
+  next();
+}

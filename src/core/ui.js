@@ -73,18 +73,37 @@ function getQTypeName(type) { return {mc:"اختيار متعدد",fill:"أكم�
 // Isolates German/Turkish text inside Arabic sentences, so punctuation (? ! .) and quotes do not end up on the wrong side.
 // The Latin run must include Turkish letters (ç ğ ı İ ö ş ü): without them a word like "adım" splits into
 // "ad" + "ım" and the fragments reorder in RTL ("Benim ad ım Sara." reads as "m Sara.iBenim ad").
+const _LATIN_RE = /[A-Za-zÄÖÜäöüßÇçĞğİıŞşÀ-ÖØ-öø-ÿĀ-ſƀ-ɏ]/;
 function bidiFix(text) {
   if(text == null) return text;
   text = String(text);
-  if(!/[\u0600-\u06FF]/.test(text) || !/[A-Za-zÄÖÜäöüßÇçĞğİıŞş]/.test(text) || /<[a-z]/i.test(text)) return text;
-  return text.replace(/'[^'\u0600-\u06FF]*?[A-Za-zÄÖÜäöüßÇçĞğİıŞş][^'\u0600-\u06FF]*?'|[A-Za-zÄÖÜäöüßÇçĞğİıŞş][A-Za-zÄÖÜäöüßÇçĞğİıŞş0-9 ,\-'’\/_.]*[A-Za-zÄÖÜäöüßÇçĞğİıŞş0-9_](?:\s*(?:\.{3}|…))?[.?!]*|[A-Za-zÄÖÜäöüßÇçĞğİıŞş][.?!]*/g,
-    m => '<span dir="ltr">' + m + '</span>');
+  if(!_LATIN_RE.test(text) || /<[a-z]/i.test(text)) return text;
+  const L = 'A-Za-zÄÖÜäöüßÇçĞğİıŞşÀ-ÖØ-öø-ÿĀ-ſƀ-ɏ';
+  const re = new RegExp(`'[^'\\u0600-\\u06FF]*?[${L}][^'\\u0600-\\u06FF]*?'|[${L}][${L}0-9 ,\\-'’\\/_.]*[${L}0-9_](?:\\s*(?:\\.{3}|…))?[.?!]*|[${L}][.?!]*`, 'g');
+  return text.replace(re, m => '<span dir="ltr">' + m + '</span>');
 }
-// Bubble HTML: isolate Latin/Japanese runs inside the RTL text (same bidi fix
-// as quiz feedback), without touching the tags already in the bubble.
+// Bubble HTML: isolate EVERY Latin/Japanese run with dir="ltr", even when the
+// bubble has no Arabic at all (e.g. "Hallo" before a <span>), including
+// accented Latin letters (é etc.). Tags already carrying dir="ltr" are left
+// alone (their contents are not re-wrapped).
 function avaBidiHtml(html) {
-  return String(html).split(/(<[^>]+>)/g).map(part => part.startsWith('<') ? part
-    : bidiFix(part).replace(/([\u3040-\u30FF\u4E00-\u9FFF][\u3040-\u30FF\u4E00-\u9FFF ]*)/g, '<bdi dir="ltr">$1</bdi>')).join('');
+  const L = 'A-Za-zÄÖÜäöüßÇçĞğİıŞşÀ-ÖØ-öø-ÿĀ-ſƀ-ɏ';
+  const latinRe = new RegExp(`[${L}][${L}0-9 ,\\-'’\\/_.]*[${L}0-9_](?:\\s*(?:\\.{3}|…))?[.?!]*|[${L}][.?!]*`, 'g');
+  let ltrDepth = 0;
+  return String(html).split(/(<[^>]+>)/g).map(part => {
+    if(part.startsWith('<')) {
+      const m = /^<\s*(\/?)\s*([a-zA-Z][\w-]*)/.exec(part);
+      if(m) {
+        if(m[1]) { if(ltrDepth > 0) ltrDepth--; }
+        else if(/dir\s*=\s*["']ltr["']/i.test(part) && !/\/>$/.test(part)) ltrDepth++;
+      }
+      return part;
+    }
+    if(ltrDepth > 0) return part;
+    return part
+      .replace(latinRe, m => '<span dir="ltr">' + m + '</span>')
+      .replace(/([\u3040-\u30FF\u4E00-\u9FFF][\u3040-\u30FF\u4E00-\u9FFF ]*)/g, '<bdi dir="ltr">$1</bdi>');
+  }).join('');
 }
 const AVA_SPK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
 // Arabic counted nouns: 1 → singular, 2 → dual, 3–10 → plural, 11+ → singular again

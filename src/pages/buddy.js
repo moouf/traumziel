@@ -30,6 +30,8 @@ function buddySay(text, sub, pose, big) {
   _bSeq++;
   const tmp = document.createElement('div'); tmp.innerHTML = text + (sub ? ' ' + sub : '');
   _bBubbleText = tmp.textContent || '';
+  const _lb = document.querySelector('#buddy-bubble .ava-listen');
+  if(_lb) { _lb._avaText = _bBubbleText; avaRefreshListenButtons(); avaIndexesReady().then(avaRefreshListenButtons); }
   avaSpeak(_bBubbleText, { fig });
   _bTimer = setTimeout(buddyHide, dur + 400);
   // Result-balloon watchdog: goTo() already hides the buddy, but a result

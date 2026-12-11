@@ -30,6 +30,7 @@ function goTo(id) {
   if(!_spkJustStarted) { try { avaStop(); } catch(e) { window.speechSynthesis.cancel(); } }
   else { try { avaCancelQueue(); } catch(e) {} }
   if(id !== 's-study' && typeof studyAvaHide === 'function') studyAvaHide();
+  if(id !== 's-grammar' && typeof grExplainStop === 'function') grExplainStop();
   document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('#main-nav .bi').forEach(b=>b.classList.remove('on'));
   document.getElementById(id).classList.add('on');
@@ -53,7 +54,7 @@ function goTo(id) {
   if(_ln) { try { localStorage.setItem(progressKey('last_lesson'), _ln); } catch(e) {} }
   if(_lm && typeof window['renderLesson'+_lm[1]+'Cats'] === 'function') window['renderLesson'+_lm[1]+'Cats']();
   if((id==='s-grammar' && _from!=='s-grammar-quiz') || id==='s-summary-detail' || id==='s-rd') _resetScroll(id);
-  if(id==='s-grammar') { const _qb = document.getElementById('gr-quiz-btn'); if(_qb) _qb.parentElement.style.display = (grCurrent && grCurrent.quiz && grCurrent.quiz.length) ? '' : 'none'; }
+  if(id==='s-grammar') { const _qb = document.getElementById('gr-quiz-btn'); if(_qb) _qb.parentElement.style.display = (grCurrent && grCurrent.quiz && grCurrent.quiz.length) ? '' : 'none'; if(typeof grExplainRefresh === 'function') grExplainRefresh(); }
   if(id==='s-bookquiz') { bqStep = Object.keys(bqAnswered).length < BOOK_QUIZ.length ? Object.keys(bqAnswered).length : 0; renderBookQuiz(); }
 }
 // Going back from a lesson screen: if it was opened from the profile, return to the profile (same scroll position), otherwise to the lessons list

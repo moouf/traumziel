@@ -3,7 +3,7 @@
 // ═════════ Quick review with the avatar: on every launch it asks 3–6 questions from words studied before ═════════
 // "Studied" = in learned (lrnW) or needs review (revW). Right and wrong answers count as in any quiz
 const RV_SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
-const RV_BUSY = /^s-(welcome|study|quiz|artikel-challenge|bookquiz\d*|final-exam|grammar-quiz|rd)$/; // do not interrupt a study session
+const RV_BUSY = /^s-(welcome|study|quiz|artikel-challenge|bookquiz\d*|course-bq|final-exam|grammar-quiz|rd)$/; // do not interrupt a study session
 let _rv = null, _rvHiddenAt = 0;
 const rvEsc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 function rvPool() {
@@ -39,6 +39,8 @@ function rvSay(html, pose, opts) { // The standing avatar talks. pose: wave / id
   const o = typeof opts === 'function' ? { onend: opts } : (opts || {});
   const tmp = document.createElement('div'); tmp.innerHTML = html;
   _rvBubbleText = tmp.textContent || '';
+  const _lb = bubble.querySelector('.ava-listen');
+  if(_lb) { _lb._avaText = _rvBubbleText; avaRefreshListenButtons(); avaIndexesReady().then(avaRefreshListenButtons); }
   if(o.speak === false && !avaTapped()) return false;
   return avaSpeak(_rvBubbleText, { fig: f, onend: o.onend });
 }
