@@ -212,8 +212,11 @@ function spkWord(w, useExample) {
 // AVATAR VOICE — the user's own avatar speaks its bubble text out loud
 // ────────────────────────────────────────────
 // The avatar's lines are Arabic encouragement with the occasional course-language
-// greeting ("Hallo", "Merhaba", "こんにちは"), not lesson words, so no recorded clip
-// is looked up: the device voice is used directly, through the same speechSynthesis
+// greeting ("Hallo", "Merhaba", "こんにちは"), not lesson words. The fixed Arabic
+// lines are recorded once with Nabra-82M-Egyptian (Apache-2.0, an open-source
+// Egyptian TTS — tools/make_audio_nabra.py) into audio/avatar1/, listed in
+// audio/avatar/index.json, and played when a clip exists for that exact line;
+// anything without a clip uses the device voice through the same speechSynthesis
 // path as spk() (same A1 rate 0.88, same voice selection). Mixed bubbles are split
 // by script and each part is spoken in its own language, in order.
 // avaSpeak(text, opts): opts.fig = figure element that gets the .talk class while
@@ -221,6 +224,29 @@ function spkWord(w, useExample) {
 // nothing is spoken, e.g. sound off — so callers can chain the next sound).
 // Returns true when speech actually started.
 let _avaGen = 0;
+// Recorded Egyptian avatar clips: their own index, separate from the course clips (_clips)
+var _avaClips = null;
+fetch('audio/avatar/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _avaClips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
+// Returns false if no clip is recorded for this exact Arabic line. If loading fails, it calls fallback
+function _avaClipPlay(text, onend, fallback) {
+  if(!_avaClips) return false;
+  const key = tzClipKey(text);
+  if(!_avaClips.keys.has(key)) return false;
+  const seq = ++_clipSeq, fail = () => { if(seq === _clipSeq && fallback) fallback(); };
+  fetch('audio/' + _avaClips.v + '/' + key + '.mp3').then(r => { if(!r.ok) throw new Error('clip ' + r.status); return r.blob(); }).then(b => {
+    if(seq !== _clipSeq) return;
+    if(_clipUrl) URL.revokeObjectURL(_clipUrl);
+    _clipUrl = URL.createObjectURL(b);
+    const el = clipEl();
+    el.onended = () => { if(seq === _clipSeq && onend) onend(); };
+    el.onerror = fail;
+    el.defaultPlaybackRate = 1; el.playbackRate = 1;
+    el.preservesPitch = true;
+    el.src = _clipUrl;
+    return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; });
+  }).catch(fail);
+  return true;
+}
 function _avaVoiceFor(lang) {
   try {
     const voices = window.speechSynthesis.getVoices() || [];
@@ -272,6 +298,17 @@ function avaSpeak(text, opts) {
     if(myGen !== _avaGen) return;
     if(i >= segs.length) { finish(); return; }
     const seg = segs[i++];
+    // A recorded Egyptian clip for this exact Arabic line beats the device voice;
+    // the .talk animation stays on until the clip ends (finish() drops it)
+    if(seg.lang === 'ar-EG') {
+      let clipAdvanced = false;
+      const clipAdvance = () => { if(clipAdvanced) return; clipAdvanced = true; clearTimeout(clipWatch); next(); };
+      const clipWatch = setTimeout(clipAdvance, Math.min(15000, 4000 + seg.text.length * 200));
+      if(_avaClipPlay(seg.text, clipAdvance, () => { clearTimeout(clipWatch); if(!clipAdvanced) { clipAdvanced = true; speakSeg(); } })) return;
+      clearTimeout(clipWatch);
+    }
+    speakSeg();
+    function speakSeg() {
     try {
       const u = new SpeechSynthesisUtterance(seg.text);
       u.lang = seg.lang;
@@ -286,6 +323,7 @@ function avaSpeak(text, opts) {
       u.onend = advance; u.onerror = advance;
       window.speechSynthesis.speak(u);
     } catch(e) { next(); }
+    }
   }
   next();
   return true;
