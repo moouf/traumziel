@@ -26,26 +26,19 @@ function rvBuild(w) {
 }
 let _rvBubbleText = '';
 function rvSay(html, pose, opts) { // The standing avatar talks. pose: wave / idle / cheer / thumb / sad
-  // opts: a function (onend) or { onend, speak }. The avatar speaks its own bubble
-  // out loud — Arabic in an Arabic voice, course-language words in the course voice.
-  // speak:false = silent until a tap (launch greeting: no autoplay on load);
-  // once the user has tapped in this session it may speak by itself (spec A3).
+  // opts: a function (onend) or { onend }. No listen button: the bubble tries
+  // to speak as soon as it appears; if the browser refuses autoplay, the
+  // first tap anywhere plays the pending line, and from then on every bubble
+  // speaks automatically (Mohamed, 2026-12-11).
   const bubble = document.getElementById('rv-bubble');
-  bubble.innerHTML = avaBidiHtml(html)
-    + `<button type="button" class="ava-listen" aria-label="اسمعني" onclick="event.stopPropagation(); vibe(); rvListen()">${AVA_SPK_SVG}</button>`;
+  bubble.innerHTML = avaBidiHtml(html);
   const f = document.getElementById('rv-fig');
   f.innerHTML = avaFigure(pose); f.classList.toggle('round', avaRound());
   f.classList.remove('talk'); delete f.dataset.mouth;
   const o = typeof opts === 'function' ? { onend: opts } : (opts || {});
   const tmp = document.createElement('div'); tmp.innerHTML = html;
   _rvBubbleText = tmp.textContent || '';
-  const _lb = bubble.querySelector('.ava-listen');
-  if(_lb) { _lb._avaText = _rvBubbleText; avaRefreshListenButtons(); avaIndexesReady().then(avaRefreshListenButtons); }
-  if(o.speak === false && !avaTapped()) return false;
   return avaSpeak(_rvBubbleText, { fig: f, onend: o.onend });
-}
-function rvListen() { // اسمعني: speak the bubble on tap
-  return avaSpeak(_rvBubbleText, { fig: document.getElementById('rv-fig') });
 }
 function rvDots() { return `<div class="rv-dots">${_rv.qs.map((_, k) => `<i class="${k < _rv.i ? (_rv.res[k] ? 'ok' : 'bad') : k === _rv.i ? 'on' : ''}"></i>`).join('')}</div>`; }
 function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w); }
@@ -69,7 +62,7 @@ function rvMaybeStart(tries) {
   const hi1 = ({ tr: 'Merhaba', ja: 'こんにちは' })[COURSE.id] || 'Hallo'; // hello in the language being learned
   const hiAr = ({ tr: 'أهلاً', ja: 'أهلاً' })[COURSE.id] || ''; // its Arabic meaning, so the greeting is never a bare foreign word
   const hello = /[؀-ۿ]/.test(userName) ? `${hi1} ${rvEsc(userName)}!` : `<bdi dir="ltr">${hi1} ${rvEsc(userName)}!</bdi>`;
-  rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave', { speak: false }); // silent until the user taps: no autoplay on load
+  rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave'); // speaks on appearance; pending until first tap if autoplay is refused
   document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
   document.getElementById('rv-sheet').classList.add('on');
   tzTrack('avatar_review_shown', { questions: n });
@@ -121,9 +114,97 @@ function rvEnd() {
   hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: n, s: pct, type: 'avatar_review', score: s, total: n });
   saveState();
   tzTrack('avatar_review_complete', { questions: n, score_pct: pct });
-  rvSay(`${s === n ? 'برافو عليك! جاوبت كله صح 🎉' : s * 2 >= n ? 'حلو أوي! 👏' : 'ولا يهمك! 💪'}<small>${s === n ? 'نشوفك المرة الجاية 👋' : 'الكلمات اللي غلطت فيها راحت للمراجعة'}</small>`, s * 2 >= n ? 'cheer' : 'thumb');
-  document.getElementById('rv-body').innerHTML = rvDots() + `<div class="rv-score">${s} / ${n}<small dir="ltr">+${s * 10} XP 🔥</small></div><button class="wlc-btn" onclick="vibe(); rvClose()">يلا نكمل</button>`;
+  _rvPromptShown = false;
+  rvSay(`${s === n ? 'برافو عليك! جاوبت كله صح 🎉' : s * 2 >= n ? 'حلو أوي! 👏' : 'ولا يهمك! 💪'}<small>${s === n ? 'نشوفك المرة الجاية 👋' : 'الكلمات اللي غلطت فيها راحت للمراجعة'}</small>`, s * 2 >= n ? 'cheer' : 'thumb', { onend: rvPromptMaybe });
+  setTimeout(rvPromptMaybe, 7000); // fallback if the result line has no onend
+  rvFinalBody();
   tzRefreshScreen();
+}
+function rvFinalBody() {
+  const n = _rv.qs.length, s = _rv.score;
+  document.getElementById('rv-body').innerHTML = rvDots() + `<div class="rv-score">${s} / ${n}<small dir="ltr">+${s * 10} XP 🔥</small></div><button class="wlc-btn" onclick="vibe(); rvClose()">يلا نكمل</button>`;
+}
+// ── Sampled word prompts (~5/session) live HERE in the launch review, not
+// in "ذاكر القسم" (Mohamed, 2026-12-11): sampled across all lessons from
+// unlocked words (learned or in review), weighted so frequently-seen words
+// appear less and rarely-seen more. Only words with BOTH the Arabic frame
+// clip and the word clip are sampled; a word missing either is skipped
+// silently — never half the sentence, never device voice.
+let _rvPromptQueue = null, _rvPromptIdx = 0, _rvPromptBuilding = false, _rvPromptShown = false;
+function rvPromptDismissed() {
+  try { return sessionStorage.getItem(progressKey('ava_rv_dismissed')) === '1'; } catch(e) { return false; }
+}
+function _rvPromptSeen(w) {
+  const st = (typeof wordStats !== 'undefined' && wordStats[w.de]) || {};
+  return (st.c || 0) + (st.w || 0) + (avaRepeatedMap()[w.de] || 0);
+}
+function _rvPromptSave() {
+  try { sessionStorage.setItem(progressKey('ava_sample'), JSON.stringify({ words: (_rvPromptQueue || []).map(w => w.de), idx: _rvPromptIdx })); } catch(e) {}
+}
+function _rvPromptBuild(cb) {
+  if(_rvPromptQueue) { cb(); return; }
+  if(_rvPromptBuilding) return;
+  _rvPromptBuilding = true;
+  avaIndexesReady().then(() => {
+    _rvPromptBuilding = false;
+    if(_rvPromptQueue) { cb(); return; }
+    const poolAll = (typeof fullWordPool === 'function' ? fullWordPool() : []);
+    const byDe = new Map(poolAll.map(w => [w.de, w]));
+    let stored = null;
+    try { stored = JSON.parse(sessionStorage.getItem(progressKey('ava_sample')) || 'null'); } catch(e) {}
+    if(stored && Array.isArray(stored.words)) {
+      _rvPromptQueue = stored.words.map(de => byDe.get(de)).filter(w => w && avaPromptableWord(w));
+      _rvPromptIdx = Math.min(Math.max(0, stored.idx || 0), _rvPromptQueue.length);
+    } else {
+      const unlocked = poolAll.filter(w => !isLetterCard(w) && w.ar && (lrnW.has(w.de) || revW.has(w.de)) && avaPromptableWord(w));
+      _rvPromptQueue = avaSampleWords(unlocked, 5, _rvPromptSeen);
+      _rvPromptIdx = 0;
+      _rvPromptSave();
+    }
+    cb();
+  });
+}
+function rvPromptMaybe() {
+  if(_rvPromptShown || !_rv || _rv.i < _rv.qs.length) return;
+  const sheet = document.getElementById('rv-sheet');
+  if(!sheet || !sheet.classList.contains('on') || rvPromptDismissed()) return;
+  _rvPromptShown = true;
+  _rvPromptBuild(rvPromptRender);
+}
+function rvPromptRender() {
+  if(!_rv) return;
+  const sheet = document.getElementById('rv-sheet');
+  if(!sheet || !sheet.classList.contains('on')) return;
+  while(_rvPromptQueue && _rvPromptQueue[_rvPromptIdx] && !avaPromptableWord(_rvPromptQueue[_rvPromptIdx])) _rvPromptIdx++;
+  const prompt = _rvPromptQueue && _rvPromptQueue[_rvPromptIdx];
+  if(!prompt || rvPromptDismissed()) { _rvPromptSave(); rvFinalBody(); return; }
+  const bubble = document.getElementById('rv-bubble');
+  bubble.innerHTML = avaBidiHtml('قولها ورايا: ' + prompt.de + ' 🎤');
+  const f = document.getElementById('rv-fig');
+  f.innerHTML = avaFigure('idle'); f.classList.toggle('round', avaRound());
+  f.classList.remove('talk'); delete f.dataset.mouth;
+  document.getElementById('rv-body').innerHTML = rvDots()
+    + `<div class="rv-score" style="font-size:15px">${_rvPromptIdx + 1} من ${_rvPromptQueue.length}</div>`
+    + `<button class="wlc-btn" onclick="vibe(); rvPromptSaid()">قلتها ✓</button>`
+    + `<button class="ava-sheet-close" onclick="vibe(); rvPromptAgain()">تاني</button>`
+    + `<button class="ava-sheet-close" onclick="vibe(); rvPromptDismiss()">مش دلوقتي</button>`;
+  // Frame + word, all-or-nothing; promptable was just re-checked above.
+  if(!avaSpeakWordPrompt(prompt, f)) { _rvPromptIdx++; rvPromptRender(); }
+}
+function rvPromptAgain() { // تاني: the foreign word clip only, no Arabic frame
+  const prompt = _rvPromptQueue && _rvPromptQueue[_rvPromptIdx];
+  if(prompt) avaReplayWordOnly(prompt, document.getElementById('rv-fig'));
+}
+function rvPromptSaid() { // قلتها: record the repetition and advance the sample
+  const prompt = _rvPromptQueue && _rvPromptQueue[_rvPromptIdx];
+  avaStop(document.getElementById('rv-fig'));
+  if(prompt) { avaRecordRepeated(prompt.de); _rvPromptIdx++; _rvPromptSave(); }
+  rvPromptRender();
+}
+function rvPromptDismiss() { // مش دلوقتي: no sampled prompts for this session
+  try { sessionStorage.setItem(progressKey('ava_rv_dismissed'), '1'); } catch(e) {}
+  avaStop(document.getElementById('rv-fig'));
+  if(_rv) rvFinalBody();
 }
 function rvClose() {
   const el = document.getElementById('rv-sheet');

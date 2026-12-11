@@ -16,8 +16,9 @@ function buddySay(text, sub, pose, big) {
   fig.innerHTML = avaFigure(pose); _bKey = key; // always redraw so the pose animation replays
   el.classList.toggle('round', avaRound());
   fig.classList.remove('jump', 'tilt', 'talk'); void fig.offsetWidth; fig.classList.add(pose === 'cheer' ? 'jump' : 'tilt');
-  document.getElementById('buddy-bubble').innerHTML = avaBidiHtml(text + (sub ? `<small>${sub}</small>` : ''))
-    + `<button type="button" class="ava-listen" aria-label="اسمعني" onclick="event.stopPropagation(); vibe(); buddyListen()">${AVA_SPK_SVG}</button>`;
+  // No listen button: the bubble speaks on appearance; if autoplay is
+  // refused, the first tap anywhere plays it (pending speech in audio.js).
+  document.getElementById('buddy-bubble').innerHTML = avaBidiHtml(text + (sub ? `<small>${sub}</small>` : ''));
   el.classList.toggle('big', !!big);
   const nav = document.getElementById('main-nav'); // If the bottom bar is visible, stand above it
   el.style.bottom = nav && nav.getClientRects().length ? 'calc(env(safe-area-inset-bottom,0px) + 84px)' : '';
@@ -30,8 +31,6 @@ function buddySay(text, sub, pose, big) {
   _bSeq++;
   const tmp = document.createElement('div'); tmp.innerHTML = text + (sub ? ' ' + sub : '');
   _bBubbleText = tmp.textContent || '';
-  const _lb = document.querySelector('#buddy-bubble .ava-listen');
-  if(_lb) { _lb._avaText = _bBubbleText; avaRefreshListenButtons(); avaIndexesReady().then(avaRefreshListenButtons); }
   avaSpeak(_bBubbleText, { fig });
   _bTimer = setTimeout(buddyHide, dur + 400);
   // Result-balloon watchdog: goTo() already hides the buddy, but a result
@@ -48,7 +47,6 @@ function buddySay(text, sub, pose, big) {
     if(now && _bScreen && now.id !== _bScreen) buddyHide();
   }, 300);
 }
-function buddyListen() { return avaSpeak(_bBubbleText, { fig: document.getElementById('buddy-fig') }); }
 function buddyHide() {
   clearTimeout(_bTimer); clearInterval(_bWatch); _bScreen = '';
   avaStop(document.getElementById('buddy-fig')); // owned cancel: only its own speech

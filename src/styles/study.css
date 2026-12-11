@@ -126,6 +126,3 @@ html[data-theme="dark"] .study-ava-btn.pri{color:#fff}
 .ava-mouth{transform-box:fill-box;transform-origin:50% 20%}
 [data-mouth="1"] .ava-mouth{transform:scaleY(1.3)}
 [data-mouth="2"] .ava-mouth{transform:scaleY(1.7)}
-/* اسمعني speaker button on avatar bubbles */
-.ava-listen{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;margin-inline-start:8px;vertical-align:middle;border:0;border-radius:11px;background:rgba(99,102,241,.14);color:#6366f1;cursor:pointer;pointer-events:auto}
-.ava-listen svg{width:18px;height:18px}

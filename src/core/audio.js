@@ -302,6 +302,8 @@ function avaCanPlayWord(w) { return !!avaWordClip(w); }
 // stay in the repo, but AVA_NABRA_CLIPS_ENABLED=false keeps them out of the
 // speaking path — no index fetch, no clip playback — until Mohamed says
 // otherwise. They are not the Arabic path any more; egy1 is.
+// Bubbles speak on appearance, no listen button: if autoplay is refused the
+// line waits pending and the first tap anywhere plays it (see _avaPending).
 // avaSpeak(text, opts): opts.fig = figure element that gets the .talk class
 // while speaking; opts.onend = called when all parts finish (also called
 // immediately when nothing is spoken, e.g. sound off — so callers can chain
@@ -323,23 +325,52 @@ if(AVA_NABRA_CLIPS_ENABLED) fetch('audio/avatar/index.json').then(r => r.ok ? r.
 // Play one recorded clip by folder+key. Returns false only if it cannot
 // start; loading failure calls fallback (Arabic callers pass a silent
 // advance — never a device-voice fallback).
-function _avaClipFilePlay(v, key, fig, onend, fallback) {
+function _avaClipFilePlay(v, key, fig, onend, fallback, onBlocked) {
   const seq = ++_clipSeq, fail = () => { if(seq === _clipSeq && fallback) fallback(); };
   fetch('audio/' + v + '/' + key + '.mp3').then(r => { if(!r.ok) throw new Error('clip ' + r.status); return r.blob(); }).then(b => {
     if(seq !== _clipSeq) return;
     if(_clipUrl) URL.revokeObjectURL(_clipUrl);
     _clipUrl = URL.createObjectURL(b);
-    const el = clipEl();
-    el.onended = () => { if(seq === _clipSeq) { avaMouthStop(); if(onend) onend(); } };
-    el.onerror = fail;
-    el.onplaying = () => { if(seq === _clipSeq && fig) avaMouthStart(fig, el); }; // mouth only once sound starts
-    el.defaultPlaybackRate = 1; el.playbackRate = 1;
-    el.preservesPitch = true;
-    el.src = _clipUrl;
-    return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; });
+    const url = _clipUrl;
+    const start = () => {
+      if(seq !== _clipSeq) return Promise.resolve();
+      const el = clipEl();
+      el.onended = () => { if(seq === _clipSeq) { avaMouthStop(); if(onend) onend(); } };
+      el.onerror = fail;
+      el.onplaying = () => { if(seq === _clipSeq && fig) avaMouthStart(fig, el); }; // mouth only once sound starts
+      el.defaultPlaybackRate = 1; el.playbackRate = 1;
+      el.preservesPitch = true;
+      el.src = url;
+      return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; });
+    };
+    return start().catch(err => {
+      // Autoplay refused (no user gesture yet): hand the caller a retry that
+      // starts synchronously inside the first tap, blob already fetched.
+      if(err && err.name === 'NotAllowedError' && onBlocked && seq === _clipSeq) onBlocked(() => start().catch(fail));
+      else fail();
+    });
   }).catch(fail);
   return true;
 }
+// Pending bubble speech the browser refused to autoplay: the first tap
+// anywhere on screen plays it immediately; after that tap the element is
+// unlocked and every later bubble speaks automatically on appearance.
+// There is no listen button any more (Mohamed, 2026-12-11).
+let _avaPending = null; // { gen, fig, resume }
+function _avaSetPending(gen, fig, resume) {
+  _avaPending = { gen, fig, resume };
+}
+function _avaClearPending(fig) {
+  if(!fig || (_avaPending && _avaPending.fig === fig)) _avaPending = null;
+}
+['touchend','click','keydown'].forEach(ev => document.addEventListener(ev, () => {
+  const p = _avaPending;
+  if(!p) return;
+  _avaPending = null;
+  // A breath later, so a tap that itself replaces the bubble (e.g. the
+  // review start button) supersedes the pending line instead of blipping.
+  setTimeout(() => { if(p.gen === _avaGen) p.resume(); }, 30);
+}, true));
 function _avaVoiceFor(lang) {
   try {
     const voices = window.speechSynthesis.getVoices() || [];
@@ -406,21 +437,6 @@ function _avaUnits(segs) {
   return units;
 }
 
-// Are the clip indexes loaded enough to know whether a bubble can speak?
-// null = unknown yet (button stays hidden until known), else boolean.
-function avaHasAudibleUnits(text) {
-  if(!_egyClips || !_clips) return null;
-  const clean = ttsClean(String(text || '').replace(/<[^>]*>/g, ' '));
-  return _avaUnits(_avaSplit(clean)).length > 0;
-}
-// Hide every "اسمعني" button whose bubble has no clip to play (spec item 7:
-// no button that does nothing). Buttons carry their bubble text in _avaText.
-function avaRefreshListenButtons() {
-  document.querySelectorAll('.ava-listen').forEach(btn => {
-    const has = avaHasAudibleUnits(btn._avaText || '');
-    btn.style.display = has ? '' : 'none';
-  });
-}
 function avaIndexesReady() {
   return Promise.race([
     Promise.all([_courseClipsReady, _egyClipsReady, _avaDeClipsReady]),
@@ -440,6 +456,16 @@ function avaPlayArabicClip(text, fig, onend) {
   _avaClipFilePlay(clip.v, clip.key, fig || null, onend, onend);
   return true;
 }
+// Recorded repetitions ("قلتها"), per course: feeds the sampling weight.
+function avaRepeatedMap() {
+  try { return JSON.parse(localStorage.getItem(progressKey('ava_repeated')) || '{}') || {}; } catch(e) { return {}; }
+}
+function avaRecordRepeated(de) {
+  if(!de) return;
+  const rep = avaRepeatedMap();
+  rep[de] = (rep[de] || 0) + 1;
+  try { localStorage.setItem(progressKey('ava_repeated'), JSON.stringify(rep)); } catch(e) {}
+}
 // Weighted sample without replacement: weight falls as seen-count rises, so
 // frequently-seen words appear less and rarely-seen words more (spec B3).
 // Exponential-race keys: smaller -ln(rand)/weight wins.
@@ -455,15 +481,15 @@ function avaSampleWords(pool, count, seenOf, rand) {
 function avaPromptableWord(w) {
   return !!w && !!avaArabicClip('قولها ورايا:') && !!avaWordClip(w);
 }
-function avaSpeak(text, opts) {
-  const o = opts || {};
-  const done = () => { if(o.onend) { try { o.onend(); } catch(e) {} } };
-  if(!soundEnabled || !text) { done(); return false; }
-  const clean = ttsClean(String(text).replace(/<[^>]*>/g, ' '));
-  const segs = _avaSplit(clean);
-  if(!segs.length) { done(); return false; }
-  const myGen = ++_avaGen, fig = o.fig || null, mySeq = fig ? (fig._avaSeq = (fig._avaSeq || 0) + 1) : 0;
+// Play an explicit unit list in order. Shared by avaSpeak and the word
+// prompts. If the browser refuses autoplay, the current unit waits as
+// pending speech and the first tap anywhere resumes it (watchdog paused).
+function _avaSpeakUnits(units, fig, onend, gen) {
+  const done = () => { if(onend) { try { onend(); } catch(e) {} } };
+  if(!soundEnabled || !units || !units.length) { done(); return false; }
+  const myGen = gen || ++_avaGen, mySeq = fig ? (fig._avaSeq = (fig._avaSeq || 0) + 1) : 0;
   _avaFig = fig;
+  _avaClearPending(); // a new line supersedes any pending refused line
   // No .talk/mouth here: mouth starts on the clip's 'playing' event only.
   const finish = () => {
     if(myGen !== _avaGen) return;
@@ -471,26 +497,61 @@ function avaSpeak(text, opts) {
     if(fig && fig._avaSeq === mySeq) avaMouthStop(fig);
     done();
   };
-  // Wait briefly for the clip indexes so a first tap does not miss egy1;
+  let i = 0;
+  function next() {
+    if(myGen !== _avaGen) return;
+    if(i >= units.length) { finish(); return; }
+    const unit = units[i++];
+    let advanced = false, watch = 0;
+    const arm = () => { watch = setTimeout(advance, Math.min(15000, 4000 + (unit.text || '').length * 200)); };
+    const advance = () => { if(advanced) return; advanced = true; clearTimeout(watch); next(); };
+    arm();
+    // Clip load failure: advance silently, never device voice, never stall.
+    _avaClipFilePlay(unit.v, unit.key, fig, advance, advance, resume => {
+      clearTimeout(watch); // blocked by autoplay policy: wait for first tap
+      _avaSetPending(myGen, fig, () => { arm(); resume(); });
+    });
+  }
+  next();
+  return true;
+}
+function avaSpeak(text, opts) {
+  const o = opts || {};
+  const done = () => { if(o.onend) { try { o.onend(); } catch(e) {} } };
+  if(!soundEnabled || !text) { done(); return false; }
+  const clean = ttsClean(String(text).replace(/<[^>]*>/g, ' '));
+  const segs = _avaSplit(clean);
+  if(!segs.length) { done(); return false; }
+  const myGen = ++_avaGen; // claim the generation now, before the async wait
+  _avaClearPending(); // a new line supersedes any pending refused line
+  // Wait briefly for the clip indexes so a first bubble does not miss egy1;
   // a failed/slow fetch still resolves and missing clips stay silent text.
   avaIndexesReady().then(() => {
-    if(myGen !== _avaGen) return;
+    if(myGen !== _avaGen) return; // superseded or stopped meanwhile
     const units = _avaUnits(segs); // recorded clips only, never speechSynthesis
-    if(!units.length) { finish(); return; }
-    let i = 0;
-    function next() {
-      if(myGen !== _avaGen) return;
-      if(i >= units.length) { finish(); return; }
-      const unit = units[i++];
-      let advanced = false;
-      const advance = () => { if(advanced) return; advanced = true; clearTimeout(watch); next(); };
-      const watch = setTimeout(advance, Math.min(15000, 4000 + unit.text.length * 200));
-      // Clip load failure: advance silently, never device voice, never stall.
-      _avaClipFilePlay(unit.v, unit.key, fig, advance, advance);
-    }
-    next();
+    if(!units.length) { done(); return; }
+    _avaSpeakUnits(units, o.fig || null, o.onend, myGen);
   });
   return true;
+}
+// Word prompt, all-or-nothing (Mohamed, 2026-12-11): Arabic frame clip then
+// the foreign word clip. If EITHER clip is missing the avatar says nothing
+// at all — never half the sentence (no frame-only playback). Returns false
+// when it cannot speak, so callers hide the prompt instead.
+function avaSpeakWordPrompt(w, fig, onend) {
+  const frame = avaArabicClip('قولها ورايا:');
+  const word = avaWordClip(w);
+  if(!frame || !word) return false;
+  return _avaSpeakUnits([
+    { type: 'clip', v: frame.v, key: frame.key, text: 'قولها ورايا:' },
+    { type: 'clip', v: word.v, key: word.key, text: _spkWordText(w, false) },
+  ], fig || null, onend);
+}
+// "تاني": replay ONLY the foreign word clip, without the Arabic frame.
+function avaReplayWordOnly(w, fig, onend) {
+  const word = avaWordClip(w);
+  if(!word) return false;
+  return _avaSpeakUnits([{ type: 'clip', v: word.v, key: word.key, text: _spkWordText(w, false) }], fig || null, onend);
 }
 // Stop avatar speech and drop the talking animation. With a figure, only stop
 // if that figure's speech is the current one — a buddy hide timer must not cut
@@ -498,6 +559,7 @@ function avaSpeak(text, opts) {
 // onended/onerror cannot advance the queue to the next segment.
 function avaStop(fig) {
   if(fig && _avaFig && _avaFig !== fig) return;
+  _avaClearPending(fig);
   _avaGen++;
   _avaFig = null;
   _clipSeq++; // invalidate any in-flight avatar clip fetch/playback
@@ -508,6 +570,7 @@ function avaStop(fig) {
 // Invalidate the queue without silencing audio that just started (screen change
 // right after a word began): no segment may start after this.
 function avaCancelQueue() {
+  _avaClearPending();
   _avaGen++;
   _avaFig = null;
   document.querySelectorAll('.talk').forEach(el => { el.classList.remove('talk'); delete el.dataset.mouth; });
