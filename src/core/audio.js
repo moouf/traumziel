@@ -275,40 +275,57 @@ function avaCanPlayWord(w) {
 // ────────────────────────────────────────────
 // AVATAR VOICE — the user's own avatar speaks its bubble text out loud
 // ────────────────────────────────────────────
-// The avatar's lines are Arabic encouragement with the occasional course-language
-// greeting ("Hallo", "Merhaba", "こんにちは"), not lesson words. Spec v2 part A:
-// device speechSynthesis, segmented by script, each part in its own language,
-// in order (same A1 rate 0.88, same voice selection as spk()).
-// DISABLED, NOT DELETED (Mohamed's order): the recorded Nabra-82M-Egyptian clips
-// (audio/avatar1/, audio/avatar/index.json, tools/make_audio_nabra.py) stay in
-// the repo, but AVA_NABRA_CLIPS_ENABLED=false keeps them out of the speaking
-// path — no index fetch, no clip playback — until Mohamed says otherwise.
-// avaSpeak(text, opts): opts.fig = figure element that gets the .talk class while
-// speaking; opts.onend = called when all parts finish (also called immediately when
-// nothing is spoken, e.g. sound off — so callers can chain the next sound).
-// Returns true when speech actually started.
+// Recorded voice only for Arabic (Mohamed's decision, 2026-12-11): Arabic
+// segments play the Kore clips in audio/egy1/ (index audio/egy1/index.json,
+// v="egy1"), matched by the same tzClipKey(ttsClean(text)) lookup as course
+// clips. A sentence/fragment with no egy1 clip is silent text — there is NO
+// speechSynthesis fallback for Arabic, ever. Latin/Japanese segments keep
+// the existing behaviour: a recorded course/German clip when one matches
+// (Hallo, der/die/das, Traumziel, Merhaba, こんにちは), otherwise the device
+// voice in the course language, skipped silently if no voice matches.
+// Templated bubbles (name, question count, percentage) are sequenced as
+// fragment clip -> variable part silent -> fragment clip: _avaUnits() finds
+// the longest recorded fragment at each token position by hashing token
+// subsequences against the clip indexes, so no sentence list is duplicated
+// in code and a new clip needs no code change.
+// DISABLED, NOT DELETED (Mohamed's order): the recorded Nabra-82M-Egyptian
+// clips (audio/avatar1/, audio/avatar/index.json, tools/make_audio_nabra.py)
+// stay in the repo, but AVA_NABRA_CLIPS_ENABLED=false keeps them out of the
+// speaking path — no index fetch, no clip playback — until Mohamed says
+// otherwise. They are not the Arabic path any more; egy1 is.
+// avaSpeak(text, opts): opts.fig = figure element that gets the .talk class
+// while speaking; opts.onend = called when all parts finish (also called
+// immediately when nothing is spoken, e.g. sound off — so callers can chain
+// the next sound). Returns true when speech actually started.
 let _avaGen = 0, _avaFig = null; // figure whose speech is current (for owned cancel)
 const AVA_NABRA_CLIPS_ENABLED = false; // see above: disabled, not deleted
-// Recorded Egyptian avatar clips: their own index, separate from the course clips (_clips)
+// Recorded Egyptian avatar clips: their own index, separate from course clips
+var _egyClips = null;
+var _egyClipsReady = fetch('audio/egy1/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _egyClips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
+// German avatar fragments (Hallo, der/die/das, Traumziel) live in the German
+// index even when the active course is Turkish/Japanese, so load it too
+var _avaDeClips = null;
+var _avaDeClipsReady = (COURSE.audioIndex === 'audio/index.json' ? Promise.resolve() :
+  fetch('audio/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _avaDeClips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {}));
+// Legacy Nabra index: never fetched while the flag above is off
 var _avaClips = null;
 if(AVA_NABRA_CLIPS_ENABLED) fetch('audio/avatar/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _avaClips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
-// Returns false if no clip is recorded for this exact Arabic line. If loading fails, it calls fallback
-function _avaClipPlay(text, onend, fallback) {
-  if(!AVA_NABRA_CLIPS_ENABLED || !_avaClips) return false;
-  const key = tzClipKey(text);
-  if(!_avaClips.keys.has(key)) return false;
+// Play one recorded clip by folder+key. Returns false only if it cannot
+// start; loading failure calls fallback (Arabic callers pass a silent
+// advance — never a device-voice fallback).
+function _avaClipFilePlay(v, key, fig, onend, fallback) {
   const seq = ++_clipSeq, fail = () => { if(seq === _clipSeq && fallback) fallback(); };
-  fetch('audio/' + _avaClips.v + '/' + key + '.mp3').then(r => { if(!r.ok) throw new Error('clip ' + r.status); return r.blob(); }).then(b => {
+  fetch('audio/' + v + '/' + key + '.mp3').then(r => { if(!r.ok) throw new Error('clip ' + r.status); return r.blob(); }).then(b => {
     if(seq !== _clipSeq) return;
     if(_clipUrl) URL.revokeObjectURL(_clipUrl);
     _clipUrl = URL.createObjectURL(b);
     const el = clipEl();
-    el.onended = () => { if(seq === _clipSeq && onend) onend(); };
+    el.onended = () => { if(seq === _clipSeq) { avaMouthStop(); if(onend) onend(); } };
     el.onerror = fail;
     el.defaultPlaybackRate = 1; el.playbackRate = 1;
     el.preservesPitch = true;
     el.src = _clipUrl;
-    return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; });
+    return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; if(fig) avaMouthStart(fig, el); });
   }).catch(fail);
   return true;
 }
@@ -341,10 +358,47 @@ function _avaSplit(text) { // group consecutive characters by script: Arabic / J
   });
   return segs.map(s => ({ lang: s.lang, text: ttsClean(s.text) })).filter(s => s.text);
 }
+// Expand script segments into playable units. Arabic: egy1 clip fragments
+// only, unmatched tokens silent. Other languages: recorded clip fragments
+// (course index first, then the German index), and only when a segment has
+// no recorded fragment at all does it fall back to the device voice whole —
+// a partially matched segment (greeting + name) plays its clips and leaves
+// the variable part silent, per docs/tasks/avatar-lines.md section D.
+function _avaUnits(segs) {
+  const units = [];
+  for(const seg of segs) {
+    const indexes = seg.lang === 'ar-EG' ? [_egyClips] : [_clips, _avaDeClips];
+    const toks = seg.text.split(/\s+/).filter(Boolean);
+    const segUnits = [];
+    let i = 0;
+    while(i < toks.length) {
+      let hit = null;
+      for(let j = toks.length; j > i && !hit; j--) {
+        const raw = toks.slice(i, j).join(' ');
+        // Exact text first (Arabic clips keep their ! / ؟), then without
+        // sentence punctuation ("Traumziel." in mid-sentence -> Traumziel)
+        const cands = [raw, raw.replace(/^[.!?؟:;،]+|[.!?؟:;،]+$/g, '')];
+        for(const cand of cands) {
+          if(hit || !cand) continue;
+          const key = tzClipKey(ttsClean(cand));
+          for(const idx of indexes) {
+            if(idx && idx.keys.has(key)) { hit = { type: 'clip', v: idx.v, key, text: raw, next: j }; break; }
+          }
+        }
+      }
+      if(hit) { segUnits.push(hit); i = hit.next; }
+      else i++; // unmatched token: silent (variable name/count/percentage, or no clip)
+    }
+    if(segUnits.length) units.push(...segUnits);
+    else if(seg.lang !== 'ar-EG') units.push({ type: 'device', lang: seg.lang, text: seg.text });
+    // Arabic with no clip: silent text, never speechSynthesis
+  }
+  return units;
+}
 function avaSpeak(text, opts) {
   const o = opts || {};
   const done = () => { if(o.onend) { try { o.onend(); } catch(e) {} } };
-  if(!soundEnabled || !text || !window.speechSynthesis) { done(); return false; }
+  if(!soundEnabled || !text) { done(); return false; }
   const clean = ttsClean(String(text).replace(/<[^>]*>/g, ' '));
   const segs = _avaSplit(clean);
   if(!segs.length) { done(); return false; }
@@ -357,51 +411,58 @@ function avaSpeak(text, opts) {
     if(fig && fig._avaSeq === mySeq) avaMouthStop(fig);
     done();
   };
-  _warmTTS();
   try { window.speechSynthesis.cancel(); } catch(e) {}
   const slow = _spkSlow;
-  let i = 0, waitedForVoices = false;
-  function next() {
+  // Wait briefly for the clip indexes so a first tap does not miss egy1;
+  // a failed/slow fetch still resolves and Arabic simply stays silent.
+  const ready = Promise.race([
+    Promise.all([_egyClipsReady, _avaDeClipsReady]),
+    new Promise(r => setTimeout(r, 1500)),
+  ]);
+  ready.then(() => {
     if(myGen !== _avaGen) return;
-    if(i >= segs.length) { finish(); return; }
-    // Voices load asynchronously: wait briefly once, like spk() does
-    if(!waitedForVoices && !window.speechSynthesis.getVoices().length) {
-      waitedForVoices = true;
-      setTimeout(() => { _initVoices(); next(); }, 120);
-      return;
+    const units = _avaUnits(segs);
+    if(!units.length) { finish(); return; }
+    if(units.some(u => u.type === 'device')) _warmTTS();
+    let i = 0, waitedForVoices = false;
+    function next() {
+      if(myGen !== _avaGen) return;
+      if(i >= units.length) { finish(); return; }
+      const unit = units[i];
+      if(unit.type === 'device' && !waitedForVoices && window.speechSynthesis && !window.speechSynthesis.getVoices().length) {
+        waitedForVoices = true;
+        setTimeout(() => { _initVoices(); next(); }, 120);
+        return;
+      }
+      i++;
+      if(unit.type === 'clip') {
+        let advanced = false;
+        const advance = () => { if(advanced) return; advanced = true; clearTimeout(watch); next(); };
+        const watch = setTimeout(advance, Math.min(15000, 4000 + unit.text.length * 200));
+        // Clip load failure: advance silently — Arabic never falls back to
+        // the device voice, and a failed greeting clip must not stall flow.
+        _avaClipFilePlay(unit.v, unit.key, fig, advance, advance);
+        return;
+      }
+      // Device voice: non-Arabic only (Arabic units are clips or silence).
+      // No voice for this language: skip silently, never speak it wrong.
+      if(!window.speechSynthesis || (window.speechSynthesis.getVoices().length && !_avaVoiceFor(unit.lang))) { next(); return; }
+      try {
+        const u = new SpeechSynthesisUtterance(unit.text);
+        u.lang = unit.lang;
+        u.rate = slow ? DEVICE_SLOW : 0.88;
+        u.pitch = 1.0;
+        const v = _avaVoiceFor(unit.lang);
+        if(v) u.voice = v;
+        let advanced = false;
+        const advance = () => { if(advanced) return; advanced = true; clearTimeout(watch); next(); };
+        const watch = setTimeout(advance, Math.min(15000, 2500 + unit.text.length * 120));
+        u.onend = advance; u.onerror = advance;
+        window.speechSynthesis.speak(u);
+      } catch(e) { next(); }
     }
-    const seg = segs[i++];
-    // No voice for this run's language: skip it silently, never speak it wrong.
-    // (The disabled Nabra clip path below is the only exception, and it is off.)
-    if(!AVA_NABRA_CLIPS_ENABLED && window.speechSynthesis.getVoices().length && !_avaVoiceFor(seg.lang)) { next(); return; }
-    // A recorded Egyptian clip for this exact Arabic line beats the device voice;
-    // the .talk animation stays on until the clip ends (finish() drops it)
-    if(seg.lang === 'ar-EG') {
-      let clipAdvanced = false;
-      const clipAdvance = () => { if(clipAdvanced) return; clipAdvanced = true; clearTimeout(clipWatch); next(); };
-      const clipWatch = setTimeout(clipAdvance, Math.min(15000, 4000 + seg.text.length * 200));
-      if(_avaClipPlay(seg.text, clipAdvance, () => { clearTimeout(clipWatch); if(!clipAdvanced) { clipAdvanced = true; speakSeg(); } })) return;
-      clearTimeout(clipWatch);
-    }
-    speakSeg();
-    function speakSeg() {
-    try {
-      const u = new SpeechSynthesisUtterance(seg.text);
-      u.lang = seg.lang;
-      u.rate = slow ? DEVICE_SLOW : 0.88;
-      u.pitch = 1.0;
-      const v = _avaVoiceFor(seg.lang);
-      if(v) u.voice = v;
-      let advanced = false;
-      const advance = () => { if(advanced) return; advanced = true; clearTimeout(watch); next(); };
-      // Safety net: onend sometimes never fires (long utterances, some browsers)
-      const watch = setTimeout(advance, Math.min(15000, 2500 + seg.text.length * 120));
-      u.onend = advance; u.onerror = advance;
-      window.speechSynthesis.speak(u);
-    } catch(e) { next(); }
-    }
-  }
-  next();
+    next();
+  });
   return true;
 }
 // Stop avatar speech and drop the talking animation. With a figure, only stop
