@@ -33,6 +33,9 @@ let revTab = 'wrong', flipTimer = null, audioDelayTimer = null;
 let userName = '', quizInserted = new Set();
 let userAvatar = -1; // avatar number (0-5), or -1 if none was chosen
 let sessionXP = 0, sessionNewLearned = 0, sessionMovedToRev = 0;
+// Words already known when a session starts (learned or in review): a word
+// re-learned in this session is not "new" — only words outside this set count.
+let sessionKnown = new Set();
 // spell state
 let spellShuffled = [], tileHistory = [], spellCurrentWord = '';
 let currentCatKey = null, currentSpkWord = '', currentSpkObj = null;

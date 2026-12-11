@@ -47,7 +47,9 @@ function refreshHome() {
   const streak = getStreak();
   const _days = n => `${n} ${n===0||(n>=3&&n<=10)?'أيام':'يوم'}`;
   let msg = `واصل مذاكرتك ${COURSE.adjective} بقوة`;
-  if(streak>0&&streak%7!==0) msg=`استمر! قربت توصل لـ ${_days((Math.floor(streak/7)+1)*7)}`;
+  // "Almost there" only when the 7-day milestone is actually near (5 or 6 days in):
+  // on day 1 it is not close yet, so the neutral message above stays.
+  if(streak>0&&streak%7!==0&&streak%7>=5) msg=`استمر! قربت توصل لـ ${_days((Math.floor(streak/7)+1)*7)}`;
   if(streak>0&&streak%7===0) msg=`بطل! حققت ${_days(streak)} ورا بعض`;
   $('home-sub').textContent = msg;
   hmRenderGoal();
@@ -98,7 +100,7 @@ function refreshHome() {
 
   // Start here
   const allW = fullWordPool();
-  const wrongN = allW.filter(w => revW.has(w.de)).length, lrnN = allW.filter(w => lrnW.has(w.de)).length;
+  const wrongN = allW.filter(w => revW.has(w.de) && !lrnW.has(w.de)).length, lrnN = allW.filter(w => lrnW.has(w.de)).length;
   $('hc-wrong-sub').textContent = wrongN ? `${wordsAr(wrongN)} محتاجة مراجعة` : 'مفيش أخطاء — شغل جامد';
   $('hc-wrong').classList.toggle('off', !wrongN);
   $('hc-lrn-sub').textContent = lrnN ? `${wordsAr(lrnN)} اتعلمتها` : 'لسه ما اتعلمتش كلمات';

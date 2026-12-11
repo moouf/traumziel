@@ -36,7 +36,7 @@ function buddyQuizEnd(pct) {
 }
 // Words answered correctly today: at 25, 50 and 100 (then every 50) the avatar appears to say it is proud of them
 function buddyCountWord(de) {
-  const d = new Date(), day = d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate();
+  const day = todayKey(); // same key the home screen reads (month is 1-based)
   let t = null; try { t = JSON.parse(localStorage.getItem(progressKey('today')) || 'null'); } catch(e) {}
   if(!t || t.d !== day || !Array.isArray(t.w)) t = { d: day, w: [], m: 0 };
   if(t.w.includes(de)) return;

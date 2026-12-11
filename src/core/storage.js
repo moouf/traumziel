@@ -16,6 +16,10 @@ function loadState() {
     if(!((userAvatar >= 0 && userAvatar < AVATARS.length) || (userAvatar === AVA_CUSTOM && userAvaCfg))) userAvatar = -1;
     lrnW = new Set(JSON.parse(localStorage.getItem(progressKey('lrnW'))||'[]'));
     revW = new Set(JSON.parse(localStorage.getItem(progressKey('revW'))||'[]'));
+    // Learned wins: a word must never sit in both sets, or it is counted twice
+    // (once as learned, once as "needs review") — cloud sync used to assign the
+    // two sets independently and could create the overlap.
+    revW.forEach(de => { if(lrnW.has(de)) revW.delete(de); });
     hist = JSON.parse(localStorage.getItem(progressKey('hist'))||'[]');
     wordStats = JSON.parse(localStorage.getItem(progressKey('stats'))||'{}');
     xp = Number(localStorage.getItem(progressKey('xp'))||0);

@@ -135,10 +135,10 @@ trUnit({
       ['', 'Sıcaklık sekiz derece. Akşam yağmur yağacak.', 'الحرارة 8 درجات. بالليل هتمطر.'],
       ['', 'Antalya’da hava güneşli ve sıcak, yirmi beş derece.', 'في أنطاليا الجو مشمس وحر، 25 درجة.'],
       ['', 'Erzurum’da kar var. Lütfen şemsiyenizi unutmayın!', 'في أرضروم فيه تلج. ماتنساش شمسيتك!']]),
-    trListen('4', 'Uçağımıza hoş geldiniz', '23', [['Sayın yolcular, uçağımız kalkıyor.', 'حضرات الركاب، طيارتنا بتقوم.'], ['Lütfen kemerlerinizi takın.', 'اربطوا الأحزمة لو سمحتم.']]),
-    trListen('5', 'Filiz ve Mehmet’in özellikleri', '24', [['Filiz uzun boylu, Mehmet kısa boylu.', 'فيليز طويلة، ومحمد قصير.'], ['Onun en güzel özelliği ne?', 'إيه أحلى صفة فيه؟']]),
+    trListen('4', 'Uçağımıza hoş geldiniz — أهلاً بيكم على طيارتنا', '23', [['Sayın yolcular, uçağımız kalkıyor.', 'حضرات الركاب، طيارتنا بتقوم.'], ['Lütfen kemerlerinizi takın.', 'اربطوا الأحزمة لو سمحتم.']]),
+    trListen('5', 'Filiz ve Mehmet’in özellikleri — صفات فيليز ومحمد', '24', [['Filiz uzun boylu, Mehmet kısa boylu.', 'فيليز طويلة، ومحمد قصير.'], ['Onun en güzel özelliği ne?', 'إيه أحلى صفة فيه؟']]),
     trListen('6', 'Otel nerede? — الفندق فين؟', '25', [['Otel nerede?', 'الفندق فين؟'], ['Otel ikinci sokakta, sağda.', 'الفندق في تاني شارع، على اليمين.']]),
-    trListen('7', 'Bugün hava nasıl?', '26', [['Bugün hava güneşli, yarın yağmurlu.', 'النهارده الجو مشمس، وبكرة ممطر.'], ['Bugün sıcaklık yirmi derece.', 'الحرارة النهارده 20 درجة.']]),
+    trListen('7', 'Bugün hava nasıl? — الجو عامل إيه النهارده؟', '26', [['Bugün hava güneşli, yarın yağmurlu.', 'النهارده الجو مشمس، وبكرة ممطر.'], ['Bugün sıcaklık yirmi derece.', 'الحرارة النهارده 20 درجة.']]),
   ],
   readingSummary: '7 نصوص بترجمة كل كلمة',
   bookQuiz: [

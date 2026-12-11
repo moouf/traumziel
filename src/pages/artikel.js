@@ -40,7 +40,7 @@ function startArtikelChallenge() {
   artQi = 0; artQs = 0; artBad = []; artAnswered = 0;
   const _stk = document.getElementById('art-streak'); if(_stk) _stk.style.display = '';
   currentStreak = 0; mistakesInARow = 0;
-  sessionXP = 0; sessionNewLearned = 0; sessionMovedToRev = 0;
+  sessionXP = 0; sessionNewLearned = 0; sessionMovedToRev = 0; sessionKnown = new Set([...lrnW, ...revW]);
   
   sesType = 'artikel_challenge'; window.inQuiz = true;
   history.pushState(null,"",location.href);
@@ -146,7 +146,7 @@ window.ansArtikel = function(btn, isCorrect, wordDe, correctArt, isReverse) {
     
     updateStats(wordDe, true);
     if(!artBad.some(x=>x.de===wordDe)){ 
-      if(!lrnW.has(wordDe)) sessionNewLearned++; 
+      if(!sessionKnown.has(wordDe)) sessionNewLearned++; 
       lrnW.add(wordDe); revW.delete(wordDe); 
     }
   } else {

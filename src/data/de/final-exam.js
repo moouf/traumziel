@@ -2,7 +2,7 @@
 
 const FINAL_EXAM = [
   // ===== Vocabulary (Wortschatz): 5 questions =====
-  {skill:"wortschatz",lesson:2,q:"ايه معنى 'die Verabredung'؟",opts:["موعد / تواعد","كتاب","هواية","صديق"],a:"موعد / تواعد"},
+  {skill:"wortschatz",lesson:2,q:"ايه معنى 'die Verabredung'؟",opts:["موعد","كتاب","هواية","صديق"],a:"موعد"},
   {skill:"wortschatz",lesson:4,q:"ايه معنى 'das Frühstück'؟",opts:["الغدا","الفطار","العشا","الحلو"],a:"الفطار"},
   {skill:"wortschatz",lesson:7,q:"ايه معنى 'der Mitarbeiter'؟",opts:["المدير","العميل","الزميل / الموظف","الزائر"],a:"الزميل / الموظف"},
   {skill:"wortschatz",lesson:9,q:"ايه معنى 'die WG'؟",opts:["شقة فاضية","السكن المشترك","بيت الشباب","الفندق"],a:"السكن المشترك"},

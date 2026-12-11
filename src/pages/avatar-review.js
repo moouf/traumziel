@@ -50,8 +50,9 @@ function rvMaybeStart(tries) {
   const hi = sh(['عامل إيه النهارده؟', 'ازيك؟ عامل إيه؟', 'وحشتني! عامل إيه؟', 'أخبارك إيه؟'])[0];
   // The exclamation mark goes at the end of the sentence: with a Latin-script name the whole phrase is left-to-right, with an Arabic one right-to-left
   const hi1 = ({ tr: 'Merhaba', ja: 'こんにちは' })[COURSE.id] || 'Hallo'; // hello in the language being learned
+  const hiAr = ({ tr: 'أهلاً', ja: 'أهلاً' })[COURSE.id] || ''; // its Arabic meaning, so the greeting is never a bare foreign word
   const hello = /[؀-ۿ]/.test(userName) ? `${hi1} ${rvEsc(userName)}!` : `<bdi dir="ltr">${hi1} ${rvEsc(userName)}!</bdi>`;
-  rvSay(`${hello} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave');
+  rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave');
   document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
   document.getElementById('rv-sheet').classList.add('on');
   tzTrack('avatar_review_shown', { questions: n });
@@ -107,6 +108,18 @@ function rvEnd() {
 function rvClose() {
   const el = document.getElementById('rv-sheet');
   if(el) el.classList.remove('on');
+  // Closed midway: wrong answers already moved words to the review list, so log
+  // the partial session — otherwise the mistakes list grows while history
+  // (and accuracy) pretends the session never happened. A finished review
+  // already logged itself in rvEnd, so only log while questions remain.
+  if(_rv && _rv.i >= 0 && _rv.i < _rv.qs.length) {
+    const answered = _rv.res.filter(r => r !== undefined).length;
+    if(answered > 0) {
+      const s = _rv.res.filter(Boolean).length, pct = Math.round(s / answered * 100);
+      hist.push({ d: new Date().toLocaleDateString('ar'), ts: Date.now(), c: answered, s: pct, type: 'avatar_review', score: s, total: answered });
+      saveState();
+    }
+  }
   if(_rv && _rv.i >= 0) tzRefreshScreen(); // If it is closed midway, the answers are already saved
   _rv = null;
   try { window.speechSynthesis.cancel(); } catch(e) {}

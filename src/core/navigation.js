@@ -17,6 +17,9 @@ function goTo(id) {
   if(window.inQuiz && id!=='s-quiz' && id!=='s-artikel-challenge') return;
   if(id!=='s-rd' && typeof rdStopPlay==='function' && (_rdPlaying||_rdPaused||_rdTmr)) rdStopPlay();
   if(lessonRoute(id)) return;
+  // A quiz-end cheer belongs to the screen it appeared on: changing screens
+  // hides it, or it follows the user (e.g. into the placement exam) and looks stuck.
+  try { if(typeof buddyHide === 'function') buddyHide(); } catch(e) {}
   const _from = _curScreen; _curScreen = id;
   if(id !== _from) tzTrack('screen_view', Object.assign({ firebase_screen: id.replace(/^s-/, ''), firebase_screen_class: 'app' },
     id === 's-catdetail' ? { category: String(currentCatKey || ''), lesson_source: String(currentCatSource || '') } : {}));

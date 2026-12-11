@@ -7,10 +7,12 @@ function setRevTab(t) {
   renderRevTab();
 }
 function renderRevTab() {
-  document.getElementById('rt-wrong-n').textContent=revW.size;
+  // The two tabs are disjoint: a word in the learned set is never counted
+  // as "needs review", even if an old sync left it in both sets.
+  document.getElementById('rt-wrong-n').textContent=[...revW].filter(de=>!lrnW.has(de)).length;
   document.getElementById('rt-learned-n').textContent=lrnW.size;
   const wrap=document.getElementById('rev-list-wrap');
-  const _allWR=fullWordPool(); let pool=revTab==='wrong'?_allWR.filter(w=>revW.has(w.de)):_allWR.filter(w=>lrnW.has(w.de));
+  const _allWR=fullWordPool(); let pool=revTab==='wrong'?_allWR.filter(w=>revW.has(w.de)&&!lrnW.has(w.de)):_allWR.filter(w=>lrnW.has(w.de));
   pool.sort((a,b)=>(wordStats[b.de]?.w||0)-(wordStats[a.de]?.w||0));
   if(!pool.length){
     wrap.innerHTML=`<div class="rev-empty fade-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><div class="rev-empty-txt">${revTab==='wrong' ? 'مفيش كلمات صعبة دلوقتي — شغل جامد 🔥' : 'لسه ما اتعلمتش كلمات — ابدأ المذاكرة 📚'}</div></div>`;

@@ -32,11 +32,11 @@ function renderFeStep(idx) {
   const ans = feAnswered[idx];
   let passageHtml = '';
   if(q.skill === 'hoeren' && q.audio) {
+    // Listening measures listening: the dialogue text is NOT shown here (no
+    // show/hide button — it handed out the 5 points for free). Listen, then answer.
     passageHtml = `<div class="gr-card" style="margin-bottom:12px">
       <button class="bq-opt" style="background:#111827;color:#fff;font-weight:700;margin-bottom:10px" onclick="spk('${q.audio.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}')">🔊 اسمع الحوار</button>
       <button type="button" class="slowbtn" style="width:100%;margin-bottom:10px" aria-label="اسمع أبطأ" onclick="vibe();spkSlowly(()=>spk('${q.audio.replace(/\\/g,"\\\\").replace(/'/g,"\\'")}'))">🐢 اسمع الحوار أبطأ</button>
-      <div style="text-align:center;margin-bottom:4px"><button class="bq-opt" style="background:transparent;border:1px dashed #9ca3af;color:var(--text-secondary);font-size:13px;padding:6px 10px" onclick="var t=this.parentElement.nextElementSibling;t.style.display=(t.style.display==='none'?'block':'none')">👁️ إظهار/إخفاء النص (لو احتجته)</button></div>
-      <div style="display:none;white-space:pre-line;line-height:1.8;direction:ltr;text-align:left;margin-top:10px;border-top:1px dashed #d1d5db;padding-top:10px">${q.passage}</div>
     </div>`;
   } else if(q.passage) {
     passageHtml = `<div class="gr-card" style="margin-bottom:12px;white-space:pre-line;line-height:1.8;direction:ltr;text-align:left">${q.passage}</div>`;
@@ -61,10 +61,13 @@ function renderFeStep(idx) {
   }
 }
 function ansFe(idx, chosen, correct, btn) {
-  if(feAnswered[idx] !== undefined) return;
+  // If this question was already answered (e.g. the first tap recorded the
+  // answer but the re-render never ran), re-render instead of silently returning,
+  // or the question looks stuck with no feedback and no Next button.
+  if(feAnswered[idx] !== undefined) { renderFeStep(idx); return; }
   feAnswered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
+  try { saveState(); } catch(e) {}
+  try { if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); } } catch(e) {}
   renderFeStep(idx);
 }
 function nextFe() {
@@ -101,12 +104,16 @@ function showFeResult() {
   else { verdict = 'لازم تراجع الدروس من الأول — المستوى لسه ضعيف 🔁'; verdictColor = 'var(--bad-text)'; verdictIcon = '❌'; }
 
   const skillOrder = ['wortschatz','grammatik','lesen','hoeren','sprechen','schreiben'];
-  let weakest = null;
+  // Weakest skill(s): on a tie (e.g. grammatik, lesen and hoeren all 0/5) list
+  // every tied skill instead of only the first one in skillOrder.
+  let weakestPct = null, weakestSkills = [];
   skillOrder.forEach(sk => {
     if(!bySkill[sk]) return;
     const skPct = bySkill[sk].correct / bySkill[sk].total * 100;
-    if(weakest === null || skPct < weakest.pct) weakest = {skill:sk, pct:skPct};
+    if(weakestPct === null || skPct < weakestPct) { weakestPct = skPct; weakestSkills = [sk]; }
+    else if(skPct === weakestPct) weakestSkills.push(sk);
   });
+  const weakest = weakestSkills.length ? { skills: weakestSkills, pct: weakestPct } : null;
 
   const skillRowsHtml = skillOrder.map(sk => {
     if(!bySkill[sk]) return '';
@@ -132,7 +139,7 @@ function showFeResult() {
     schreiben: 'اختيار الصيغة الصحيحة في الكتابة: حل أسئلة «هجّي الكلمة» في اختبارات الأقسام',
   };
   const recommendHtml = (weakest && weakest.pct < 100) ? `<div class="gr-note" style="margin-top:14px">
-    💡 أكتر مهارة محتاجة شغل: <b>${FE_SKILL_LABELS[weakest.skill]}</b> — ${FE_ADVICE[weakest.skill] || 'راجع الدروس اللي فيها الموضوع ده'}.
+    💡 ${weakest.skills.length > 1 ? 'أكتر مهارات محتاجة شغل' : 'أكتر مهارة محتاجة شغل'}: <b>${weakest.skills.map(sk => FE_SKILL_LABELS[sk]).join('، ')}</b> — ${weakest.skills.map(sk => FE_ADVICE[sk] || 'راجع الدروس اللي فيها الموضوع ده').join(' · ')}.
   </div>` : '';
 
   // Start-here recommendation from the OVERALL score (bands, not the weakest skill alone:
@@ -148,7 +155,7 @@ function showFeResult() {
     <div style="font-size:22px;font-weight:900;color:var(--text-primary);margin-bottom:4px">نتيجة امتحان تحديد المستوى</div>
     <div style="font-size:15px;font-weight:700;color:${verdictColor};margin-bottom:10px">${verdict}</div>
     <div style="font-size:48px;font-weight:900;color:#6366f1;margin-bottom:4px">${pct}%</div>
-    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:18px">${correctTotal} من ${total} سؤال صح</div>
+    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:18px">${arPlural(correctTotal, 'سؤال واحد', 'سؤالان', 'أسئلة', 'سؤال')} من ${total} صح</div>
     <div style="text-align:right">${skillRowsHtml}</div>
     ${recommendHtml}
     <button class="btn btn-sec" style="margin-top:16px;width:100%" onclick="vibe();feAnswered={};feStep=0;saveState();renderFinalExam()">أعد الامتحان 🔄</button>

@@ -51,7 +51,7 @@ function updateStats(de, isCorrect) {
 function getStreak() {
   if(!hist||!hist.length) return 0;
   // Counted in calendar days (not 24-hour periods), so daylight-saving changes do not break the streak
-  const dayKey = d => d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate();
+  const dayKey = d => d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
   const days = new Set(hist.filter(h=>h.ts).map(h=>dayKey(new Date(h.ts))));
   const d = new Date(); d.setHours(12,0,0,0);
   if(!days.has(dayKey(d))) { d.setDate(d.getDate()-1); if(!days.has(dayKey(d))) return 0; }
@@ -62,7 +62,7 @@ function getStreak() {
 function shWeighted(arr) {
   return sh([...arr]).sort((a,b)=>((wordStats[b.de]?.w||0)-(wordStats[b.de]?.c||0))-((wordStats[a.de]?.w||0)-(wordStats[a.de]?.c||0)));
 }
-function todayKey() { const d = new Date(); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); }
+function todayKey() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 // Nouns that only exist in the plural (or are not nouns at all). They are not feminine even though they start with "die"
 const PLURAL_ONLY_DE = new Set(['die Leute','die Eltern','die Geschwister','die Großeltern','die Nebenkosten','die Medien','die meisten','die ...schmerzen','die Möbel','die Nachrichten','die Klamotten','die Öffnungszeiten','die Handschuhe','die Papiere','die Nudeln']);
 function isPluralOnly(w) {

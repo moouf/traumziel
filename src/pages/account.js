@@ -32,6 +32,9 @@ function tzApplyCourse(id, p) {
   if(!p || typeof p !== 'object') return;
   if(id !== COURSE.id) { writeCourseProgress(id, p); return; }
   lrnW = new Set(p.lrnW || []); revW = new Set(p.revW || []);
+  // Learned wins: a word must never sit in both sets, or it is counted twice
+  // (once as learned, once as "needs review").
+  revW.forEach(de => { if(lrnW.has(de)) revW.delete(de); });
   hist = Array.isArray(p.hist) ? p.hist : []; wordStats = p.wordStats || {}; xp = Number(p.xp) || 0;
   const b = p.bq || {};
   for(let n = 1; n <= LESSON_COUNT; n++) bookQuizState.answers[n] = b[n] || {};

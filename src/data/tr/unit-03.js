@@ -160,7 +160,7 @@ trUnit({
       ['', 'Büyük mağazalarda kartla ödüyoruz.', 'في المحلات الكبيرة بندفع بالكارت.']]),
     trListen('4', 'Yağmurlu bir gün — يوم ممطر', '13', [['Saat kaç?', 'الساعة كام؟'], ['Dün ne yaptın?', 'عملت إيه امبارح؟']]),
     trListen('5', 'Bereket manavı — خضري البركة', '14', [['Bir kilo elma kaç lira?', 'كيلو التفاح بكام؟'], ['Buyurun, başka bir şey?', 'اتفضل، حاجة تانية؟']]),
-    trListen('6', 'Uzun ince bir yoldayım', '15', [['Bu ünlü bir Türk şarkısı.', 'دي أغنية تركي مشهورة.'], ['Gidiyorum, gündüz gece.', 'أنا ماشي، ليل ونهار.']]),
+    trListen('6', 'Uzun ince bir yoldayım — ماشي في طريق طويل ورفيع', '15', [['Bu ünlü bir Türk şarkısı.', 'دي أغنية تركي مشهورة.'], ['Gidiyorum, gündüz gece.', 'أنا ماشي، ليل ونهار.']]),
   ],
   readingSummary: '6 نصوص بترجمة كل كلمة',
   bookQuiz: [

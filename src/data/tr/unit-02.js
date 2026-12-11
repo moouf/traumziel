@@ -163,7 +163,7 @@ trUnit({
       ['Deniz', 'Ne güzel! Görüşürüz.', 'حلو قوي! أشوفك.']]),
     trListen('4', 'Ben kimim? — أنا مين؟', '10', [['Benim adım Can, yirmi yaşındayım.', 'اسمي جان، عندي 20 سنة.'], ['Bunlar annem, babam ve kardeşlerim.', 'دول أمي وأبويا وإخواتي.']]),
     trListen('5', 'Güzel evim — بيتي الحلو', '11', [['Evimiz üç oda bir salon.', 'بيتنا 3 أوض وصالة.'], ['Evimizde mutfak, banyo ve balkon var.', 'في بيتنا مطبخ وحمّام وبلكونة.']]),
-    trListen('6', 'Evim nerede? Nerede oturuyorsun?', '12', [['Nerede oturuyorsun?', 'ساكن فين؟'], ['Atatürk Caddesi, Gül Sokak, numara beş.', 'شارع أتاتورك، حارة جول، رقم 5.']]),
+    trListen('6', 'Evim nerede? Nerede oturuyorsun? — بيتي فين؟ ساكن فين؟', '12', [['Nerede oturuyorsun?', 'ساكن فين؟'], ['Atatürk Caddesi, Gül Sokak, numara beş.', 'شارع أتاتورك، حارة جول، رقم 5.']]),
   ],
   readingSummary: '6 نصوص بترجمة كل كلمة',
   bookQuiz: [

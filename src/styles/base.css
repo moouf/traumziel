@@ -106,3 +106,7 @@ button.bi{border:0;background:transparent;font-family:inherit;color:inherit}
 .bdg-y{background:#fef08a;color:#854d0e}
 .w-prog{height:4px;width:100%;background:var(--border-soft);border-radius:10px;margin-top:6px;overflow:hidden}
 .w-prog-f{height:100%;border-radius:10px;transition:width .3s}
+
+/* "a / b" counters (book quizzes, placement test, profile) must stay left-to-right:
+   in an RTL paragraph the two numbers swap places, so "0 / 12" reads as "12 / 0". */
+#pd-bq, #pd-fe, #pd-lessons-done, .bq-counter, [id$="-counter"] { direction: ltr; unicode-bidi: isolate; }
