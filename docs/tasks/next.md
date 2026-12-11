@@ -32,7 +32,7 @@ file, and Instinct reads the report, reviews it, and writes the next task.
 
 ## الحالة / Status
 
-**Status: `idle`**
+**Status: `done`**
 
 <!-- idle = مفيش مهمة / no task yet
      pending = مهمة مكتوبة ومستنية التنفيذ / task written, waiting
@@ -40,44 +40,59 @@ file, and Instinct reads the report, reviews it, and writes the next task.
      done = خلصت والتقرير مكتوب / finished, report written
      blocked = واقفة ومحتاجة محمد / blocked, needs Mohamed -->
 
-لسه مفيش مهمة. مستنيين أول مهمة من Instinct.
-No task yet — waiting for Instinct's first task.
+أول مهمة خلصت والتقرير مكتوب تحت. مستنيين مراجعة Instinct وأمر
+محمد بالدمج/النشر.
+First task done, report below. Waiting for Instinct's review and
+Mohamed's merge/deploy order.
 
 ## المهمة / Task
 
 <!-- Instinct يكتب هنا / Instinct writes here -->
+<!-- المهمة دي وصلت عن طريق محمد (Instinct لسه معندوش كتابة في الريبو)،
+     فـ Muse كتب ملخصها هنا زي ما اتنقلت.
+     This task arrived relayed via Mohamed (Instinct cannot write to the
+     repo yet), so Muse recorded its summary here as relayed. -->
 
 ### الهدف / Goal
 
-_لسه فاضي — Empty._
+أصوات درس 1 ألماني الناقصة: إضافة 41 كليب صوت + `audio/index.json`
+محدّث، علشان الكلمات اللي كانت بتقع لصوت الجهاز تنطق من الملفات.
+German Lesson 1 missing word audio: add 41 clips + updated
+`audio/index.json`, so words that fell back to device voice play from
+files.
 
 ### التفاصيل / Details
 
-_لسه فاضي — Empty._
+- الصوت والإعدادات (من README بتاع Instinct): Piper
+  `de_DE-thorsten-high`، `length_scale 1.08`، 22.05 kHz mono mp3،
+  48 kbps — نفس قيم `tools/make_audio_piper.py`.
+- الزيب وصل لمحمد على iMessage وهو رفعه لـ Muse للتنفيذ.
+- أسماء الملفات = `tzClipKey(ttsClean(text))` زي ما التطبيق بيحسبها.
 
 ### معايير القبول / Acceptance criteria
 
-_لسه فاضي — Empty. اكتب معايير قابلة للتحقق: إيه اللي لازم يتشاف
-في التطبيق أو في الكود علشان المهمة تتعتبر خلصت.
-Write checkable criteria: what must be visible in the app or the code
-for the task to count as done._
+- `audio/index.json` على main فيه 5238 مفتاح؛ الجديد يبقى **5279**
+  مفتاح (5238 + 41)، **صفر محذوف**.
+- أسماء الملفات تساوي الـ hash keys بالظبط.
+- بعد التنفيذ: صفر 404 على الـ 41 مفتاح، والكلمات اللي كانت بتقفز
+  لصوت الجهاز تنطق من الملفات، وعدد مفاتيح الـ index = 5279.
 
 ### القيود / Constraints
 
-_لسه فاضي — Empty._
+- مفيش دمج على main ولا نشر إنتاج من غير أمر صريح من محمد بعد
+  التيست. GA يفضل شغّال.
 
 ### برّه النطاق / Out of scope
 
-_لسه فاضي — Empty._
+- أي درس تاني، وأي تغيير في الكود.
 
 ### ملفات مساعدة / Auxiliary files
 
-_لسه فاضي — Empty. لو المهمة محتاجة أصول (ملفات صوت، صور، بيانات)،
-Instinct يكتب هنا كل ملف: مكانه (المسار)، حجمه، وعدد الملفات، علشان
-ميبقاش فيه غموض إيه اللي اتبعت وإيه اللي لا.
-If the task needs assets (audio files, images, data), Instinct lists
-each one here: its path, size, and the file count, so there is no
-ambiguity about what was supplied and what was not._
+- `traumziel-de-lesson1-audio.zip` — 301 KB — فيه:
+  - `index.json` — ملف واحد (`audio/index.json` الجديد، 5279 مفتاح،
+    `v: "thorsten1"`)
+  - `README.txt` — ملف واحد (تفاصيل المهمة وقايمة الـ 41 كليب)
+  - `audio/thorsten1/<key>.mp3` — **41 ملف**، مجموعهم **305,935 بايت**
 
 ## التقرير / Report
 
@@ -85,33 +100,61 @@ ambiguity about what was supplied and what was not._
 
 ### اتعمل إيه / What was done
 
-_لسه مفيش تنفيذ — Nothing executed yet._
+نفّذت المهمة على branch `feature/de-lesson1-audio` (من main)، من غير
+دمج على main ومن غير نشر إنتاج:
+
+1. فكيت الزيب وقرأت `README.txt`.
+2. اتأكدت قبل ما ألمس الريبو: الـ index الجديد 5279 مفتاح، الفرق عن
+   main هو +41 مفتاح بالظبط و**صفر محذوف**، أسماء الـ 41 ملف MP3
+   تساوي المفاتيح الجديدة بالظبط، كل مفتاح جديد له ملف، وكل ملف
+   سليم (ffprobe duration > 0.3s)، ومفيش تصادم مع ملفات موجودة.
+3. نسخت الـ 41 كليب في `audio/thorsten1/` واستبدلت
+   `audio/index.json` بالجديد.
+4. Build نضيف، والـ 41 كليب والـ index الجديد موجودين في `dist/`.
+5. نشرت على قناة الـ preview بس (hosting only) — ده استبدل نسخة
+   إصلاحات الـ 14 بند (`2026.12.11-256d17f`) اللي كانت على الـ
+   preview، زي ما هو متوقع في تسلسل الـ preview المشتركة.
 
 ### الدليل / Evidence
 
-_لسه فاضي — Empty. Muse بيكتب هنا: الـ commit والـ branch،
-نسخة الـ build، لينك الـ preview وميعاد انتهائه، ونتيجة التيست في
-المتصفح. Muse writes here: commit and branch, build version,
-preview URL and expiry, and the browser-test result._
+- Branch: `feature/de-lesson1-audio`
+  https://github.com/moouf/traumziel/tree/feature/de-lesson1-audio
+- Commit: local `b3214c7` → remote `254b703`
+  ("Add 41 German Lesson 1 audio clips (5238 -> 5279 keys)")
+- Push verification: 9,633 ملف اتقارنوا local vs remote،
+  **0 mismatches**.
+- Build: نضيف، نسخة الـ preview
+  **`2026.12.11-b3214c7-mxitsokq`**
+- Preview: https://traumziel--preview-uj78fs3s.web.app
+  (بينتهي 2026-12-12 10:11 UTC)
+- تحقق HTTP على الـ preview:
+  - `audio/index.json` = **5279 مفتاح**، `v: "thorsten1"`
+  - الـ 41 كليب كلهم HTTP 200 — **صفر 404**، ولا واحد فشل
+  - GA measurementId موجود في `firebase-config.js` المُقدَّم
+- تيست التشغيل في المتصفح (الكلمات تنطق من الملفات فعلاً) لسه
+  هيتعمل منفصل — لسه مش متأكد منه هنا.
 
 ### اللي فاضل / What remains
 
-_لسه فاضي — Empty._
+- تيست تشغيل في المتصفح على الـ preview.
+- مراجعة Instinct للتقرير ده.
+- أمر صريح من محمد بالدمج على main والنشر على الإنتاج — لسه
+  ماحصلش، والإنتاج متلمسش.
 
 ### أسئلة / Questions
 
-_لسه فاضي — Empty._
+- مفيش أسئلة مانعة. Instinct يراجع ويقول لو فيه تصحيح.
 
 ### ملفات مساعدة / Auxiliary files
 
-_لسه فاضي — Empty. Muse يكتب هنا الأصول اللي اتضافت فعلاً أثناء
-التنفيذ (ملفات صوت، صور، بيانات): مكان كل ملف (المسار)، حجمه، وعدد
-الملفات، علشان ميبقاش فيه غموض إيه اللي اتضاف وإيه اللي لا. لو مفيش
-أصول اتضافت، يكتب «مفيش» صراحة.
-Muse lists here the assets actually added during execution (audio
-files, images, data): each file's path, size, and the file count, so
-there is no ambiguity about what was added and what was not. If no
-assets were added, it writes "none" explicitly._
+الأصول اللي اتضافت فعلاً في الـ branch:
+
+- `audio/thorsten1/<key>.mp3` — **41 ملف**، مجموعهم **305,935 بايت**
+  (أصغر ملف 2,821 بايت، أكبر ملف 15,046 بايت)
+- `audio/index.json` — ملف واحد محدّث (5238 → **5279** مفتاح،
+  صفر محذوف)
+
+مفيش أصول تانية اتضافت، ومفيش ملفات اتحذفت.
 
 ## الحدود / Boundaries
 
