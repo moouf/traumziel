@@ -70,6 +70,15 @@ _لسه فاضي — Empty._
 
 _لسه فاضي — Empty._
 
+### ملفات مساعدة / Auxiliary files
+
+_لسه فاضي — Empty. لو المهمة محتاجة أصول (ملفات صوت، صور، بيانات)،
+Instinct يكتب هنا كل ملف: مكانه (المسار)، حجمه، وعدد الملفات، علشان
+ميبقاش فيه غموض إيه اللي اتبعت وإيه اللي لا.
+If the task needs assets (audio files, images, data), Instinct lists
+each one here: its path, size, and the file count, so there is no
+ambiguity about what was supplied and what was not._
+
 ## التقرير / Report
 
 <!-- Muse يكتب هنا / Muse writes here -->
@@ -92,6 +101,17 @@ _لسه فاضي — Empty._
 ### أسئلة / Questions
 
 _لسه فاضي — Empty._
+
+### ملفات مساعدة / Auxiliary files
+
+_لسه فاضي — Empty. Muse يكتب هنا الأصول اللي اتضافت فعلاً أثناء
+التنفيذ (ملفات صوت، صور، بيانات): مكان كل ملف (المسار)، حجمه، وعدد
+الملفات، علشان ميبقاش فيه غموض إيه اللي اتضاف وإيه اللي لا. لو مفيش
+أصول اتضافت، يكتب «مفيش» صراحة.
+Muse lists here the assets actually added during execution (audio
+files, images, data): each file's path, size, and the file count, so
+there is no ambiguity about what was added and what was not. If no
+assets were added, it writes "none" explicitly._
 
 ## الحدود / Boundaries
 
