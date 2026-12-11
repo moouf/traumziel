@@ -1,7 +1,9 @@
 // Study screen: flash cards.
 
-function playCurrentAudio(isManualClick=false) { _playCurrentAudio(isManualClick); }
-function _playCurrentAudio(isManualClick) {
+function playCurrentAudio(isManualClick=false) { _playCurrentAudio(isManualClick, studyAvaPlayed); }
+function _playCurrentAudio(isManualClick, onend) {
+  const _fig = document.getElementById('study-ava-fig');
+  if(_fig && document.getElementById('study-ava').style.display !== 'none') _avaMouthFig = _fig;
   clearTimeout(audioDelayTimer);
   window.speechSynthesis.cancel();
   const cin = document.getElementById('cin');
@@ -10,17 +12,17 @@ function _playCurrentAudio(isManualClick) {
   if(isLetterCard(w)) {
     if(isFlipped) {
       // Back: speak the example word (demonstrates the sound in context)
-      spk(w.ex || w.de);
+      spk(w.ex || w.de, null, onend);
     } else {
       // Front: speak the letter name / chunk via example
-      spkWord(w, false);
+      spkWord(w, false, onend);
     }
     return;
   }
   if(isFlipped) {
-    if(isManualClick){ if(w.ex) spk(w.ex); else spk(w.de); }
-    else { audioDelayTimer = setTimeout(()=>{ if(w.ex) spk(w.ex); else spk(w.de); },1000); }
-  } else spk(w.de);
+    if(isManualClick){ if(w.ex) spk(w.ex, null, onend); else spkWord(w, false, onend); }
+    else { audioDelayTimer = setTimeout(()=>{ if(w.ex) spk(w.ex, null, onend); else spkWord(w, false, onend); },1000); }
+  } else spkWord(w, false, onend);
 }
 function renderCard() {
   if(si>=sesW.length) return;
@@ -83,6 +85,7 @@ function renderCard() {
   const cin=document.getElementById('cin'); cin.classList.remove('fl');
   document.getElementById('study-acts').style.display=(si===sesW.length-1)?'none':'flex';
   document.getElementById('quiz-btn').style.display=(si===sesW.length-1)?'flex':'none';
+  studyAvaRender(w);
   playCurrentAudio(false);
   clearTimeout(flipTimer);
 }
@@ -98,3 +101,73 @@ function nxtCardOnly() {
   clearTimeout(audioDelayTimer); window.speechSynthesis.cancel();
   si=Math.min(si+1,sesW.length-1); renderCard();
 }
+
+// ── Speaking avatar in "ذاكر القسم" (spec v2 B): pronounces the word through
+// the existing spkWord lookup, asks the learner to repeat. Study screen only —
+// it is never rendered inside a quiz, book test or the placement exam, and
+// goTo() hides it when leaving the study screen.
+let _studyAvaTimer = 0;
+function studyAvaDismissed() {
+  try { return sessionStorage.getItem(progressKey('ava_study_dismissed')) === '1'; } catch(e) { return false; }
+}
+function studyAvaRender(w) {
+  const box = document.getElementById('study-ava');
+  if(!box) return;
+  if(studyAvaDismissed() || window.inQuiz) { box.style.display = 'none'; return; }
+  box.style.display = 'flex';
+  const fig = document.getElementById('study-ava-fig');
+  fig.innerHTML = avaFigure('idle'); fig.classList.remove('talk'); delete fig.dataset.mouth;
+  document.getElementById('study-ava-bubble').innerHTML =
+    avaBidiHtml('قولها ورايا: ' + (w ? w.de : '') + ' 🎤');
+  // Hide play when the word has no clip and no device voice matches (spec B3)
+  const can = !w || avaCanPlayWord(w);
+  document.getElementById('study-ava-play').style.display = can ? '' : 'none';
+  document.getElementById('study-ava-again').style.display = 'none';
+  document.getElementById('study-ava-said').style.display = 'none';
+  clearTimeout(_studyAvaTimer);
+  _studyAvaTimer = setTimeout(studyAvaPlayed, 6000); // fallback if no onend ever fires
+}
+function studyAvaPlayed() { // after playback: repeat or move on
+  clearTimeout(_studyAvaTimer);
+  const box = document.getElementById('study-ava');
+  if(!box || box.style.display === 'none') return;
+  const w = sesW[si];
+  const can = !w || avaCanPlayWord(w);
+  document.getElementById('study-ava-play').style.display = 'none';
+  document.getElementById('study-ava-again').style.display = can ? '' : 'none';
+  document.getElementById('study-ava-said').style.display = '';
+}
+function studyAvaPlay() { // tap word/play: existing audio file via spkWord
+  const w = sesW[si]; if(!w) return;
+  const fig = document.getElementById('study-ava-fig');
+  if(fig) _avaMouthFig = fig;
+  clearTimeout(_studyAvaTimer);
+  _studyAvaTimer = setTimeout(studyAvaPlayed, 6000);
+  spkWord(w, false, studyAvaPlayed);
+}
+function studyAvaSaid() { // قلتها: advance to the next word (or the quiz on the last)
+  avaStop();
+  if(si >= sesW.length - 1) { goToQuiz(); return; }
+  nxtCardOnly();
+}
+function studyAvaDismiss() { // مش دلوقتي: hide for this session only, per course
+  try { sessionStorage.setItem(progressKey('ava_study_dismissed'), '1'); } catch(e) {}
+  studyAvaHide();
+  avaStop();
+}
+function studyAvaHide() {
+  clearTimeout(_studyAvaTimer);
+  const box = document.getElementById('study-ava');
+  if(box) box.style.display = 'none';
+  const fig = document.getElementById('study-ava-fig');
+  if(fig) { fig.classList.remove('talk'); delete fig.dataset.mouth; }
+  if(_avaMouthFig === fig) _avaMouthFig = null;
+}
+document.addEventListener('keydown', e => {
+  if(e.key !== 'Escape') return;
+  const box = document.getElementById('study-ava');
+  const sc = document.querySelector('.sc.on');
+  if(box && box.style.display !== 'none' && sc && sc.id === 's-study') {
+    e.preventDefault(); e.stopPropagation(); studyAvaDismiss();
+  }
+}, true);

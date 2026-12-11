@@ -208,14 +208,14 @@ function avaDraw(cfg, opt) {
   g.push({ button: `<path d="M57.6 72.4 Q60 75 62.4 72.4" fill="none" stroke="${Sd}" stroke-width="1.8" stroke-linecap="round"/>`, round: `<ellipse cx="60" cy="72.6" rx="3.1" ry="2.1" fill="${Sd}" opacity=".6"/>`, line: `<path d="M60.6 65 Q57.8 71 61.2 73.4" fill="none" stroke="${Sd}" stroke-width="1.8" stroke-linecap="round"/>` }[c.nose]);
   const mouth = pose === 'sad' ? 'sad' : pose === 'cheer' || pose === 'wave' ? (c.mouth === 'open' || c.mouth === 'tongue' ? c.mouth : 'grin') : pose === 'thumb' ? 'smile' : c.mouth;
   const openMouth = (d, tongue) => `<path d="${d}" fill="#7a2430" ${rim('#5c1a24', 1)}/>${tongue}`;
-  g.push({
+  g.push('<g class="ava-mouth">' + {
     smile: '<path d="M52 79 Q60 86.5 68 79" fill="none" stroke="#a23a3a" stroke-width="2.6" stroke-linecap="round"/>',
     small: '<path d="M55 80 Q60 84 65 80" fill="none" stroke="#a23a3a" stroke-width="2.6" stroke-linecap="round"/>',
     sad: '<path d="M53 84 Q60 78.4 67 84" fill="none" stroke="#a23a3a" stroke-width="2.6" stroke-linecap="round"/>',
     grin: openMouth('M50.5 78 Q60 81 69.5 78 Q68 90 60 90 Q52 90 50.5 78 Z', '<path d="M52.2 79 Q60 81.6 67.8 79 L67.2 81.8 Q60 84 52.8 81.8 Z" fill="#fff"/><ellipse cx="60" cy="87.2" rx="4.4" ry="2.1" fill="#f0667a"/>'),
     open: openMouth('M54 78.6 Q60 80.4 66 78.6 Q65.4 89 60 89 Q54.6 89 54 78.6 Z', '<ellipse cx="60" cy="86.6" rx="3.4" ry="1.8" fill="#f0667a"/>'),
     tongue: openMouth('M51 78 Q60 81 69 78 Q67.6 87 60 87 Q52.4 87 51 78 Z', '<path d="M52.6 79 Q60 81.6 67.4 79 L67 81.4 Q60 83.4 53 81.4 Z" fill="#fff"/><path d="M55.6 84 L64.4 84 L64.4 89 Q64.4 93.4 60 93.4 Q55.6 93.4 55.6 89 Z" fill="#f0667a" stroke="#c8455a" stroke-width="1" stroke-linejoin="round"/><path d="M60 85 L60 90" stroke="#c8455a" stroke-width="1" stroke-linecap="round"/>')
-  }[mouth]);
+  }[mouth] + '</g>');
   // ── Front hair ──
   if(!hijab) {
     const hp = (d, shine) => `<path d="${d}" fill="url(#h${u})" ${rim(Hd)}/>` + (shine ? hl(shine) : '');
