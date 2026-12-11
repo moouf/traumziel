@@ -32,7 +32,7 @@ file, and Instinct reads the report, reviews it, and writes the next task.
 
 ## الحالة / Status
 
-**Status: `pending`**
+**Status: `blocked`**
 
 <!-- idle = مفيش مهمة / no task yet
      pending = مهمة مكتوبة ومستنية التنفيذ / task written, waiting
@@ -40,10 +40,10 @@ file, and Instinct reads the report, reviews it, and writes the next task.
      done = خلصت والتقرير مكتوب / finished, report written
      blocked = واقفة ومحتاجة محمد / blocked, needs Mohamed -->
 
-المهمة اللي فاتت (41 كليب درس 1 ألماني) خلصت على الـ preview
-والتقرير كان هنا؛ الإنتاج دلوقتي على `2026.12.11-be52088` (الـ 14 بند)
-والأصوات لسه مستنية أمر دمج/نشر من محمد بالتسلسل.
-المهمة الجديدة تحت مستنية زيب الكليبات من Instinct.
+زيب Instinct وصل واتوصّل على فرع `feature/avatar-egy1` (دمج فرع
+الأصوات الألماني + فرع الأفتار + كليبات egy1). واقفة على: كود Firebase
+جديد من محمد لنشر الـ preview (تسجيل الدخول انتهى)، وسماع محمد
+للكليبين المعلّمين، وبعدين أمره الصريح بالنشر بالتسلسل.
 
 ## المهمة / Task
 
@@ -94,29 +94,70 @@ sentence has a clip; no device-voice Arabic, ever.
 
 ### اتعمل إيه / What was done
 
-استخرجت القائمة من الكود الحالي (main + `feature/avatar-speak-v2`)
-وكتبتها في `docs/tasks/avatar-lines.md`. مستني زيب Instinct.
+- الزيب اتفحص قبل لمس الريبو: 46 كليب `audio/egy1/*.mp3`،
+  `audio/egy1/index.json` فيه `v="egy1"` و46 مفتاح بالظبط مطابقين
+  لأسماء الملفات ولقائمة `docs/tasks/avatar-lines.md` العربية (46)،
+  وكل كليب مدته أكبر من 0.3 ثانية (ffprobe)، وكليب
+  `audio/thorsten1/uszpupm44z.mp3` ("Traumziel") موجود ومكانش في
+  الـ index.
+- فرع مجمّع `feature/avatar-egy1` من main الحالي: دمج
+  `feature/de-lesson1-audio` (41 كليب، index 5238→5279) و
+  `feature/avatar-speak-v2` (أفتار v2 + إخفاء لاحقة البيلد) من غير
+  تعارضات، وبعدين إضافة egy1 زي ما هو، وإضافة مفتاح
+  `uszpupm44z` لوحده على `audio/index.json` الموجود:
+  5279→5280 مفتاح، صفر محذوف، مترتب زي الموجود.
+- التوصيل في `src/core/audio.js`: العربي من كليبات egy1 بس بنفس
+  `tzClipKey(ttsClean(text))`، مع مطابقة أطول جزء مسجل داخل الجملة
+  (إطار → متغير ساكت → إطار، زي "يلا نراجع شوية؟" + عدد ساكت +
+  "بس من اللي ذاكرته"، و"برافو عليك!" + نسبة ساكتة). جملة عربية
+  ملهاش كليب = نص ساكت، ومفيش speechSynthesis للعربي خالص في
+  مسار الأفتار. اللاتيني/الياباني: كليب مسجل لو موجود
+  (Hallo، der/die/das، Traumziel، Merhaba، こんにちは)، وغير كده
+  صوت الجهاز بلغة الكورس زي قبل كده. تشغيل كلمات الدراسة
+  (`spkWord`) متغيّرش. Nabra لسه معطّل بالفلاج ومش متمسوح.
 
 ### الدليل / Evidence
 
-- `docs/tasks/avatar-lines.md` على main (الكوميت اللي فيه الملف ده).
-- العدد: 46 عربي ثابت، 5 ألماني، 2 تركي/ياباني، والمتغير منفصل.
+- الفرع: `feature/avatar-egy1` — local `b02764e` → remote
+  `52a11d1`، التحقق 9,732 ملف، 0 mismatches.
+  https://github.com/moouf/traumziel/tree/feature/avatar-egy1
+- محاكاة على الدوال الحقيقية المستخرجة من الكود: 10/10 —
+  الجمل الثابتة بتوصل لكليبات egy1، "Hallo Test!" بتتنطق Hallo
+  من ملف والاسم ساكت، العدد/النسبة ساكتين والإطارات بتتنطق،
+  `der ولا die ولا das؟` خمس كليبات بالترتيب، جملة عربية من غير
+  كليب = صفر وحدات (ساكتة، مفيش speechSynthesis)، وTraumziel
+  بتوصل لـ `uszpupm44z` حتى وهي في نص الجملة ("Traumziel.").
+- البناء نضيف، و`dist/` فيه 46 كليب egy1، وindex ألماني 5280
+  مفتاح، وindex egy1 ‏46 مفتاح `v="egy1"`.
+- **نشر الـ preview واقف**: تسجيل Firebase انتهى
+  (`Failed to authenticate`)، فالـ preview لسه على نسخة الأفتار
+  اللي قبلها `2026.12.11-ebef156` و`audio/egy1/index.json` عليه
+  404 لسه. محتاج كود Firebase جديد من محمد، وبعده النشر والتحقق
+  HTTP (46/46 كليب 200، صفر 404، GA، نسخة معروضة من غير لاحقة).
+- مفيش دمج على main ولا نشر إنتاج.
 
 ### اللي فاضل / What remains
 
-- Instinct يولّد الكليبات ويبعت الزيب + index.
-- Muse يوصّل، يتيست على preview (صفر 404، مفيش صوت جهاز عربي)،
-  وبعدين أمر محمد بالدمج/النشر بالتسلسل.
+- محمد يبعت كود Firebase جديد → نشر preview + تحقق HTTP.
+- **محمد يسمع بنفسه قبل أي نشر**: "10 ورا بعض!! أسطورة"
+  (Instinct مش متأكد إن الـ 10 اتقالت صح) و"ازيك؟ عامل إيه؟" —
+  جودة الصوت حكمه هو، مش متأكدة من البناء.
+- بعد السماع: أمر محمد الصريح بالدمج/النشر بالتسلسل
+  (الأصوات الأول، وبعدها الأفتار — مش deploy واحد).
 
 ### أسئلة / Questions
 
-- أجزاء الإطارات (A29–A30, A39–A46) لو صوتها لوحدها مش طبيعي،
-  Instinct يعلّم عليها في README الزيب بدل ما يغيّر النص.
+- مفيش أسئلة كود؛ القرار اللي فاضل سماع محمد وأمر النشر.
 
 ### ملفات مساعدة / Auxiliary files
 
-- `docs/tasks/avatar-lines.md` — ملف واحد اتضاف في الكوميت ده.
-- مفيش كليبات اتضافت لسه.
+- اتضافت: `audio/egy1/` — 46 كليب MP3، 561,666 بايت، +
+  `audio/egy1/index.json` ‏690 بايت (`v="egy1"`، 46 مفتاح).
+- اتضافت: `audio/thorsten1/uszpupm44z.mp3` — ملف واحد،
+  7,523 بايت، ومفتاحه اتزود على `audio/index.json`
+  (5279→5280).
+- الزيب الأصلي: `traumziel-avatar-egy1-48543d72.zip` ‏550 KB،
+  فيه README بكل مفتاح وجملته (مش متخزن في الريبو).
 
 ## الحدود / Boundaries
 
