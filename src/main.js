@@ -36,7 +36,16 @@ if(document.getElementById('splash')) setTimeout(hideSplash, Math.max(400, 2500 
     ja: 'الصوت: hi-fi-captain · Piper — بيانات NICT (CC BY-NC-SA 4.0)',
   })[COURSE.id] || '';
 })();
-(function() { const v = document.getElementById('app-ver'); if(v) v.textContent = /^__/.test(window.APP_VERSION || '') ? 'تجريبي' : window.APP_VERSION; })();
+// Display date + commit only; the trailing build suffix (dirty-tree timestamp, tools/build.mjs)
+// stays internal for diagnostics/cache-busting — window.APP_VERSION keeps the full string,
+// which the service worker cache name and ?v= asset URLs rely on.
+(function() {
+  const v = document.getElementById('app-ver'); if(!v) return;
+  const full = window.APP_VERSION || '';
+  if(/^__/.test(full)) { v.textContent = 'تجريبي'; return; }
+  v.textContent = full.split('-').slice(0, 2).join('-');
+  v.dataset.fullVersion = full;
+})();
 if(!userName) {
   renderAvaGrid('wlc-ava', _wlcAva, 'pickWelcomeAva');
   paintWelcomeLangBack();
