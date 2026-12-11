@@ -9,7 +9,7 @@ const W2 = [
   {de:"das Buch",     ar:"كتاب",            cat:"hobbys",  art:"das", pl:"die Bücher",   ex:"Ich lese ein Buch.",         exar:"أنا بقرأ كتاب."},
   {de:"das Café",     ar:"كافيه / مقهى",    cat:"hobbys",  art:"das", pl:"die Cafés",    ex:"Gehen wir ins Café?",        exar:"نروح الكافيه؟"},
   {de:"der Computer", ar:"كمبيوتر",          cat:"hobbys",  art:"der", pl:"die Computer", ex:"Er arbeitet am Computer.",   exar:"هو بيشتغل على الكمبيوتر."},
-  {de:"die Verabredung", ar:"موعد / تواعد", cat:"hobbys",  art:"die", pl:"die Verabredungen", ex:"Wir haben eine Verabredung.", exar:"عندنا موعد."},
+  {de:"die Verabredung", ar:"موعد", cat:"hobbys",  art:"die", pl:"die Verabredungen", ex:"Wir haben eine Verabredung.", exar:"عندنا موعد."},
   {de:"der Freund",   ar:"صاحب / صديق",     cat:"hobbys",  art:"der", pl:"die Freunde",  ex:"Er ist mein Freund.",        exar:"ده صاحبي."},
   {de:"die Freundin", ar:"صاحبة / صديقة",   cat:"hobbys",  art:"die", pl:"die Freundinnen", ex:"Sie ist meine Freundin.", exar:"دي صاحبتي."},
   {de:"die Leute",    ar:"الناس",            cat:"hobbys",  note:"دايماً جمع (Pl.)", ex:"Die Leute tanzen gern.", exar:"الناس بتحب الرقص."},

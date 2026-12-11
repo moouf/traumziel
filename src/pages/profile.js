@@ -6,7 +6,7 @@ const PD_SESSION_TYPES = {
   artikel:['🎯','تحدي الأدوات'], artikel_challenge:['🎯','تحدي الأدوات'], new:['✏️','اختبار كلمات'],
   avatar_review:['💬','مراجعة مع الأفتار'], book_quiz:['📖','اختبر نفسك'], final_exam:['🎓','امتحان تحديد المستوى']
 };
-function _pdDayKey(d) { return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate(); }
+function _pdDayKey(d) { return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
 function _pdQs(n) { return n===1 ? 'سؤال واحد' : n===2 ? 'سؤالين' : (n>=3&&n<=10) ? n+' أسئلة' : n+' سؤال'; }
 function _pdWhen(h) {
   if(!h.ts) return h.d || '';

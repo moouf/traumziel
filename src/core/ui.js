@@ -70,13 +70,20 @@ function _btn(cls, label, fn) {
 }
 function getQTypeName(type) { return {mc:"اختيار متعدد",fill:"أكمل الفراغ",conj:"تصريف فعل",sentence:"رتّب الجملة",spell:"تهجئة ✏️",speak:"نطق 🎤"}[type]||type; }
 // ── Format bilingual question text ──
-// Isolates German text inside Arabic sentences, so punctuation (? ! .) and quotes do not end up on the wrong side
+// Isolates German/Turkish text inside Arabic sentences, so punctuation (? ! .) and quotes do not end up on the wrong side.
+// The Latin run must include Turkish letters (ç ğ ı İ ö ş ü): without them a word like "adım" splits into
+// "ad" + "ım" and the fragments reorder in RTL ("Benim ad ım Sara." reads as "m Sara.iBenim ad").
 function bidiFix(text) {
   if(text == null) return text;
   text = String(text);
-  if(!/[\u0600-\u06FF]/.test(text) || !/[A-Za-zÄÖÜäöüß]/.test(text) || /<[a-z]/i.test(text)) return text;
-  return text.replace(/'[^'\u0600-\u06FF]*?[A-Za-zÄÖÜäöüß][^'\u0600-\u06FF]*?'|[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9 ,\-'’\/_.]*[A-Za-zÄÖÜäöüß0-9_](?:\s*(?:\.{3}|…))?[.?!]*|[A-Za-zÄÖÜäöüß][.?!]*/g,
+  if(!/[\u0600-\u06FF]/.test(text) || !/[A-Za-zÄÖÜäöüßÇçĞğİıŞş]/.test(text) || /<[a-z]/i.test(text)) return text;
+  return text.replace(/'[^'\u0600-\u06FF]*?[A-Za-zÄÖÜäöüßÇçĞğİıŞş][^'\u0600-\u06FF]*?'|[A-Za-zÄÖÜäöüßÇçĞğİıŞş][A-Za-zÄÖÜäöüßÇçĞğİıŞş0-9 ,\-'’\/_.]*[A-Za-zÄÖÜäöüßÇçĞğİıŞş0-9_](?:\s*(?:\.{3}|…))?[.?!]*|[A-Za-zÄÖÜäöüßÇçĞğİıŞş][.?!]*/g,
     m => '<span dir="ltr">' + m + '</span>');
+}
+// Arabic counted nouns: 1 → singular, 2 → dual, 3–10 → plural, 11+ → singular again
+// (e.g. 1 سطر، 2 سطران، 3 أسطر، 11 سطر — 1 سؤال، 2 سؤالان، 3 أسئلة، 11 سؤال).
+function arPlural(n, one, two, few, many) {
+  return n === 1 ? one : n === 2 ? two : (n >= 3 && n <= 10) ? n + ' ' + few : n + ' ' + many;
 }
 function formatQText(text) {
   if(!text) return text;

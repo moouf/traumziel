@@ -74,7 +74,7 @@ function startCatQuiz() {
   const words = getActiveW().filter(w => w.cat === currentCatKey);
   quizW = shWeighted(words).slice(0, Math.min(words.length, 12));
   qi=0; qs=0; qBad=[]; quizSkips=0; quizInserted=new Set();
-  sessionXP=0; sessionNewLearned=0; sessionMovedToRev=0;
+  sessionXP=0; sessionNewLearned=0; sessionMovedToRev=0; sessionKnown=new Set([...lrnW, ...revW]);
   sesType='cat_quiz'; window.inQuiz=true;
   appState.sessionType='quiz'; appState.entryPoint='lesson'; appState.hasMistakes=false;
   history.pushState(null,"",location.href);

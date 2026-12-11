@@ -62,10 +62,13 @@ function renderBq2Step(idx) {
   }
 }
 function ansBq2(idx, chosen, correct, btn) {
-  if(bq2Answered[idx] !== undefined) return;
+  // Already answered (e.g. the first tap recorded the answer but the re-render
+  // never ran): re-render instead of silently returning, or the question looks
+  // stuck with no feedback and no Next button.
+  if(bq2Answered[idx] !== undefined) { renderBq2Step(idx); return; }
   bq2Answered[idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
+  try { saveState(); } catch(e) {}
+  try { if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); } } catch(e) {}
   renderBq2Step(idx);
 }
 function nextBookQ2() {
@@ -414,7 +417,7 @@ function renderBqSpeak(idx, q, bodyId, nextBtnId, quizKey) {
   // A skipped question is neither right nor wrong: neutral feedback, no red ❌
   const fbHtml = !answered ? '' : isSkipped
     ? `<div class="bq-feedback">⏭️ تخطّيت السؤال ده — لا صح ولا غلط، ومتحسبش في النتيجة</div>`
-    : `<div class="bq-feedback ${isCorrect ? 'bq-fb-cor' : 'bq-fb-wrg'}">${isCorrect ? '✅ ممتاز! نطق رائع! 🎤' : '❌ حاول مرة تانية — الصح: ' + q.de}</div>`;
+    : `<div class="bq-feedback ${isCorrect ? 'bq-fb-cor' : 'bq-fb-wrg'}">${isCorrect ? '✅ ممتاز! نطق رائع! 🎤' : bidiFix('❌ حاول مرة تانية — الصح: ' + q.de)}</div>`;
 
   const de = q.de.replace(/'/g, "\\'");
   const ar = q.ar.replace(/'/g, "\\'");
@@ -510,7 +513,21 @@ function skipBqSpeak(quizKey, idx) {
   renderBqSpeak(idx, quizArr[idx], bodyId, nextBtnId, quizKey);
 }
 window.ansBookQ = function(idx, chosen, correct, btn) {
-  if(bqAnswered[idx]!==undefined) return;
+  if(bqAnswered[idx]!==undefined) {
+    // Already answered (e.g. the first tap recorded the answer but the feedback /
+    // Next button never appeared): show them instead of silently returning,
+    // or the question looks stuck with no way forward.
+    const card0 = document.getElementById('bqcard-'+idx);
+    if(card0 && !card0.querySelector('.bq-feedback')) {
+      const fb0 = document.createElement('div');
+      fb0.className='bq-feedback '+(bqAnswered[idx]===correct?'bq-fb-cor':'bq-fb-wrg');
+      fb0.innerHTML = bidiFix(bqAnswered[idx]===correct?'✅ صح! '+correct:'❌ الصحيح: '+correct);
+      card0.appendChild(fb0);
+    }
+    const nextBtn0 = document.getElementById('bq-next-btn');
+    if(nextBtn0) { nextBtn0.textContent = (idx + 1 >= BOOK_QUIZ.length) ? 'عرض النتيجة 🏆' : 'التالي 🚀'; nextBtn0.style.display = 'block'; }
+    return;
+  }
   bqAnswered[idx] = chosen;
   saveState();
   const optsContainer = document.getElementById('bqopts-'+idx);
@@ -527,8 +544,8 @@ window.ansBookQ = function(idx, chosen, correct, btn) {
     fb.className='bq-feedback '+(chosen===correct?'bq-fb-cor':'bq-fb-wrg');
     fb.innerHTML = bidiFix(chosen===correct?'✅ صح! '+correct:'❌ الصحيح: '+correct);
     card.appendChild(fb);
-    if(chosen===correct){ playSfx('cor'); vibe(30); saveState(); }
-    else { playSfx('wrg'); vibe([20,30,20]); }
+    if(chosen===correct){ try { playSfx('cor'); vibe(30); } catch(e) {} saveState(); }
+    else { try { playSfx('wrg'); vibe([20,30,20]); } catch(e) {} }
   }
   const total = BOOK_QUIZ.length;
   const isLast = (idx + 1 >= total);
@@ -590,10 +607,13 @@ function bookQuizRenderStep(n, idx) {
   }
 }
 function bookQuizAnswer(n, idx, chosen, correct) {
-  if(bookQuizState.answers[n][idx] !== undefined) return;
+  // Already answered (e.g. the first tap recorded the answer but the re-render
+  // never ran): re-render instead of silently returning, or the question looks
+  // stuck with no feedback and no Next button.
+  if(bookQuizState.answers[n][idx] !== undefined) { bookQuizRenderStep(n, idx); return; }
   bookQuizState.answers[n][idx] = chosen;
-  saveState();
-  if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); }
+  try { saveState(); } catch(e) {}
+  try { if(chosen === correct) { playSfx('cor'); vibe(30); } else { playSfx('wrg'); vibe([30,50,30]); } } catch(e) {}
   bookQuizRenderStep(n, idx);
 }
 function bookQuizNext(n) {

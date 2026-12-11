@@ -4,6 +4,17 @@
 function quitQuiz() {
   const left = quizW.length - qi;
   if(qi > 0 && left > 0 && !confirm('تخرج من الاختبار؟ الإجابات اللي فاتت اتسجلت، والأسئلة الباقية مش هتتحسب.')) return;
+  // A quit session still counts: wrong answers already moved words to the
+  // review list, so log the partial session — otherwise the mistakes list
+  // grows while history (and accuracy) pretends the session never happened.
+  if(qi > 0) {
+    const answered = qi - quizSkips;
+    if(answered > 0) {
+      const pct = Math.round(qs / answered * 100);
+      hist.push({d:new Date().toLocaleDateString('ar'), ts:Date.now(), c:answered, s:pct, type:sesType, score:qs, total:answered});
+      saveState();
+    }
+  }
   window.inQuiz = false;
   window.speechSynthesis.cancel();
   const ep = appState.entryPoint;
@@ -13,7 +24,7 @@ function goToQuiz() {
   if(!sesW.length) return;
   quizW=shWeighted([...sesW]).slice(0,Math.min(sesW.length,12));
   sesW=[]; si=0; qi=0; qs=0; qBad=[]; quizSkips=0; quizInserted=new Set();
-  sessionXP=0; sessionNewLearned=0; sessionMovedToRev=0;
+  sessionXP=0; sessionNewLearned=0; sessionMovedToRev=0; sessionKnown=new Set([...lrnW, ...revW]);
   window.inQuiz=true; history.pushState(null,"",location.href);
   appState.sessionType='quiz'; appState.hasMistakes=false;
   renderQ(); goTo('s-quiz');
@@ -152,7 +163,7 @@ function checkSpellAnswer(answer) {
     qs++; xp+=15; sessionXP+=15; updateXPUI();
     quizFeedback(fb, true, sh(msgs)[0] + ' +15 XP ⚡');
     updateStats(w.de, true);
-    if(!qBad.some(x=>x.de===w.de)){ if(!lrnW.has(w.de)) sessionNewLearned++; lrnW.add(w.de); revW.delete(w.de); }
+    if(!qBad.some(x=>x.de===w.de)){ if(!sessionKnown.has(w.de)) sessionNewLearned++; lrnW.add(w.de); revW.delete(w.de); }
   } else {
     playSfx('wrg'); vibe([30,50,30]);
     quizFeedback(fb, false, `❌ الصح: <bdi dir="ltr">${correct}</bdi>`);
@@ -359,7 +370,7 @@ window._ansQ = (btn,ch,cor,de) => {
     qs++;xp+=10;sessionXP+=10;updateXPUI();showFloatingXP(btn);
     quizFeedback(qfb, true, sh(msgs)[0]);
     updateStats(de,true);
-    if(!qBad.some(x=>x.de===de)){if(!lrnW.has(de))sessionNewLearned++;lrnW.add(de);revW.delete(de);}
+    if(!qBad.some(x=>x.de===de)){if(!sessionKnown.has(de))sessionNewLearned++;lrnW.add(de);revW.delete(de);}
   } else {
     playSfx('wrg');vibe([30,50,30]);btn.classList.add('shake','wrg');
     appState.hasMistakes=true;
@@ -466,7 +477,7 @@ function _completeQuizSpeak(isCorrect, targetDe, targetAr, said) {
     playSfx('cor'); vibe(30); qs++; xp += 15; sessionXP += 15; updateXPUI();
     quizFeedback(fb, true, `✅ ممتاز! قلت: "${said}" +15 XP ⚡`);
     updateStats(targetDe, true);
-    if (!qBad.some(x => x.de === targetDe)) { if (!lrnW.has(targetDe)) sessionNewLearned++; lrnW.add(targetDe); revW.delete(targetDe); }
+    if (!qBad.some(x => x.de === targetDe)) { if (!sessionKnown.has(targetDe)) sessionNewLearned++; lrnW.add(targetDe); revW.delete(targetDe); }
   } else {
     playSfx('wrg'); vibe([30, 50, 30]);
     quizFeedback(fb, false, `❌ قلت: "${said}"<br><span style="direction:ltr">الصح: ${targetDe}</span>`);
