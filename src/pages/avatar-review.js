@@ -24,18 +24,26 @@ function rvBuild(w) {
   if(Math.random() < 0.5) return { w, type: 'ar2de', ans: w.de, opts: sh([w.de, ...rvOthers(w, 'de', 3)]) };
   return { w, type: 'de2ar', ans: w.ar, opts: sh([w.ar, ...rvOthers(w, 'ar', 3)]) };
 }
+let _rvBubbleText = '';
 function rvSay(html, pose, opts) { // The standing avatar talks. pose: wave / idle / cheer / thumb / sad
   // opts: a function (onend) or { onend, speak }. The avatar speaks its own bubble
   // out loud — Arabic in an Arabic voice, course-language words in the course voice.
-  // speak:false = show the bubble silently (the launch greeting: no autoplay on load).
-  document.getElementById('rv-bubble').innerHTML = html;
+  // speak:false = silent until a tap (launch greeting: no autoplay on load);
+  // once the user has tapped in this session it may speak by itself (spec A3).
+  const bubble = document.getElementById('rv-bubble');
+  bubble.innerHTML = avaBidiHtml(html)
+    + `<button type="button" class="ava-listen" aria-label="اسمعني" onclick="event.stopPropagation(); vibe(); rvListen()">${AVA_SPK_SVG}</button>`;
   const f = document.getElementById('rv-fig');
   f.innerHTML = avaFigure(pose); f.classList.toggle('round', avaRound());
-  f.classList.remove('talk');
+  f.classList.remove('talk'); delete f.dataset.mouth;
   const o = typeof opts === 'function' ? { onend: opts } : (opts || {});
-  if(o.speak === false) return false;
   const tmp = document.createElement('div'); tmp.innerHTML = html;
-  return avaSpeak(tmp.textContent || '', { fig: f, onend: o.onend });
+  _rvBubbleText = tmp.textContent || '';
+  if(o.speak === false && !avaTapped()) return false;
+  return avaSpeak(_rvBubbleText, { fig: f, onend: o.onend });
+}
+function rvListen() { // اسمعني: speak the bubble on tap
+  return avaSpeak(_rvBubbleText, { fig: document.getElementById('rv-fig') });
 }
 function rvDots() { return `<div class="rv-dots">${_rv.qs.map((_, k) => `<i class="${k < _rv.i ? (_rv.res[k] ? 'ok' : 'bad') : k === _rv.i ? 'on' : ''}"></i>`).join('')}</div>`; }
 function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w); }

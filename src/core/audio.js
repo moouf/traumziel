@@ -107,6 +107,49 @@ function clipUnlock() {
   if(p) p.then(() => { _clipUnlocked = true; if(el.src === CLIP_SILENT) el.pause(); }).catch(() => {});
 }
 ['touchend','click','keydown'].forEach(ev => document.addEventListener(ev, clipUnlock, true));
+// ── Avatar mouth: analyser frames for file audio, timed loop for device voice ──
+var _avaMouthFig = null, _avaAnalyser = null, _avaMouthRaf = 0, _avaMouthTimer = 0;
+function _avaReducedMotion() { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch(e) { return false; } }
+function avaMouthStop(fig) {
+  cancelAnimationFrame(_avaMouthRaf); _avaMouthRaf = 0;
+  clearInterval(_avaMouthTimer); _avaMouthTimer = 0;
+  const f = fig || _avaMouthFig;
+  if(f) { f.classList.remove('talk'); delete f.dataset.mouth; }
+  if(!fig || fig === _avaMouthFig) _avaMouthFig = null;
+}
+function avaMouthStart(fig, el) {
+  if(!fig || _avaReducedMotion()) return;
+  _avaMouthFig = fig; fig.classList.add('talk');
+  if(el) { // recorded file: drive the mouth from real amplitude, one reused chain
+    try {
+      initAudio();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      if(!_avaAnalyser) {
+        const src = audioCtx.createMediaElementSource(clipEl());
+        _avaAnalyser = audioCtx.createAnalyser(); _avaAnalyser.fftSize = 256;
+        src.connect(_avaAnalyser); _avaAnalyser.connect(audioCtx.destination);
+      }
+      const buf = new Uint8Array(_avaAnalyser.fftSize);
+      const tick = () => {
+        if(_avaMouthFig !== fig) return;
+        _avaAnalyser.getByteTimeDomainData(buf);
+        let peak = 0; for(let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i] - 128));
+        fig.dataset.mouth = peak > 42 ? '2' : peak > 14 ? '1' : '0';
+        _avaMouthRaf = requestAnimationFrame(tick);
+      };
+      cancelAnimationFrame(_avaMouthRaf); tick();
+      return;
+    } catch(e) { /* fall through to the timed loop */ }
+  }
+  // speechSynthesis exposes no audio element: timed mouth loop for the utterance
+  clearInterval(_avaMouthTimer);
+  let lvl = 1; fig.dataset.mouth = '1';
+  _avaMouthTimer = setInterval(() => { lvl = lvl === 1 ? 2 : 1; if(_avaMouthFig === fig) fig.dataset.mouth = String(lvl); }, 180);
+}
+// Session tap flag: after the user taps once, bubbles may speak automatically
+var _avaTapped = false;
+['pointerdown','keydown'].forEach(ev => document.addEventListener(ev, () => { _avaTapped = true; }, { once: true, capture: true, passive: true }));
+function avaTapped() { return _avaTapped; }
 // Returns false if the clip is not recorded. If loading fails, it calls fallback
 function tzClipPlay(text, onend, fallback) {
   if(!_clips) return false;
@@ -118,12 +161,12 @@ function tzClipPlay(text, onend, fallback) {
     if(_clipUrl) URL.revokeObjectURL(_clipUrl);
     _clipUrl = URL.createObjectURL(b);
     const el = clipEl();
-    el.onended = () => { if(seq === _clipSeq && onend) onend(); };
+    el.onended = () => { if(seq === _clipSeq) { avaMouthStop(); if(onend) onend(); } };
     el.onerror = fail;
     el.defaultPlaybackRate = rate; el.playbackRate = rate;
     el.preservesPitch = true;
     el.src = _clipUrl;
-    return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; });
+    return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; if(_avaMouthFig) avaMouthStart(_avaMouthFig, el); });
   }).catch(fail);
   return true;
 }
@@ -153,28 +196,42 @@ function ttsClean(t) {
     .replace(/\s{2,}/g, ' ')
     .trim();
 }
-function spk(text, lang) {
-  if(!text) return;
+function _voiceForLang(lang) {
+  try {
+    const voices = window.speechSynthesis.getVoices() || [];
+    if(!voices.length) return null;
+    if(lang === COURSE.speechLang) return _getBestVoice() || _ttsVoice;
+    const base = lang.slice(0, 2);
+    return voices.find(v => v.lang === lang) || voices.find(v => (v.lang || '').replace('_', '-').startsWith(base)) || null;
+  } catch(e) { return null; }
+}
+function spk(text, lang, onend) {
+  const done = () => { if(onend) { try { onend(); } catch(e) {} } };
+  if(!text) { done(); return; }
   text = ttsClean(text);
-  if(!text) return;
+  if(!text) { done(); return; }
   _spkJustStarted = true; Promise.resolve().then(() => { _spkJustStarted = false; });
   _warmTTS();
   try { window.speechSynthesis.cancel(); } catch(e){}
   const slow = _spkSlow;
   function _doSpeak() {
     try {
+      const want = lang || COURSE.speechLang;
+      const v = _voiceForLang(want);
+      // No voice for this language: stay silent (text-only) rather than speak it wrong
+      if(!v && window.speechSynthesis.getVoices().length) { avaMouthStop(); done(); return; }
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = lang || COURSE.speechLang;
+      u.lang = want;
       u.rate = slow ? DEVICE_SLOW : 0.88;
       u.pitch = 1.0;
-      if(!lang) {
-        const v = _getBestVoice() || _ttsVoice;
-        if(v) u.voice = v;
-      }
+      if(v) u.voice = v;
+      let ended = false;
+      const end = () => { if(ended) return; ended = true; avaMouthStop(); done(); };
+      u.onstart = () => { if(_avaMouthFig) avaMouthStart(_avaMouthFig, null); };
+      u.onend = end; u.onerror = end;
       window.speechSynthesis.speak(u);
-    } catch(e){}
+    } catch(e){ done(); }
   }
-  // If voices are not ready yet, wait briefly then speak
   function _viaDevice() {
     if(!window.speechSynthesis.getVoices().length) {
       setTimeout(function(){ _initVoices(); _doSpeak(); }, 120);
@@ -182,7 +239,7 @@ function spk(text, lang) {
       _doSpeak();
     }
   }
-  if(lang || !tzClipPlay(text, null, _viaDevice)) _viaDevice();
+  if(lang || !tzClipPlay(text, done, _viaDevice)) _viaDevice();
 }
 // Visibility fix — resume after tab switch
 document.addEventListener('visibilitychange', () => {
@@ -193,43 +250,51 @@ document.addEventListener('visibilitychange', () => {
 const CHUNK_SET = new Set(['ch','sch','ei','ie','eu','äu','au','sp','st','ck','tz']);
 /** Alphabet cards (German "buchstaben", Turkish "letters"): not words, so they are left out of word games. */
 function isLetterCard(w) { return !!w && (w.cat === 'buchstaben' || w.cat === 'letters'); }
-function spkWord(w, useExample) {
-  if(!w || !w.de) return;
-  if(w.cat === 'letters') { spk(w.ex || w.de); return; } // Turkish letter pairs ("Ç ç"): the example word shows the sound
-  if(w.cat !== 'buchstaben') { spk(w.de); return; }
-  // Extract the German part before " —" or " →"
+function _spkWordText(w, useExample) {
+  if(!w || !w.de) return '';
+  if(w.cat === 'letters') return w.ex || w.de;
+  if(w.cat !== 'buchstaben') return w.de;
   const part = w.de.split(/\s*[—→]\s*/)[0].trim();
   const isChunk = CHUNK_SET.has(part.toLowerCase()) || part.includes('(');
-  if(isChunk || useExample) {
-    // Speak the example word — it demonstrates the sound naturally
-    spk(w.ex || part);
-  } else {
-    // Single letter — speak the letter name (A, B, Ä, ß, etc.)
-    spk(part);
-  }
+  return (isChunk || useExample) ? (w.ex || part) : part;
+}
+function spkWord(w, useExample, onend) {
+  const t = _spkWordText(w, useExample);
+  if(!t) { if(onend) onend(); return; }
+  spk(t, null, onend);
+}
+// Can this word be heard at all? A recorded clip, or a device voice for the course
+// language. Unknown yet (index/voices still loading) counts as yes, so the play
+// button is only hidden when we know neither exists (spec B3).
+function avaCanPlayWord(w) {
+  const t = ttsClean(_spkWordText(w, false));
+  if(_clips && t && _clips.keys.has(tzClipKey(t))) return true;
+  if(!window.speechSynthesis || !window.speechSynthesis.getVoices().length) return true;
+  return !!_voiceForLang(COURSE.speechLang);
 }
 // ────────────────────────────────────────────
 // AVATAR VOICE — the user's own avatar speaks its bubble text out loud
 // ────────────────────────────────────────────
 // The avatar's lines are Arabic encouragement with the occasional course-language
-// greeting ("Hallo", "Merhaba", "こんにちは"), not lesson words. The fixed Arabic
-// lines are recorded once with Nabra-82M-Egyptian (Apache-2.0, an open-source
-// Egyptian TTS — tools/make_audio_nabra.py) into audio/avatar1/, listed in
-// audio/avatar/index.json, and played when a clip exists for that exact line;
-// anything without a clip uses the device voice through the same speechSynthesis
-// path as spk() (same A1 rate 0.88, same voice selection). Mixed bubbles are split
-// by script and each part is spoken in its own language, in order.
+// greeting ("Hallo", "Merhaba", "こんにちは"), not lesson words. Spec v2 part A:
+// device speechSynthesis, segmented by script, each part in its own language,
+// in order (same A1 rate 0.88, same voice selection as spk()).
+// DISABLED, NOT DELETED (Mohamed's order): the recorded Nabra-82M-Egyptian clips
+// (audio/avatar1/, audio/avatar/index.json, tools/make_audio_nabra.py) stay in
+// the repo, but AVA_NABRA_CLIPS_ENABLED=false keeps them out of the speaking
+// path — no index fetch, no clip playback — until Mohamed says otherwise.
 // avaSpeak(text, opts): opts.fig = figure element that gets the .talk class while
 // speaking; opts.onend = called when all parts finish (also called immediately when
 // nothing is spoken, e.g. sound off — so callers can chain the next sound).
 // Returns true when speech actually started.
-let _avaGen = 0;
+let _avaGen = 0, _avaFig = null; // figure whose speech is current (for owned cancel)
+const AVA_NABRA_CLIPS_ENABLED = false; // see above: disabled, not deleted
 // Recorded Egyptian avatar clips: their own index, separate from the course clips (_clips)
 var _avaClips = null;
-fetch('audio/avatar/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _avaClips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
+if(AVA_NABRA_CLIPS_ENABLED) fetch('audio/avatar/index.json').then(r => r.ok ? r.json() : null).then(d => { if(d && d.v && Array.isArray(d.keys) && d.keys.length) _avaClips = { v: d.v, keys: new Set(d.keys) }; }).catch(() => {});
 // Returns false if no clip is recorded for this exact Arabic line. If loading fails, it calls fallback
 function _avaClipPlay(text, onend, fallback) {
-  if(!_avaClips) return false;
+  if(!AVA_NABRA_CLIPS_ENABLED || !_avaClips) return false;
   const key = tzClipKey(text);
   if(!_avaClips.keys.has(key)) return false;
   const seq = ++_clipSeq, fail = () => { if(seq === _clipSeq && fallback) fallback(); };
@@ -284,20 +349,31 @@ function avaSpeak(text, opts) {
   const segs = _avaSplit(clean);
   if(!segs.length) { done(); return false; }
   const myGen = ++_avaGen, fig = o.fig || null, mySeq = fig ? (fig._avaSeq = (fig._avaSeq || 0) + 1) : 0;
-  if(fig) fig.classList.add('talk');
+  _avaFig = fig;
+  if(fig && !_avaReducedMotion()) { fig.classList.add('talk'); avaMouthStart(fig, null); }
   const finish = () => {
     if(myGen !== _avaGen) return;
-    if(fig && fig._avaSeq === mySeq) fig.classList.remove('talk');
+    if(_avaFig === fig) _avaFig = null;
+    if(fig && fig._avaSeq === mySeq) avaMouthStop(fig);
     done();
   };
   _warmTTS();
   try { window.speechSynthesis.cancel(); } catch(e) {}
   const slow = _spkSlow;
-  let i = 0;
+  let i = 0, waitedForVoices = false;
   function next() {
     if(myGen !== _avaGen) return;
     if(i >= segs.length) { finish(); return; }
+    // Voices load asynchronously: wait briefly once, like spk() does
+    if(!waitedForVoices && !window.speechSynthesis.getVoices().length) {
+      waitedForVoices = true;
+      setTimeout(() => { _initVoices(); next(); }, 120);
+      return;
+    }
     const seg = segs[i++];
+    // No voice for this run's language: skip it silently, never speak it wrong.
+    // (The disabled Nabra clip path below is the only exception, and it is off.)
+    if(!AVA_NABRA_CLIPS_ENABLED && window.speechSynthesis.getVoices().length && !_avaVoiceFor(seg.lang)) { next(); return; }
     // A recorded Egyptian clip for this exact Arabic line beats the device voice;
     // the .talk animation stays on until the clip ends (finish() drops it)
     if(seg.lang === 'ar-EG') {
@@ -328,9 +404,22 @@ function avaSpeak(text, opts) {
   next();
   return true;
 }
-// Stop any avatar speech and drop the talking animation (e.g. the review sheet is closed)
+// Stop avatar speech and drop the talking animation. With a figure, only stop
+// if that figure's speech is the current one — a buddy hide timer must not cut
+// off the next question's word. Generation bump first, so a cancelled
+// utterance's onend/onerror cannot advance the queue to the next segment.
 function avaStop(fig) {
+  if(fig && _avaFig && _avaFig !== fig) return;
   _avaGen++;
+  _avaFig = null;
   try { window.speechSynthesis.cancel(); } catch(e) {}
-  if(fig) fig.classList.remove('talk');
+  avaMouthStop(fig || undefined);
+  document.querySelectorAll('.talk').forEach(el => el.classList.remove('talk'));
+}
+// Invalidate the queue without silencing audio that just started (screen change
+// right after a word began): no segment may start after this.
+function avaCancelQueue() {
+  _avaGen++;
+  _avaFig = null;
+  document.querySelectorAll('.talk').forEach(el => { el.classList.remove('talk'); delete el.dataset.mouth; });
 }

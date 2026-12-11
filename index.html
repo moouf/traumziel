@@ -455,6 +455,18 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
           </div>
         </div>
       </div>
+      <div id="study-ava" class="study-ava" style="display:none">
+        <div class="study-ava-fig" id="study-ava-fig"></div>
+        <div class="study-ava-box">
+          <div class="study-ava-bubble" id="study-ava-bubble">قولها ورايا 🎤</div>
+          <div class="study-ava-btns">
+            <button type="button" class="study-ava-btn" id="study-ava-play" aria-label="اسمعني" onclick="event.stopPropagation();vibe();studyAvaPlay()">اسمعني 🔊</button>
+            <button type="button" class="study-ava-btn" id="study-ava-again" style="display:none" onclick="event.stopPropagation();vibe();studyAvaPlay()">تاني</button>
+            <button type="button" class="study-ava-btn pri" id="study-ava-said" style="display:none" onclick="event.stopPropagation();vibe();studyAvaSaid()">قلتها ✓</button>
+            <button type="button" class="study-ava-btn ghost" onclick="event.stopPropagation();vibe();studyAvaDismiss()">مش دلوقتي</button>
+          </div>
+        </div>
+      </div>
       <div class="spk-row"><button class="spkbtn" onclick="event.stopPropagation();vibe();playCurrentAudio(true)">
         <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path fill="none" stroke="currentColor" stroke-width="2.5" d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
         استمع

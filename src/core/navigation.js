@@ -25,7 +25,11 @@ function goTo(id) {
     id === 's-catdetail' ? { category: String(currentCatKey || ''), lesson_source: String(currentCatSource || '') } : {}));
   if(['s-home','s-browse','s-review','s-lesson'].includes(id)) _lessonBack = 's-lesson';
   clearTimeout(audioDelayTimer);
-  if(!_spkJustStarted) window.speechSynthesis.cancel();
+  // Screen change cancels avatar speech cleanly (generation bump first, so no
+  // next segment starts); a word that only just started is left alone.
+  if(!_spkJustStarted) { try { avaStop(); } catch(e) { window.speechSynthesis.cancel(); } }
+  else { try { avaCancelQueue(); } catch(e) {} }
+  if(id !== 's-study' && typeof studyAvaHide === 'function') studyAvaHide();
   document.querySelectorAll('.sc').forEach(s=>s.classList.remove('on'));
   document.querySelectorAll('#main-nav .bi').forEach(b=>b.classList.remove('on'));
   document.getElementById(id).classList.add('on');

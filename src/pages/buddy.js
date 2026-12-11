@@ -4,7 +4,7 @@
 const B_OK = ['برافو! 👏', 'أيوه كده! 🔥', 'جامد جداً! 💪', 'صح! ماشي حلو 🌟', 'عاش! كمّل كده 🚀', 'ممتاز! 😍', 'الله ينوّر! ✨', 'في الجون! ⚽'];
 const B_BAD = ['ولا يهمك! 💙', 'عادي، كلنا بنغلط 🤍', 'المرة الجاية هتجيبها 💪', 'ولا يهمك، الغلط بيعلّم 😉', 'ركّز وهتجيبها 🙌', 'قرّبت! جرّب تاني 💫'];
 const B_STREAK = { 3: '3 صح ورا بعض! مولّع 🔥', 5: '5 ورا بعض! مفيش حاجة توقفك 💥', 10: '10 ورا بعض!! أسطورة 🏆' };
-let _bTimer = 0, _bStreak = 0, _bKey = '', _bSeq = 0;
+let _bTimer = 0, _bStreak = 0, _bKey = '', _bSeq = 0, _bBubbleText = '';
 function buddyBlocked() { // Not on top of the avatar review, the avatar maker or the welcome screen
   const on = id => { const e = document.getElementById(id); return !!e && e.classList.contains('on'); };
   return on('rv-sheet') || on('ava-maker') || on('s-welcome') || !!document.getElementById('splash');
@@ -16,25 +16,29 @@ function buddySay(text, sub, pose, big) {
   fig.innerHTML = avaFigure(pose); _bKey = key; // always redraw so the pose animation replays
   el.classList.toggle('round', avaRound());
   fig.classList.remove('jump', 'tilt', 'talk'); void fig.offsetWidth; fig.classList.add(pose === 'cheer' ? 'jump' : 'tilt');
-  document.getElementById('buddy-bubble').innerHTML = text + (sub ? `<small>${sub}</small>` : '');
+  document.getElementById('buddy-bubble').innerHTML = avaBidiHtml(text + (sub ? `<small>${sub}</small>` : ''))
+    + `<button type="button" class="ava-listen" aria-label="اسمعني" onclick="event.stopPropagation(); vibe(); buddyListen()">${AVA_SPK_SVG}</button>`;
   el.classList.toggle('big', !!big);
   const nav = document.getElementById('main-nav'); // If the bottom bar is visible, stand above it
   el.style.bottom = nav && nav.getClientRects().length ? 'calc(env(safe-area-inset-bottom,0px) + 84px)' : '';
   el.classList.add('on');
   clearTimeout(_bTimer);
-  // The avatar speaks its own line out loud (Arabic in an Arabic voice, course
-  // words in the course voice). The bubble stays up until the speech finishes,
-  // then hides after the usual display time — never mid-sentence.
-  const dur = big ? 5200 : 1700, t0 = Date.now(), mySeq = ++_bSeq;
+  // The avatar speaks its own line out loud, short and non-blocking: the hide
+  // timer runs on display time alone and never waits for speech, so the next
+  // question is never held up by the cheer (Instinct decision 2).
+  const dur = big ? 5200 : 1700;
+  _bSeq++;
   const tmp = document.createElement('div'); tmp.innerHTML = text + (sub ? ' ' + sub : '');
-  const spoke = avaSpeak(tmp.textContent || '', { fig, onend: () => {
-    if(mySeq !== _bSeq) return;
-    const remain = Math.max(0, dur - (Date.now() - t0));
-    clearTimeout(_bTimer); _bTimer = setTimeout(buddyHide, remain + 400);
-  }});
-  if(!spoke) _bTimer = setTimeout(buddyHide, dur);
+  _bBubbleText = tmp.textContent || '';
+  avaSpeak(_bBubbleText, { fig });
+  _bTimer = setTimeout(buddyHide, dur + 400);
 }
-function buddyHide() { clearTimeout(_bTimer); const el = document.getElementById('buddy'); if(el) el.classList.remove('on', 'big'); }
+function buddyListen() { return avaSpeak(_bBubbleText, { fig: document.getElementById('buddy-fig') }); }
+function buddyHide() {
+  clearTimeout(_bTimer);
+  avaStop(document.getElementById('buddy-fig')); // owned cancel: only its own speech
+  const el = document.getElementById('buddy'); if(el) el.classList.remove('on', 'big');
+}
 function buddyOnAnswer(ok) {
   if(ok) { _bStreak++; buddySay(B_STREAK[_bStreak] || sh(B_OK)[0], '', 'cheer'); }
   else { _bStreak = 0; buddySay(sh(B_BAD)[0], '', 'sad'); }
