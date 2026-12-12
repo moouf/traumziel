@@ -4,6 +4,10 @@
 .rv-box{gap:16px}
 .rv-head{display:flex;align-items:flex-start;gap:12px}
 .rv-fig{width:78px;height:146px;flex-shrink:0;margin-top:-6px;animation:rvPop .45s cubic-bezier(.2,.9,.3,1.3) both}
+/* Walk-in must beat rvPop: avatar-anim.css loads before this file, so the
+   plain .aa-enter rule loses on order at equal specificity (Instinct review
+   2026-12-12). Higher specificity here makes the entrance a walk, not a pop. */
+.rv-fig.aa-enter{animation:aaWalkIn .95s cubic-bezier(.22,.75,.28,1) both}
 .rv-fig svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.14))}
 .rv-fig.talk > *{animation:avaSpeak .45s ease infinite;transform-origin:50% 100%} /* loops while the avatar speaks; the class is removed when speech ends */
 .rv-fig.round{width:70px;height:70px;margin-top:0}

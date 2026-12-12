@@ -179,7 +179,9 @@ var _grExplainPlaying = false, _grExplainGen = 0;
 function grExplainAva(show, text) {
   const bar = document.getElementById('gr-explain-ava');
   if(!bar) return;
-  if(!show) { bar.style.display = 'none'; return; }
+  if(!show) { bar.style.display = 'none';
+    if(window.avaAnim) avaAnim.reset(document.getElementById('gr-ava-fig'));
+    return; }
   const fig = document.getElementById('gr-ava-fig');
   if(fig) { fig.innerHTML = avaFigure('idle'); fig.classList.remove('talk'); delete fig.dataset.mouth; }
   if(fig) fig.classList.toggle('round', typeof avaRound === 'function' && avaRound());

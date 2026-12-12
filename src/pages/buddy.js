@@ -51,6 +51,7 @@ function buddyHide() {
   clearTimeout(_bTimer); clearInterval(_bWatch); _bScreen = '';
   avaStop(document.getElementById('buddy-fig')); // owned cancel: only its own speech
   const el = document.getElementById('buddy'); if(el) el.classList.remove('on', 'big');
+  if(window.avaAnim) avaAnim.reset(document.getElementById('buddy-fig'));
 }
 function buddyOnAnswer(ok) {
   if(ok) { _bStreak++; buddySay(B_STREAK[_bStreak] || sh(B_OK)[0], '', 'cheer'); }

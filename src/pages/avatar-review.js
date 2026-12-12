@@ -38,7 +38,7 @@ function rvSay(html, pose, opts) { // The standing avatar talks. pose: wave / id
   const o = typeof opts === 'function' ? { onend: opts } : (opts || {});
   const tmp = document.createElement('div'); tmp.innerHTML = html;
   _rvBubbleText = tmp.textContent || '';
-  return avaSpeak(_rvBubbleText, { fig: f, onend: o.onend });
+  return avaSpeak(_rvBubbleText, { fig: f, onend: o.onend, greeting: !!o.greeting });
 }
 function rvDots() { return `<div class="rv-dots">${_rv.qs.map((_, k) => `<i class="${k < _rv.i ? (_rv.res[k] ? 'ok' : 'bad') : k === _rv.i ? 'on' : ''}"></i>`).join('')}</div>`; }
 function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w); }
@@ -62,7 +62,7 @@ function rvMaybeStart(tries) {
   const hi1 = ({ tr: 'Merhaba', ja: 'こんにちは' })[COURSE.id] || 'Hallo'; // hello in the language being learned
   const hiAr = ({ tr: 'أهلاً', ja: 'أهلاً' })[COURSE.id] || ''; // its Arabic meaning, so the greeting is never a bare foreign word
   const hello = /[؀-ۿ]/.test(userName) ? `${hi1} ${rvEsc(userName)}!` : `<bdi dir="ltr">${hi1} ${rvEsc(userName)}!</bdi>`;
-  rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave'); // speaks on appearance; pending until first tap if autoplay is refused
+  rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave', { greeting: true }); // speaks on appearance; pending until first tap if autoplay is refused; rvClose never cuts it
   document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
   document.getElementById('rv-sheet').classList.add('on');
   tzTrack('avatar_review_shown', { questions: n });
@@ -145,6 +145,9 @@ function rvClose() {
   // closing and be spoken on/after the closing tap — keepPending revives it
   // across avaStop's generation bump instead of cancelling it.
   avaStop(document.getElementById('rv-fig'), { keepPending: true });
+  // Next opening must walk in again: clear aa-in/aa-enter (point 2). This
+  // only touches classes; a playing/held greeting keeps its audio (point 3).
+  if(window.avaAnim) avaAnim.reset(document.getElementById('rv-fig'));
 }
 window.addEventListener('load', () => setTimeout(rvMaybeStart, 1200));
 // And coming back after a long absence (the app was in the background) counts as a new launch

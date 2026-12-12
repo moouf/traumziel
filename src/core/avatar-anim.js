@@ -80,6 +80,13 @@
       var done = function () { el.classList.remove('aa-walk', 'aa-enter'); el.classList.add('aa-in'); el.removeEventListener('animationend', done); };
       el.addEventListener('animationend', done);
     },
+    reset: function (el) {
+      /* Clear entrance state so the next opening walks in again instead of
+         staying aa-in forever (Instinct review 2026-12-12, point 2). */
+      if (!el) return;
+      el.classList.remove('aa-in', 'aa-enter', 'aa-walk', 'aa-exit', 'aa-out', 'aa-talking');
+      setMouth(el, 0);
+    },
     exit: function (el) {
       if (!el) return;
       if (RM()) { el.classList.remove('aa-in'); el.classList.add('aa-out'); return; }

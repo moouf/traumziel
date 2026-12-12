@@ -310,6 +310,7 @@ function avaCanPlayWord(w) { return !!avaWordClip(w); }
 // immediately when nothing is spoken, e.g. sound off — so callers can chain
 // the next sound). Returns true when speech actually started.
 let _avaGen = 0, _avaFig = null; // figure whose speech is current (for owned cancel)
+let _avaGreetingGen = 0, _avaGreetingFig = null; // launch greeting: rvClose must never cut it (point 3)
 const AVA_EGY1_CLIPS_ENABLED = true; // Kore clips in audio/egy1/: the Arabic avatar voice
 const AVA_NABRA_CLIPS_ENABLED = false; // legacy avatar1: disabled, not deleted, never the path
 // Recorded Egyptian avatar clips: their own index, separate from course clips
@@ -502,6 +503,7 @@ function _avaSpeakUnits(units, fig, onend, gen, hooks) {
   _avaClearPending(); // a new line supersedes any pending refused line
   // No .talk/mouth here: mouth starts on the clip's 'playing' event only.
   const finish = () => {
+    if(myGen === _avaGreetingGen) { _avaGreetingGen = 0; _avaGreetingFig = null; }
     if(myGen !== _avaGen) return;
     if(_avaFig === fig) _avaFig = null;
     if(fig && fig._avaSeq === mySeq) avaMouthStop(fig);
@@ -539,13 +541,14 @@ function avaSpeak(text, opts) {
   const segs = _avaSplit(clean);
   if(!segs.length) { if(o.onFail) o.onFail(); done(); return false; }
   const myGen = ++_avaGen; // claim the generation now, before the async wait
+  if(o.greeting) { _avaGreetingGen = myGen; _avaGreetingFig = o.fig || null; }
   _avaClearPending(); // a new line supersedes any pending refused line
   // Wait briefly for the clip indexes so a first bubble does not miss egy1;
   // a failed/slow fetch still resolves and missing clips stay silent text.
   avaIndexesReady().then(() => {
     if(myGen !== _avaGen) return; // superseded or stopped meanwhile
     const units = _avaUnits(segs); // recorded clips only, never speechSynthesis
-    if(!units.length) { if(o.onFail) o.onFail(); done(); return; }
+    if(!units.length) { if(myGen === _avaGreetingGen) { _avaGreetingGen = 0; _avaGreetingFig = null; } if(o.onFail) o.onFail(); done(); return; }
     _avaSpeakUnits(units, o.fig || null, o.onend, myGen, { onPlaying: o.onPlaying, onFail: o.onFail });
   });
   return true;
@@ -575,6 +578,15 @@ function avaReplayWordOnly(w, fig, onend, hooks) {
 // onended/onerror cannot advance the queue to the next segment.
 function avaStop(fig, opts) {
   if(fig && _avaFig && _avaFig !== fig && !(opts && opts.keepPending)) return;
+  // Point 3 (Instinct review 2026-12-12): closing the review sheet must not
+  // kill the greeting — neither held-pending nor already playing. The old
+  // keepPending path only revived a pending line; a greeting whose first
+  // clip (Hallo/Merhaba) was already playing got paused and its Arabic
+  // second clip never started. Exempt the greeting generation entirely:
+  // no gen bump, no clip-seq bump, no pause. It plays both clips to
+  // completion exactly once; a new bubble still supersedes it via avaSpeak.
+  if(opts && opts.keepPending && _avaGreetingGen && _avaGreetingGen === _avaGen
+     && (!fig || !_avaGreetingFig || _avaGreetingFig === fig)) return;
   // keepPending (rvClose, point 10): a held greeting must survive the review
   // sheet closing and speak on/after the closing tap. Preserve the pending
   // (or just-fired, resume-scheduled) line across the gen/seq bumps below by

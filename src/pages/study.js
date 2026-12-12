@@ -1,7 +1,9 @@
 // Study screen: flash cards.
 
 function playCurrentAudio(isManualClick=false) { _playCurrentAudio(isManualClick, null); }
+let _playChainSeq = 0; // a superseded word must not chain into its sentence
 function _playCurrentAudio(isManualClick, onend) {
+  const chain = ++_playChainSeq;
   const _fig = document.getElementById('study-ava-fig');
   if(_fig && document.getElementById('study-ava').style.display !== 'none') _avaMouthFig = _fig;
   clearTimeout(audioDelayTimer);
@@ -19,9 +21,21 @@ function _playCurrentAudio(isManualClick, onend) {
     }
     return;
   }
-  if(isFlipped) {
-    if(isManualClick){ if(w.ex) spk(w.ex, null, onend); else spkWord(w, false, onend); }
-    else { audioDelayTimer = setTimeout(()=>{ if(w.ex) spk(w.ex, null, onend); else spkWord(w, false, onend); },1000); }
+  if(isManualClick) {
+    // "استمع" (Instinct review 2026-12-12, point 5): the word first, then
+    // its example sentence. The sentence is recorded-clip only — if it has
+    // no clip in the course index it stays silent (no speechSynthesis);
+    // sentence clips exist for most examples (de 1209/1381, tr 523/523,
+    // ja 789/798 unique examples at time of writing).
+    const afterWord = () => {
+      if(chain !== _playChainSeq) return; // superseded: no stale sentence
+      const ex = w.ex && ttsClean(w.ex);
+      if(!ex || ex === ttsClean(_spkWordText(w, false))) { if(onend) onend(); return; }
+      if(!tzClipPlay(ex, onend, () => { if(onend) onend(); })) { if(onend) onend(); }
+    };
+    spkWord(w, false, afterWord);
+  } else if(isFlipped) {
+    audioDelayTimer = setTimeout(()=>{ if(w.ex) spk(w.ex, null, onend); else spkWord(w, false, onend); },1000);
   } else spkWord(w, false, onend);
 }
 function renderCard() {
@@ -139,7 +153,7 @@ function _studyAvaBuildSample() {
   if(!_egyClips || !_clips) return false; // indexes still loading
   let stored = null;
   try { stored = JSON.parse(sessionStorage.getItem(progressKey('ava_study_sample')) || 'null'); } catch(e) {}
-  if(stored && Array.isArray(stored.words)) {
+  if(stored && Array.isArray(stored.words) && stored.words.length) {
     _studyAvaSample = stored.words;
     _studyAvaDone = new Set(stored.done || []);
     return true;
@@ -232,6 +246,7 @@ function studyAvaSaid() { // قلتها: record it; avatar moves to the next sam
   _studyAvaText(true);
   const box = document.getElementById('study-ava');
   if(box) box.style.display = 'none';
+  if(window.avaAnim) avaAnim.reset(document.getElementById('study-ava-fig'));
 }
 function studyAvaDismiss() { // مش دلوقتي: hide for this session only, per course
   try { sessionStorage.setItem(progressKey('ava_study_dismissed'), '1'); } catch(e) {}
@@ -247,6 +262,7 @@ function studyAvaHide() {
   if(box) box.style.display = 'none';
   const fig = document.getElementById('study-ava-fig');
   if(fig) { fig.classList.remove('talk'); delete fig.dataset.mouth; }
+  if(window.avaAnim) avaAnim.reset(fig); // next sampled card walks in again
   if(_avaMouthFig === fig) _avaMouthFig = null;
 }
 document.addEventListener('keydown', e => {
