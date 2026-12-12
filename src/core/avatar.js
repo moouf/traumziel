@@ -112,7 +112,7 @@ function avaDraw(cfg, opt) {
     else if(c.bottom === 'shorts') g.push(bareLegs(158) + `<path d="M40 146 L80 146 L80.5 166 Q80 170 76 170 L65 170 Q62 170 61.5 167 L60 160 L58.5 167 Q58 170 55 170 L44 170 Q40 170 39.5 166 Z" fill="url(#b${u})" ${rim(Bd)}/>`);
     else g.push(`<path d="M40 146 L80 146 L78 184 Q77 189 72 189 L66 189 Q62.5 189 62 184 L60 164 L58 184 Q57.5 189 54 189 L48 189 Q43 189 42 184 Z" fill="url(#b${u})" ${rim(Bd)}/>`);
   }
-  g.push(shoe(50) + shoe(70) + `<g class="ava-up">`);
+  g.push(`<g class="ava-ft1">${shoe(50)}</g><g class="ava-ft2">${shoe(70)}</g>` + `<g class="ava-up">`);
   // ── Neck and clothes ──
   g.push(`<rect x="53" y="92" width="14" height="14" rx="5" fill="${Sd}"/>`);
   const torso = c.top === 'dress' ? 'M41 112 Q41 100 53 100 L67 100 Q79 100 79 112 L82 150 Q84 170 92 186 Q60 196 28 186 Q36 170 38 150 Z'
@@ -208,7 +208,7 @@ function avaDraw(cfg, opt) {
   g.push({ button: `<path d="M57.6 72.4 Q60 75 62.4 72.4" fill="none" stroke="${Sd}" stroke-width="1.8" stroke-linecap="round"/>`, round: `<ellipse cx="60" cy="72.6" rx="3.1" ry="2.1" fill="${Sd}" opacity=".6"/>`, line: `<path d="M60.6 65 Q57.8 71 61.2 73.4" fill="none" stroke="${Sd}" stroke-width="1.8" stroke-linecap="round"/>` }[c.nose]);
   const mouth = pose === 'sad' ? 'sad' : pose === 'cheer' || pose === 'wave' ? (c.mouth === 'open' || c.mouth === 'tongue' ? c.mouth : 'grin') : pose === 'thumb' ? 'smile' : c.mouth;
   const openMouth = (d, tongue) => `<path d="${d}" fill="#7a2430" ${rim('#5c1a24', 1)}/>${tongue}`;
-  g.push('<g class="ava-mouth">' + {
+  g.push('<g class="ava-mouth ava-mo">' + {
     smile: '<path d="M52 79 Q60 86.5 68 79" fill="none" stroke="#a23a3a" stroke-width="2.6" stroke-linecap="round"/>',
     small: '<path d="M55 80 Q60 84 65 80" fill="none" stroke="#a23a3a" stroke-width="2.6" stroke-linecap="round"/>',
     sad: '<path d="M53 84 Q60 78.4 67 84" fill="none" stroke="#a23a3a" stroke-width="2.6" stroke-linecap="round"/>',

@@ -1,0 +1,59 @@
+/* avatar-anim.css — walking in/out and a mouth that follows the audio.
+   Only adds behaviour; the existing idle animation in avatar.css is untouched. */
+
+/* the mouth path: add class="ava-mo" to the mouth <path> in avatar.js */
+.ava-mo {
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+  transform: scaleY(calc(1 + var(--mo, 0) * 1.15)) translateY(calc(var(--mo, 0) * 0.5px));
+  transition: transform 55ms linear;
+}
+
+/* walking: legs alternate, body bobs, whole figure slides */
+.aa-walk .ava-ft1 { animation: aaStep .42s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+.aa-walk .ava-ft2 { animation: aaStep .42s ease-in-out infinite alternate-reverse; transform-box: fill-box; transform-origin: 50% 0; }
+
+@keyframes aaStep {
+  from { transform: rotate(-11deg) translateY(0); }
+  to   { transform: rotate(11deg) translateY(-1px); }
+}
+
+.aa-enter { animation: aaWalkIn .95s cubic-bezier(.22,.75,.28,1) both; }
+.aa-exit  { animation: aaWalkOut .85s cubic-bezier(.5,0,.75,.25) both; }
+
+@keyframes aaWalkIn {
+  0%   { transform: translateX(-165%) translateY(2px) rotate(-2deg); opacity: 0; }
+  60%  { transform: translateX(-18%)  translateY(-2px) rotate(1.5deg); opacity: 1; }
+  80%  { transform: translateX(4%)    translateY(0)    rotate(-1deg); }
+  100% { transform: translateX(0)     translateY(0)    rotate(0); }
+}
+@keyframes aaWalkOut {
+  0%   { transform: translateX(0)     translateY(0)    rotate(0); opacity: 1; }
+  20%  { transform: translateX(4%)    translateY(-1px) rotate(-1.5deg); }
+  100% { transform: translateX(-165%) translateY(2px)  rotate(2deg); opacity: 0; }
+}
+
+/* a slow walk cycle for the body while sliding */
+.aa-walk { animation-timing-function: linear; }
+.aa-walk > svg, .aa-walk .ava-b { animation: aaBob .42s ease-in-out infinite alternate; }
+@keyframes aaBob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
+
+/* talking: a light nod on top of the mouth, never blocking layout */
+.aa-talking .ava-hd { animation: aaNod 2.4s ease-in-out infinite; }
+@keyframes aaNod {
+  0%, 100% { transform: rotate(0deg); }
+  35%      { transform: rotate(-1.2deg); }
+  70%      { transform: rotate(1deg); }
+}
+
+.aa-in  { opacity: 1; }
+.aa-out { opacity: 0; pointer-events: none; }
+
+/* respect the user's motion setting: appear/disappear, no walking, no mouth */
+@media (prefers-reduced-motion: reduce) {
+  .aa-enter, .aa-exit, .aa-walk, .aa-walk .ava-ft1, .aa-walk .ava-ft2,
+  .aa-walk .ava-b, .aa-talking .ava-hd { animation: none !important; }
+  .ava-mo { transform: none !important; }
+  .aa-in { opacity: 1; }
+  .aa-out { opacity: 0; }
+}

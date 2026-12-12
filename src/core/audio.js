@@ -114,12 +114,13 @@ function avaMouthStop(fig) {
   cancelAnimationFrame(_avaMouthRaf); _avaMouthRaf = 0;
   clearInterval(_avaMouthTimer); _avaMouthTimer = 0;
   const f = fig || _avaMouthFig;
-  if(f) { f.classList.remove('talk'); delete f.dataset.mouth; }
+  if(f) { f.classList.remove('talk'); delete f.dataset.mouth; if(window.avaAnim) avaAnim.talkStop(f); }
   if(!fig || fig === _avaMouthFig) _avaMouthFig = null;
 }
 function avaMouthStart(fig, el) {
   if(!fig || _avaReducedMotion()) return;
   _avaMouthFig = fig; fig.classList.add('talk');
+  if(window.avaAnim && el) return; // motion module drives the mouth (--mo) from the same clip
   if(el) { // recorded file: drive the mouth from real amplitude, one reused chain
     try {
       initAudio();
@@ -341,7 +342,11 @@ function _avaClipFilePlay(v, key, fig, onend, fallback, onBlocked, onPlaying) {
       el.defaultPlaybackRate = 1; el.playbackRate = 1;
       el.preservesPitch = true;
       el.src = url;
-      return Promise.resolve(el.play()).then(() => { _clipUnlocked = true; });
+      // Motion module: avatar walks in, mouth follows the clip, stops on end.
+      // speak() rethrows autoplay refusal, so the held-greeting path below
+      // (onBlocked -> first tap anywhere) is unchanged.
+      const play = (fig && window.avaAnim) ? avaAnim.speak(fig, el) : el.play();
+      return Promise.resolve(play).then(() => { _clipUnlocked = true; });
     };
     return start().catch(err => {
       // Autoplay refused (no user gesture yet): hand the caller a retry that
