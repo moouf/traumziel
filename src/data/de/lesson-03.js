@@ -269,7 +269,7 @@ var GR_DATA3 = [
     id:0,
     title:"Artikel — bestimmt / unbestimmt / Negation",
     sections:[
-      {tag:"القاعدة",title:"ثلاثة أنواع من الـ Artikel",content:"عندنا تلات أنواع أدوات. bestimmt للحاجة المعروفة، وأدواتها der وdie وdas. وunbestimmt للحاجة المش معروفة أو اللي بنذكرها أول مرة، وأدواتها ein للمذكر والمحايد وeine للمؤنث، والجمع من غير أداة. وNegation للنفي، وأدواتها kein للمذكر والمحايد وkeine للمؤنث والجمع.",
+      {tag:"القاعدة",title:"ثلاثة أنواع من الـ Artikel",content:"عندنا تلات أنواع من الأدوات، وكل نوع له شغلانة. bestimmt للحاجة المعروفة، أدواتها der و die و das. و unbestimmt للحاجة اللي لسه بنذكرها أول مرة، أدواتها ein للمذكر والمحايد، و eine للمؤنث، والجمع بيمشي من غير أداة خالص. و Negation للنفي، أدواتها kein و keine. المعروف der، والجديد ein، والمنفي kein. جرب انت تحط أداة على كلمة جديدة.",
        table:{headers:["الجنس","مجهول (ein)","معروف (der)","نفي (kein)"],rows:[["مذكر","Das ist ein Hafen.","Das ist der Hafen.","Das ist kein Bahnhof."],["محايد","Das ist ein Hotel.","Das Hotel heißt Linde.","Das ist kein Rathaus."],["مؤنث","Das ist eine Brücke.","Die Brücke heißt Alsterbrücke.","Das ist keine Straße."],["جمع","Das sind Schiffe.","Die Schiffe sind im Hafen.","Das sind keine Autos."]]}},
       {tag:"متى نستخدم؟",title:"الفرق بين المعروف والمجهول",rules:[{de:"Das ist ein Museum.",ar:"ده متحف. (مجهول)"},{de:"Das Museum ist sehr alt.",ar:"المتحف قديم. (معروف)"},{de:"Das ist kein Museum.",ar:"ده مش متحف. (نفي)"},{de:"Das sind keine Autos.",ar:"دول مش عربيات. (نفي جمع)"}]}
     ],
@@ -290,7 +290,7 @@ var GR_DATA3 = [
     id:1,
     title:"Imperativ mit Sie — الأمر الرسمي",
     sections:[
-      {tag:"القاعدة",title:"تعليمات بطريقة رسمية",content:"في الأمر الرسمي بنبدأ بالفعل وبعده Sie، زي Kommen Sie bitte. الفعل في المكان الأول، والشكل شبه السؤال بس المعنى طلب مؤدب.",
+      {tag:"القاعدة",title:"تعليمات بطريقة رسمية",content:"لو بتطلب من حد باحترام، الأمر بيبقى بسيط. الفعل الأول، وبعده Sie، وبعدهم الباقي: Kommen Sie bitte. شكله شبه السؤال، الفعل برضه في الأول، لكن المعنى طلب مؤدب مش استفسار. جرب تطلب من حد يدخل بأدب، وقولها بنغمة هادية.",
        table:{headers:["الفعل","الأمر الرسمي","المعنى"],rows:[["gehen","Gehen Sie links.","اتجه شمال."],["fahren","Fahren Sie rechts.","اتجه يمين."],["nehmen","Nehmen Sie die U-Bahn.","خد المترو."],["gehen","Gehen Sie geradeaus.","امشي على طول."]]}},
       {tag:"الاتجاهات",title:"تعليمات الطريق",rules:[{de:"Gehen Sie zuerst rechts und dann geradeaus.",ar:"اتجه أول يمين وبعدين على طول."},{de:"Nehmen Sie die erste Straße links.",ar:"خد الشارع الأول شمال."},{de:"Da ist der Bahnhof!",ar:"المحطة هناك!"}]}
     ],
@@ -309,7 +309,7 @@ var GR_DATA3 = [
     id:2,
     title:"Adjektiv mit sein — الصفة مع يكون",
     sections:[
-      {tag:"القاعدة",title:"وصف الأماكن والأشياء",content:"بنقول الاسم، وبعده ist أو sind، وبعدين الصفة، زي Das Zimmer ist groß. والصفة هنا ما بتتغيرش ولا بتاخد نهاية.",
+      {tag:"القاعدة",title:"وصف الأماكن والأشياء",content:"لو عايز توصف حاجة، الدنيا سهلة. الاسم الأول، بعده ist لو واحد، أو sind لو جمع، وبعدين الصفة: Das Zimmer ist groß. وخد بالك، الصفة هنا واقفة زي ما هي، ما بتاخدش نهاية ولا بتتغير. جرب توصف أوضتك انت، قولها كده بالظبط.",
        rules:[{de:"Der Turm ist 132 Meter hoch.",ar:"البرج ارتفاعه 132 متر."},{de:"Der Hafen ist groß.",ar:"الميناء كبير."},{de:"Die Brücke ist 12 Kilometer lang.",ar:"الجسر طوله 12 كيلومتر."},{de:"Das Rathaus ist sehr alt.",ar:"البلدية قديمة جداً."}]},
       {tag:"الصفات الشائعة",title:"صفات بنستخدمها كتير",
        table:{headers:["الصفة","المعنى","مثال"],rows:[["groß","كبير","Der Markt ist groß."],["klein","صغير","Das Hotel ist klein."],["alt","قديم","Das Rathaus ist über 120 Jahre alt."],["schön","جميل","Hamburg ist sehr schön."],["interessant","مثير للاهتمام","Das Museum ist interessant."],["lang","طويل","Die Brücke ist lang."],["hoch","عالٍ","Der Turm ist hoch."],["schnell","سريع","Das Flugzeug ist schnell."]]}}

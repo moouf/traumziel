@@ -211,7 +211,7 @@ var GR_DATA10 = [
          ["arbeiten","gearbeitet"],
          ["warten","gewartet"]
        ]},
-       note:"المنتظم: ge، وبعدها الجذر، وt في الآخر، زي gelernt وgemacht."},
+       note:"الفعل المنتظم عنده وصفة ثابتة في الماضي، بتمشي على كل الأفعال المنتظمة. ge في الأول، وبعدها الجذر زي ما هو، و t في الآخر. gelernt، و gemacht. تلات حاجات بس، مش أكتر، فمفيش حاجة تخوفك اصلاً. جرب اعملها مع فعل انت عارفه."},
       {tag:"القاعدة",title:"الأفعال اللي بتنتهي بـ -ieren",
        table:{headers:["الفعل","Partizip II"],rows:[
          ["recherchieren","recherchiert"],
@@ -219,7 +219,7 @@ var GR_DATA10 = [
          ["studieren","studiert"],
          ["trainieren","trainiert"]
        ]},
-       note:"الأفعال اللي بتنتهي بـ ieren ما بتاخدش ge في الأول، بس بتاخد t في الآخر: recherchieren بتبقى recherchiert، وstudieren بتبقى studiert. شيل ge من حسابك مع الأفعال دي وحط t بس."},
+       note:"الأفعال اللي بتنتهي بـ ieren عندها استثناء صغير. ما بتاخدش ge في الأول خالص، بس بتاخد t في الآخر. recherchieren بتبقى recherchiert، و studieren بتبقى studiert. فشيل ge من حسابك مع الأفعال دي، وحط t بس. جرب قولها مع فعل تاني بنفس النهاية."},
       {tag:"القاعدة",title:"الأفعال الشاذة (unregelmäßige Verben)",
        table:{headers:["الفعل","Partizip II"],rows:[
          ["finden","gefunden"],
@@ -235,7 +235,7 @@ var GR_DATA10 = [
          ["denken","gedacht"],
          ["wissen","gewusst"]
        ]},
-       note:"الشاذ: ge في الأول، وجذر متغير، وen في الآخر، زي gesehen وgetrunken. مفيش قاعدة ثابتة للجذر، فالأشكال دي لازم تتحفظ."}
+       note:"الفعل الشاذ مش بيمشي على الوصفة. ge في الأول زي العادي، لكن الجذر نفسه بيتغير، والنهاية en. gesehen، و getrunken. مفيش قاعدة ثابتة تقولك الجذر هيبقى إيه، فالأشكال دي بتتحفظ واحدة واحدة. جرب تحفظ اتنين منهم النهارده."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"إيه Partizip II لـ 'machen'؟",opts:["gemacht","machte","gemachen","machst"],ans:0,explain:"فعل منتظم: ge + machen + t → gemacht"},
@@ -256,9 +256,9 @@ var GR_DATA10 = [
          ["Tina","hat","für ein Seminar recherchiert."],
          ["Was","hast du heute","gemacht?"]
        ]},
-       note:"أغلب الأفعال في Perfekt بتاخد haben، زي Ich habe gelernt. لو شاكك، اختارها."},
+       note:"في Perfekt، أغلب الأفعال بتاخد haben، وده الأصل. زي Ich habe gelernt. ولو انت شاكك ومش عارف تختار إيه، اختار haben، هتكون صح في أغلب الحالات. والاستثناءات قليلة، وهتلاقيها لوحدها. جرب انت تعمل جملة في الماضي بـ haben."},
       {tag:"ترتيب الجملة",title:"Satzklammer — القوس الفعلي",
-       content:"في Perfekt، الفعل المساعد haben أو sein بييجي في المكان التاني، وPartizip II بيروح آخر الجملة خالص، زي Ich habe gestern Deutsch gelernt. كأنهم قوس بيحضن الجملة.",
+       content:"في Perfekt الجملة بتبقى زي القوس. الفعل المساعد، haben أو sein، في المكان التاني. و Partizip II بيروح آخر الجملة خالص. Ich habe gestern Deutsch gelernt. حاجتين بينهم باقي الكلام، كأنهم بيمسكوا الجملة. جرب تحكي حاجة عملتها النهارده.",
        rules:[
          {de:"Der Professor hat immer nur geredet.",ar:"الدكتور كان بيتكلم بس طول الوقت."},
          {de:"Daniel hat sechs Stunden gelernt.",ar:"دانيال ذاكر 6 ساعات."}
@@ -282,9 +282,9 @@ var GR_DATA10 = [
          ["kommen","ist gekommen","Felix ist nach Berlin gekommen."],
          ["fliegen","ist geflogen","Lea ist nach Spanien geflogen."]
        ]},
-       note:"فعلان شاذان بياخدوا sein في الماضي رغم إنهم مش حركة: bleiben وصيغتها ist geblieben، وpassieren وصيغتها ist passiert. دول استثناءات، احفظهم زي ما هم وما تطبقش عليهم قاعدة الحركة."},
+       note:"فيه فعلين شاذين بياخدوا sein في الماضي، رغم إنهم مش حركة خالص. bleiben، وصيغتها ist geblieben. و passieren، وصيغتها ist passiert. دول استثناءات، احفظهم زي ما هم، وما تطبقش عليهم قاعدة الحركة. جرب تقولهم في جملة صغيرة."},
       {tag:"القاعدة",title:"متى نستخدم sein؟",
-       content:"بنستخدم sein بدل haben مع تلات مجموعات: أفعال الحركة من مكان لمكان، زي fahren وgehen وkommen وfliegen وlaufen. وأفعال تغيير الحالة، زي aufstehen وeinschlafen. واستثناءات تتحفظ: bleiben وpassieren وsein وwerden. مثال: Ich bin nach Berlin gefahren، وIch bin um sieben Uhr aufgestanden. لو فيه انتقال أو تغيير، فكر في sein الأول."}
+       content:"sein بتيجي بدل haben مع تلات مجموعات. الأولى أفعال الحركة من مكان لمكان، زي fahren و gehen و kommen و fliegen و laufen. والتانية أفعال تغيير الحالة، زي aufstehen و einschlafen. والتالتة استثناءات بتتحفظ، bleiben و passieren و sein و werden. زي Ich bin nach Berlin gefahren، و Ich bin um sieben Uhr aufgestanden. لو فيه انتقال أو تغيير، فكر في sein الأول. جرب تحكي رحلة عملتها."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"Claudia ___ zwei Stunden zur Arbeit gefahren.",opts:["hat","ist","war","hatte"],ans:1,explain:"fahren = حركة → ist gefahren"},

@@ -63,7 +63,7 @@ function rvMaybeStart(tries) {
   const hiAr = ({ tr: 'أهلاً', ja: 'أهلاً' })[COURSE.id] || ''; // its Arabic meaning, so the greeting is never a bare foreign word
   const hello = /[؀-ۿ]/.test(userName) ? `${hi1} ${rvEsc(userName)}!` : `<bdi dir="ltr">${hi1} ${rvEsc(userName)}!</bdi>`;
   rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave', { greeting: true }); // speaks on appearance; pending until first tap if autoplay is refused; rvClose never cuts it
-  document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
+  document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvExplain()">اشرحلي 🔊</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
   document.getElementById('rv-sheet').classList.add('on');
   tzTrack('avatar_review_shown', { questions: n });
 }
@@ -124,6 +124,18 @@ function rvFinalBody() {
 }
 // Sampled word prompts (~5/session) live in "ذاكر القسم" as trigger
 // selection (study.js, 18-point spec point 1) — not in this review sheet.
+// اشرحلي from the review sheet opens the same explainStage component as
+// grammar and study: the avatar walks to centre and says the current line
+// from recorded clips only (no speechSynthesis in the avatar path).
+function rvExplain() {
+  if(!_rvBubbleText) return;
+  const text = _rvBubbleText;
+  explainStageOpen({
+    bubbleText: text,
+    pose: 'wave',
+    speak: (fig, done) => avaSpeak(text, { fig, onend: done }),
+  });
+}
 function rvClose() {
   const el = document.getElementById('rv-sheet');
   if(el) el.classList.remove('on');

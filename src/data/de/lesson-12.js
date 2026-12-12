@@ -213,14 +213,14 @@ const GR_DATA12 = [
     title:"Pronomen man — الضمير العام",
     sections:[
       {tag:"القاعدة",title:"man + الفعل في Person 3 Singular",
-       content:"man بنستخدمها للكلام العام عن الناس من غير تحديد مين بالظبط، زي الواحد أو الناس عمومًا. مثال: Man spricht hier Deutsch، يعني الناس هنا بتتكلم ألماني. وMan kann hier parken، يعني الواحد يقدر يركن هنا.",
+       content:"man بنتكلم بيها عن الناس عمومًا، من غير ما نحدد مين بالظبط. زي الواحد، أو الناس في بلد، أو أي حد. Man spricht hier Deutsch، يعني الناس هنا بتتكلم ألماني. و Man kann hier parken، يعني الواحد يقدر يركن هنا. جرب تقول حاجة عن البلد اللي انت فيها.",
        rules:[
          {de:"Was kann man in Basel machen?",ar:"الواحد يقدر يعمل إيه في بازل؟"},
          {de:"Man kann Museen besichtigen.",ar:"الواحد يقدر يزور متاحف."},
          {de:"In der Altstadt kann man viele Restaurants finden.",ar:"في المدينة القديمة الواحد يقدر يلاقي مطاعم كتير."},
          {de:"Man steigt an der Haltestelle ein.",ar:"الواحد بيركب عند المحطة."}
        ],
-       note:"man بتتصرف زي er وsie وes، يعني الفعل بعدها بصيغة الشخص التالت المفرد: man kann وman ist وman spricht. ما تحفظش تصريف جديد، استخدم صيغة er وخلاص."}
+       note:"man بتتصرف زي er و sie و es بالظبط. يعني الفعل بعدها بيبقى بصيغة الشخص التالت المفرد، من غير أي حاجة زيادة. man kann، و man ist، و man spricht. فما تحفظش تصريف جديد، خد صيغة er وحطها جنب man وخلاص. جرب انت تعمل جملة بـ man kann."}
     ],
     quiz:[
       {"type": "mc", "cat": "اختيار من متعدد", "q": "Was kann ___ in Basel machen?", "opts": ["man", "men", "Mann", "mann"], "ans": 0, "explain": "man = الواحد / الناس بشكل عام — مش der Mann (الراجل)"},
@@ -235,13 +235,13 @@ const GR_DATA12 = [
     title:"Sätze verbinden: denn — الربط بالسبب",
     sections:[
       {tag:"القاعدة",title:"denn = لأن",
-       content:"denn معناها لأن وبنوضح بيها السبب، وترتيب الجملة بعدها بيفضل عادي، الفعل في المركز التاني. مثال: Ich bleibe zu Hause, denn ich bin krank، يعني قاعد في البيت لأني تعبان.",
+       content:"denn معناها لأن، وبنوضح بيها السبب. والحلو إن ترتيب الجملة بعدها بيفضل عادي، الفعل في المركز التاني زي ما هو. Ich bleibe zu Hause, denn ich bin krank، يعني قاعد في البيت لأني تعبان. جرب انت تقول سبب حاجة بسيطة بـ denn.",
        rules:[
          {de:"Die Stadt ist toll, denn man kann viel machen.",ar:"المدينة رائعة، لأنك تقدر تعمل حاجات كتير."},
          {de:"Ich bin sehr müde, denn wir haben sehr viel gemacht.",ar:"أنا تعبان قوي، لأننا عملنا حاجات كتير."},
          {de:"Das Hotel ist super, denn es ist sehr zentral.",ar:"الفندق رائع، لأنه في وسط البلد."}
        ],
-       note:"denn وweil الاتنين معناهم لأن، والفرق في مكان الفعل: بعد denn الفعل في المكان التاني، زي denn ich bin krank. وبعد weil الفعل بيروح آخر الجملة، زي weil ich krank bin. المعنى واحد والترتيب مختلف."}
+       note:"denn و weil معناهم واحد، لأن. الفرق كله في مكان الفعل. بعد denn الفعل بيفضل في المكان التاني، زي denn ich bin krank. وبعد weil الفعل بيروح آخر الجملة، زي weil ich krank bin. نفس المعنى، وترتيب مختلف، والاختيار بيدك. جرب تقول نفس السبب بالاتنين."}
     ],
     quiz:[
       {"type": "fill", "cat": "أكمل الجملة", "q": "Die Stadt ist toll, ___ man kann viel machen.", "opts": ["denn", "aber", "oder", "und"], "ans": 0, "explain": "بنوضح السبب → denn = لأن"},
@@ -261,7 +261,7 @@ const GR_DATA12 = [
          ["Akkusativ","Wen?","Was?"],
          ["Dativ","Wem?",""]
        ]},
-       note:"مثالين: Wer hat dir geholfen؟ يعني مين ساعدك؟ وهنا Wer فاعل. وWem gehören die Sachen؟ يعني الحاجات دي ملك مين؟ وهنا Wem في Dativ لأن gehören بياخد Dativ. شكل الأداة بيتغير حسب وظيفتها."},
+       note:"بص على السؤالين دول، وهتشوف الفرق. Wer hat dir geholfen؟ يعني مين ساعدك؟ وهنا Wer فاعل. و Wem gehören die Sachen؟ يعني الحاجات دي ملك مين؟ وهنا Wem في Dativ لأن gehören بياخد Dativ. شكل الأداة بيتغير حسب وظيفتها. جرب تسأل سؤال زي دول."},
       {tag:"القاعدة",title:"أدوات استفهام تانية",
        rules:[
          {de:"Wo? Wohin? Woher? — عن المكان",ar:"فين؟ رايح فين؟ جاي منين؟"},
@@ -269,7 +269,7 @@ const GR_DATA12 = [
          {de:"Wie? — عن الطريقة",ar:"إزاي؟"},
          {de:"Warum? — عن السبب",ar:"ليه؟"}
        ],
-       note:"أدوات استفهام تانية: Wo hat Marco Urlaub gemacht؟ يعني ماركو قضى إجازته فين؟ وWie lange war er dort؟ يعني قعد هناك قد إيه؟ وWarum war das Wetter schlecht؟ يعني ليه الجو كان وحش؟ مكان ومدة وسبب."}
+       note:"فيه أدوات استفهام تانية، كل واحدة بتسأل عن حاجة. Wo hat Marco Urlaub gemacht؟ يعني ماركو قضى إجازته فين؟ و Wie lange war er dort؟ يعني قعد هناك قد إيه؟ و Warum war das Wetter schlecht؟ يعني ليه الجو كان وحش؟ مكان، ومدة، وسبب. جرب تسأل التلاتة عن حاجة حصلتلك."}
     ],
     quiz:[
       {"type": "mc", "cat": "اختيار من متعدد", "q": "___ hat dir geholfen? (مين — فاعل)", "opts": ["Wer", "Wen", "Wem", "Was"], "ans": 0, "explain": "الفاعل (Nominativ) → Wer"},
@@ -292,7 +292,7 @@ const GR_DATA12 = [
          ["seit","seit einer Woche"],
          ["vor","vor der Reise"]
        ]},
-       note:"حروف جر الزمن بتاخد Dativ. وافتكر المختصرات: an مع dem بتبقى am، زي am Montag، وin مع dem بتبقى im، زي im Januar."},
+       note:"حروف جر الزمن بتاخد Dativ، على طول، مفيش استثناء. وافتكر المختصرات، an مع dem بتبقى am، زي am Montag. و in مع dem بتبقى im، زي im Januar. الاختصار بيحصل كتير، فمتعودش عليه من الأول، هتشوفه في كل حتة. جرب تقول موعد عندك بـ am."},
       {tag:"أمثلة",title:"استخدامات",
        rules:[
          {de:"Ab dem Moment war ich total faul.",ar:"من اللحظة دي كنت كسلان قوي."},

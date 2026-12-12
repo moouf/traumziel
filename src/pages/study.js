@@ -2,7 +2,51 @@
 
 function playCurrentAudio(isManualClick=false) { _playCurrentAudio(isManualClick, null); }
 let _playChainSeq = 0; // a superseded word must not chain into its sentence
+let _listenPlaying = false, _flipSuppressAudio = false;
+function _listenStop(flipBack) {
+  _listenPlaying = false;
+  _playChainSeq++; // invalidate any pending word->sentence chain
+  clearTimeout(audioDelayTimer);
+  window.speechSynthesis.cancel(); // also pauses the recorded clip (audio.js)
+  if(flipBack) {
+    const cin = document.getElementById('cin');
+    if(cin && cin.classList.contains('fl')) cin.classList.remove('fl'); // back to front face, no audio
+  }
+}
 function _playCurrentAudio(isManualClick, onend) {
+  const w = sesW[si]; if(!w) return;
+  if(isManualClick) {
+    // D (Instinct 2026-12-12): pressing استمع while it plays stops it and
+    // flips the card back to the front face.
+    if(_listenPlaying) { _listenStop(true); if(onend) onend(); return; }
+    const chain = ++_playChainSeq;
+    _listenPlaying = true;
+    clearTimeout(audioDelayTimer);
+    window.speechSynthesis.cancel();
+    const finish = () => { if(chain === _playChainSeq) _listenPlaying = false; if(onend) onend(); };
+    // Word clip first; when it ends the card flips itself, a short gap lets
+    // the flip be seen, then the sentence clip plays. flipCard's own
+    // playCurrentAudio is suppressed in this path (flag), so the back-face
+    // clip never plays twice. Sentence is recorded-clip only: no clip =
+    // silent, never speechSynthesis.
+    const afterWord = () => {
+      if(chain !== _playChainSeq) return;
+      const cin = document.getElementById('cin');
+      if(cin && !cin.classList.contains('fl')) {
+        _flipSuppressAudio = true;
+        try { flipCard(false); } finally { _flipSuppressAudio = false; }
+      }
+      setTimeout(() => {
+        if(chain !== _playChainSeq) return;
+        const ex = w.ex && ttsClean(w.ex);
+        if(!ex || ex === ttsClean(_spkWordText(w, false))) { finish(); return; }
+        if(!tzClipPlay(ex, finish, finish)) finish();
+      }, 250); // 200-300ms gap so the flip is seen
+    };
+    if(isLetterCard(w)) spkWord(w, false, afterWord);
+    else spkWord(w, false, afterWord);
+    return;
+  }
   const chain = ++_playChainSeq;
   const _fig = document.getElementById('study-ava-fig');
   if(_fig && document.getElementById('study-ava').style.display !== 'none') _avaMouthFig = _fig;
@@ -10,32 +54,15 @@ function _playCurrentAudio(isManualClick, onend) {
   window.speechSynthesis.cancel();
   const cin = document.getElementById('cin');
   const isFlipped = cin&&cin.classList.contains('fl');
-  const w = sesW[si]; if(!w) return;
   if(isLetterCard(w)) {
-    if(isFlipped) {
-      // Back: speak the example word (demonstrates the sound in context)
-      spk(w.ex || w.de, null, onend);
-    } else {
-      // Front: speak the letter name / chunk via example
-      spkWord(w, false, onend);
-    }
+    if(isFlipped) spk(w.ex || w.de, null, onend); // back: example word
+    else spkWord(w, false, onend); // front: letter name / chunk
     return;
   }
-  if(isManualClick) {
-    // "استمع" (Instinct review 2026-12-12, point 5): the word first, then
-    // its example sentence. The sentence is recorded-clip only — if it has
-    // no clip in the course index it stays silent (no speechSynthesis);
-    // sentence clips exist for most examples (de 1209/1381, tr 523/523,
-    // ja 789/798 unique examples at time of writing).
-    const afterWord = () => {
-      if(chain !== _playChainSeq) return; // superseded: no stale sentence
-      const ex = w.ex && ttsClean(w.ex);
-      if(!ex || ex === ttsClean(_spkWordText(w, false))) { if(onend) onend(); return; }
-      if(!tzClipPlay(ex, onend, () => { if(onend) onend(); })) { if(onend) onend(); }
-    };
-    spkWord(w, false, afterWord);
-  } else if(isFlipped) {
-    audioDelayTimer = setTimeout(()=>{ if(w.ex) spk(w.ex, null, onend); else spkWord(w, false, onend); },1000);
+  // Face shown decides the clip (manual flip included): back = sentence,
+  // front = word.
+  if(isFlipped) {
+    audioDelayTimer = setTimeout(()=>{ if(chain !== _playChainSeq) return; if(w.ex) spk(w.ex, null, onend); else spkWord(w, false, onend); },1000);
   } else spkWord(w, false, onend);
 }
 function renderCard() {
@@ -106,9 +133,9 @@ function renderCard() {
   clearTimeout(flipTimer);
 }
 function flipCard(manual=false) {
-  if(manual) clearTimeout(flipTimer);
+  if(manual) { clearTimeout(flipTimer); _listenPlaying = false; _playChainSeq++; }
   const cin=document.getElementById('cin'); cin.classList.toggle('fl');
-  playCurrentAudio(false);
+  if(!_flipSuppressAudio) playCurrentAudio(false); // clip of the face now shown
 }
 function nxtCardOnly() {
   const btns=document.querySelectorAll('#study-acts .btn');
@@ -143,23 +170,31 @@ function _studyAvaSeen(w) {
   return (st.c || 0) + (st.w || 0) + (avaRepeatedMap()[w.de] || 0);
 }
 function _studyAvaSave() {
-  try { sessionStorage.setItem(progressKey('ava_study_sample'),
+  try { sessionStorage.setItem(progressKey('ava_study_sample_' + _studyAvaSectionKey),
     JSON.stringify({ words: _studyAvaSample || [], done: [...(_studyAvaDone || [])] })); } catch(e) {}
 }
-// Build (once per session, persisted in sessionStorage) the ~5 trigger words
-// from every unlocked lesson. Returns true when the sample is ready.
+// C fix (Instinct review 2026-12-12): the ~5 sample is drawn from the
+// section currently open (sesW), per section — the old session-wide sample
+// from all learned words could land entirely in Lesson 1, so the avatar
+// appeared on 0/24 cards of Lesson 2. Persisted per section in
+// sessionStorage; weighted so rarely-seen words appear more.
+let _studyAvaSectionKey = '';
+function _studyAvaSectionId() {
+  return tzClipKey((sesW || []).map(w => w.de).join('|'));
+}
 function _studyAvaBuildSample() {
-  if(_studyAvaSample) return true;
+  const sectionId = _studyAvaSectionId();
+  if(_studyAvaSample && _studyAvaSectionKey === sectionId) return true;
   if(!_egyClips || !_clips) return false; // indexes still loading
+  _studyAvaSectionKey = sectionId;
   let stored = null;
-  try { stored = JSON.parse(sessionStorage.getItem(progressKey('ava_study_sample')) || 'null'); } catch(e) {}
+  try { stored = JSON.parse(sessionStorage.getItem(progressKey('ava_study_sample_' + sectionId)) || 'null'); } catch(e) {}
   if(stored && Array.isArray(stored.words) && stored.words.length) {
     _studyAvaSample = stored.words;
     _studyAvaDone = new Set(stored.done || []);
     return true;
   }
-  const pool = (typeof fullWordPool === 'function' ? fullWordPool() : [])
-    .filter(w => !isLetterCard(w) && w.ar && (lrnW.has(w.de) || revW.has(w.de)) && avaPromptableWord(w));
+  const pool = (sesW || []).filter(w => !isLetterCard(w) && w.ar && avaPromptableWord(w));
   _studyAvaSample = avaSampleWords(pool, 5, _studyAvaSeen).map(w => w.de);
   _studyAvaDone = new Set();
   _studyAvaSave();
@@ -174,7 +209,9 @@ function studyAvaPending() {
 // Balloon text: hidden only while audio is actually playing (point 3),
 // restored on end or any failure (point 4). Layout kept via visibility.
 function _studyAvaText(show) {
-  const b = document.getElementById('study-ava-bubble');
+  const b = (typeof explainStageIsOpen === 'function' && explainStageIsOpen())
+    ? document.getElementById('explain-stage-bubble')
+    : document.getElementById('study-ava-bubble');
   if(b) b.style.visibility = show ? '' : 'hidden';
 }
 function _studyAvaHooks() {
@@ -187,6 +224,7 @@ function studyAvaRender(w) {
   const key = _studyAvaKey(w);
   if(key !== _studyAvaCardKey) { // card changed: avatar leaves with the card
     _studyAvaCardKey = key;
+    if(typeof explainStageIsOpen === 'function' && explainStageIsOpen()) explainStageClose();
     avaStop(document.getElementById('study-ava-fig'));
     _studyAvaText(true);
   }
@@ -210,28 +248,31 @@ function studyAvaRender(w) {
     box.style.display = 'none'; // not sampled, or no clip: hidden, silent
     return;
   }
-  box.style.display = 'flex';
+  // B: the sampled card opens the one explainStage component — avatar walks
+  // to centre of screen and says this card's word there. Inline box stays
+  // hidden; قلتها/تاني/مش دلوقتي are the stage actions.
+  box.style.display = 'none';
   _studyAvaActive = true;
-  const fig = document.getElementById('study-ava-fig');
-  fig.innerHTML = avaFigure('idle'); fig.classList.remove('talk'); delete fig.dataset.mouth;
-  const bubble = document.getElementById('study-ava-bubble');
-  bubble.innerHTML = avaBidiHtml('قولها ورايا: ' + w.de + ' 🎤');
-  bubble.style.visibility = '';
-  document.getElementById('study-ava-again').style.display = '';
-  document.getElementById('study-ava-said').style.display = '';
-  clearTimeout(_studyAvaTimer);
-  const spoke = avaSpeakWordPrompt(w, fig, () => _studyAvaText(true), _studyAvaHooks());
-  if(!spoke) { // lost a clip meanwhile: hide, say nothing, text stays written
-    _studyAvaActive = false;
-    box.style.display = 'none';
-    _studyAvaText(true);
-  }
+  _studyAvaSaidKey = key; // never reopen for the same card render
+  const opened = explainStageOpen({
+    bubbleText: 'قولها ورايا: ' + w.de + ' 🎤',
+    pose: 'idle',
+    speak: (fig, done) => avaSpeakWordPrompt(w, fig,
+      () => { _studyAvaText(true); done(); }, _studyAvaHooks()),
+    actions: [
+      { label: 'تاني', fn: () => studyAvaAgain() },
+      { label: 'قلتها ✓', cls: 'pri', fn: () => studyAvaSaid() },
+      { label: 'مش دلوقتي', cls: 'ghost', fn: () => studyAvaDismiss() },
+    ],
+    onClose: () => { _studyAvaActive = false; _studyAvaText(true); },
+  });
+  if(!opened) { _studyAvaActive = false; _studyAvaText(true); }
 }
 function studyAvaAgain() { // تاني: the foreign word clip only, no Arabic frame
   const w = sesW[si];
   if(!w || _studyAvaKey(w) !== _studyAvaCardKey) return;
   _studyAvaText(true);
-  if(!avaReplayWordOnly(w, document.getElementById('study-ava-fig'),
+  if(!avaReplayWordOnly(w, (typeof explainStageIsOpen === 'function' && explainStageIsOpen()) ? document.getElementById('explain-stage-fig') : document.getElementById('study-ava-fig'),
       () => _studyAvaText(true), _studyAvaHooks())) _studyAvaText(true);
 }
 function studyAvaSaid() { // قلتها: record it; avatar moves to the next sampled word
@@ -243,6 +284,7 @@ function studyAvaSaid() { // قلتها: record it; avatar moves to the next sam
   }
   _studyAvaSaidKey = _studyAvaCardKey;
   _studyAvaActive = false;
+  if(typeof explainStageIsOpen === 'function' && explainStageIsOpen()) explainStageClose();
   _studyAvaText(true);
   const box = document.getElementById('study-ava');
   if(box) box.style.display = 'none';
@@ -250,12 +292,14 @@ function studyAvaSaid() { // قلتها: record it; avatar moves to the next sam
 }
 function studyAvaDismiss() { // مش دلوقتي: hide for this session only, per course
   try { sessionStorage.setItem(progressKey('ava_study_dismissed'), '1'); } catch(e) {}
+  if(typeof explainStageIsOpen === 'function' && explainStageIsOpen()) explainStageClose();
   studyAvaHide();
   avaStop(document.getElementById('study-ava-fig'));
   if(sesW[si]) playCurrentAudio(false); // card audio resumes
 }
 function studyAvaHide() {
   clearTimeout(_studyAvaTimer);
+  if(typeof explainStageIsOpen === 'function' && explainStageIsOpen()) explainStageClose();
   _studyAvaActive = false;
   _studyAvaText(true);
   const box = document.getElementById('study-ava');
@@ -269,6 +313,7 @@ document.addEventListener('keydown', e => {
   if(e.key !== 'Escape') return;
   const box = document.getElementById('study-ava');
   const sc = document.querySelector('.sc.on');
+  if(typeof explainStageIsOpen === 'function' && explainStageIsOpen()) return;
   if(box && box.style.display !== 'none' && sc && sc.id === 's-study') {
     e.preventDefault(); e.stopPropagation(); studyAvaDismiss();
   }

@@ -175,7 +175,7 @@ var GR_DATA5 = [
     title:"Uhrzeit — الوقت والساعة",
     sections:[
       {tag:"القاعدة",title:"طريقتين لقول الوقت",
-       content:"فيه طريقتين لقول الوقت: inoffiziell غير رسمية للحياة اليومية مع الناس، زي halb acht. وoffiziell رسمية للمواعيد والجداول، زي sieben Uhr dreißig. المعنى واحد، والموقف هو اللي بيحدد الطريقة.",
+       content:"الوقت في الألماني بيتقال بطريقتين. inoffiziell، يعني غير رسمية، للحياة اليومية مع الناس، زي halb acht. و offiziell، رسمية، للمواعيد والجداول، زي sieben Uhr dreißig. المعنى واحد، اللي بيحدد هو انت واقف فين ومع مين. جرب تقول الساعة دلوقتي بالطريقتين.",
        table:{headers:["الوقت","inoffiziell","offiziell"],rows:[
          ["14:45","Es ist Viertel vor drei.","Es ist vierzehn Uhr fünfundvierzig."],
          ["13:30","Es ist halb zwei.","Es ist dreizehn Uhr dreißig."],
@@ -211,7 +211,7 @@ var GR_DATA5 = [
     title:"Termine — المواعيد والاتفاقات",
     sections:[
       {tag:"القاعدة",title:"طلب موعد بأدب",
-       content:"درجة الأدب بتفرق لما تطلب موعد. Ich will einen Termin بتتسمع كأنها أمر ومش مؤدبة. الأحسن Kann ich bitte einen Termin haben؟ ولو عايز أدب أكتر، خصوصًا في الشغل أو عند الدكتور، قول Ich hätte gern einen Termin. كل ما الكلام بقى ألطف، الانطباع بقى أحسن.",
+       content:"درجة الأدب بتفرق جامد وانت بتطلب موعد. Ich will einen Termin بتتسمع كأنها أمر، وناس كتير بتاخد منها موقف. الأحسن Kann ich bitte einen Termin haben؟ ولو عايز أدب زيادة، في الشغل أو عند الدكتور، قول Ich hätte gern einen Termin. كل ما الكلام يبقى ألطف، الانطباع يبقى أحسن. جرب تطلب موعد بأدب دلوقتي.",
        rules:[
          {de:"Ich hätte gern einen Termin.",ar:"عايز ميعاد لو سمحت. (مؤدب جداً)"},
          {de:"Haben Sie am Montag einen Termin frei?",ar:"عندك ميعاد فاضي يوم الاتنين؟"},
@@ -238,7 +238,7 @@ var GR_DATA5 = [
     title:"Possessivartikel — ضمائر الملكية",
     sections:[
       {tag:"القاعدة",title:"mein/meine — بتاعي",
-       content:"ضمائر الملكية زي mein بتتغير حسب تلات حاجات: الضمير نفسه، ich أو du أو er، وجنس الاسم اللي بعدها، والحالة، Nominativ ولا Akkusativ. مثال: mein Vater وmeine Mutter، لأن الأب مذكر والأم مؤنث.",
+       content:"ضمير الملكية زي mein بيتحرك على حسب تلات حاجات. الضمير نفسه، ich ولا du ولا er، وجنس الاسم اللي جاي بعده، والحالة، Nominativ ولا Akkusativ. عشان كده mein Vater، و meine Mutter، لأن الأب مذكر والأم مؤنث. جرب تقول حد من عيلتك بضمير الملكية الصح.",
        table:{headers:["الضمير","der (مذكر)","das (محايد)","die (مؤنث/جمع)"],rows:[
          ["ich","mein","mein","meine"],
          ["du","dein","dein","deine"],
@@ -253,7 +253,7 @@ var GR_DATA5 = [
          ["Nominativ","mein Sohn","mein Kind","meine Tochter"],
          ["Akkusativ","meinen Sohn","mein Kind","meine Tochter"]
        ]},
-       note:"في Akkusativ المذكر بس اللي بيتغير، فـ mein بتبقى meinen، زي Ich sehe meinen Vater. دي نفس قاعدة ein وkein اللي اتعلمناها قبل كده، يعني مفيش قاعدة جديدة، هي نفس الفكرة بتتكرر."}
+       note:"في Akkusativ، برضه المذكر بس هو اللي بيتغير. mein بتبقى meinen، زي Ich sehe meinen Vater. ودي مش قاعدة جديدة خالص، هي نفس حكاية ein و kein اللي خدناها قبل كده. نفس الفكرة بتتكرر مع كل ضمير ملكية. جرب انت تعمل جملة فيها مفعول به مذكر."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"Das ist ___ Bruder. (بتاعي، مذكر، Nominativ)",opts:["mein","meine","meinen","meiner"],ans:0,explain:"مذكر Nominativ → mein: Das ist mein Bruder."},
@@ -280,7 +280,7 @@ var GR_DATA5 = [
          ["sie/Sie","können","müssen","wollen"]
        ]}},
       {tag:"ترتيب الجملة",title:"Modalverben في Satzklammer",
-       content:"الفعل المساعد Modalverb بييجي في الموضع التاني، والفعل الأساسي بيروح آخر الجملة بصيغته الأصلية Infinitiv من غير تصريف. مثال: Ich kann gut Deutsch sprechen. كأن الفعلين عاملين قوس حوالين الجملة.",
+       content:"مع الأفعال المساعدة زي Modalverb، الفعل المساعد بيقف في الموضع التاني. والفعل الأساسي بيروح آخر الجملة، وبيفضل على حالته الأصلية Infinitiv، من غير أي تصريف. Ich kann gut Deutsch sprechen. الفعلين كأنهم قوس حوالين الجملة، بيمسكوا الكلام من الطرفين. جرب تقول جملة فيها kann وفعل في الآخر.",
        rules:[
          {de:"Wir können nicht ins Kino gehen.",ar:"إحنا مش نقدر نروح السينما."},
          {de:"Wollen wir zum Yoga gehen?",ar:"عايزين نروح اليوجا؟"},

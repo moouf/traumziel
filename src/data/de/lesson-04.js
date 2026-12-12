@@ -199,7 +199,7 @@ var GR_DATA4 = [
     title:"Nominativ & Akkusativ — الحالة الفاعلية والمفعولية",
     sections:[
       {tag:"القاعدة",title:"الـ Artikel بيتغير في الـ Akkusativ",
-       content:"عندنا حالتين: Nominativ للفاعل، وأدواتها der وdie وdas وdie للجمع. وAkkusativ للمفعول به، وأدواتها den وdie وdas وdie للجمع. لاحظ إن المذكر بس اللي بيتغير، der بتبقى den، والباقي زي ما هو. مثال: Ich sehe den Mann.",
+       content:"الحالة بتقول وظيفة الاسم في الجملة. Nominativ للفاعل، أدواته der و die و das. و Akkusativ للمفعول به، أدواته den و die و das. واللي بيتغير في الحقيقة حاجة واحدة بس، المذكر: der بتبقى den. الباقي زي ما هو. زي Ich sehe den Mann، لأن Mann هنا مفعول به. جرب انت تعمل جملة فيها مفعول به.",
        table:{headers:["الجنس","Nominativ","Akkusativ","مثال Akkusativ"],rows:[
          ["مذكر","der Käse","den Käse","Ich kaufe den Käse."],
          ["محايد","das Brot","das Brot","Ich kaufe das Brot."],
@@ -213,7 +213,7 @@ var GR_DATA4 = [
          ["مؤنث","eine Gurke / keine Gurke","eine Gurke / keine Gurke"],
          ["جمع","– / keine Tomaten","– / keine Tomaten"]
        ]},
-       note:"في Akkusativ المذكر بس اللي بيتغير: ein بتبقى einen، وkein بتبقى keinen، وder بتبقى den. المؤنث والمحايد زي ما هم."}
+       note:"في Akkusativ المذكر هو اللي بيتعب شوية. ein بتبقى einen، و kein بتبقى keinen، و der بتبقى den. المؤنث والمحايد ما بيتحركوش خالص، بيفضلوا زي ما هم. فلو الاسم مذكر ومفعول به، افتكر الـ n اللي بتزيد في الآخر. قولها في جملة من عندك."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"Ich kaufe ___ Käse. (مذكر، مجهول)",opts:["ein","einen","der","den"],ans:1,explain:"مذكر Akkusativ مجهول → einen: Ich kaufe einen Käse."},
@@ -241,7 +241,7 @@ var GR_DATA4 = [
          ["ihr","mögt","أنتم بتحبوا"],
          ["sie/Sie","mögen","هم/حضرتك بيحبوا"]
        ]},
-       note:"طريقتين لمعنى بحب حاجة: Ich esse gern Schokolade، أو Ich mag Schokolade، والمعنى واحد تقريبًا. كلمة gern بعد الفعل بتدي معنى الحب والاستمتاع."},
+       note:"عندك طريقتين تقول بتحب حاجة. Ich esse gern Schokolade، أو Ich mag Schokolade. المعنى قريب جدًا من بعض، بس gern بتيجي بعد الفعل، وبتدي إحساس إنك بتستمتع وانت بتعمل الحاجة، مش بس إنك بتحبها. جرب قول حاجة بتحبها بالطريقتين."},
       {tag:"möchten — يريد",title:"تصريف möchten (طلب شيء الآن)",
        table:{headers:["الضمير","التصريف","المعنى"],rows:[
          ["ich","möchte","أنا عايز"],
@@ -251,7 +251,7 @@ var GR_DATA4 = [
          ["ihr","möchtet","أنتم عايزين"],
          ["sie/Sie","möchten","هم/حضرتك عايز"]
        ]},
-       note:"möchten طلب مؤدب دلوقتي، زي Ich möchte einen Kaffee. وmögen حب دائم، زي Ich mag Kaffee."},
+       note:"فيه فرق صغير بين möchten و mögen. möchten طلب مؤدب في اللحظة دي، زي Ich möchte einen Kaffee، يعني عايز قهوة دلوقتي. و mögen حب ثابت، زي Ich mag Kaffee، يعني بتحب القهوة عمومًا. الطلب دلوقتي، والحب بيفضل. جرب تطلب حاجة بأدب دلوقتي."},
       {tag:"الفرق",title:"متى نستخدم كل واحد؟",
        rules:[
          {de:"Ich mag Kaffee.",ar:"أنا بحب القهوة. (عموماً)"},
@@ -276,7 +276,7 @@ var GR_DATA4 = [
     title:"Verben mit Akkusativ — أفعال المفعول به",
     sections:[
       {tag:"القاعدة",title:"أفعال بتحتاج Akkusativ",
-       content:"بعض الأفعال بتحتاج مفعول به مباشر في حالة Akkusativ. عشان تعرفه اسأل wen يعني مين، لو شخص، أو was يعني إيه، لو حاجة. مثال: Ich kaufe das Buch، فالكتاب هنا هو المفعول به.",
+       content:"بعض الأفعال بتحتاج مفعول به مباشر في حالة Akkusativ، وإلا الكلام يبقى ناقص. عشان تعرف المفعول به، اسأل wen يعني مين، لو الحد شخص، أو was يعني إيه، لو الحاجة حاجة. زي Ich kaufe das Buch، الكتاب هنا هو اللي وقع عليه الفعل. جرب تسأل wen على جملة سمعتها.",
        rules:[
          {de:"brauchen — يحتاج",ar:"Wir brauchen einen Salat."},
          {de:"haben — يملك",ar:"Ich habe keinen Käse mehr."},
@@ -312,14 +312,14 @@ var GR_DATA4 = [
     title:"Positionen im Satz — ترتيب الجملة",
     sections:[
       {tag:"القاعدة",title:"الفعل دايماً في الموضع الثاني",
-       content:"الفعل المصرف دايمًا في الموضع التاني، والفاعل ممكن ييجي قبله أو بعده حسب بداية الجملة. زي Ich lerne heute Deutsch، أو Heute lerne ich Deutsch.",
+       content:"الفعل المصرف عنده مكان ثابت، الموضع التاني، ما بيتزحزحش. إنما الفاعل مرن، ممكن ييجي قبله أو بعده. Ich lerne heute Deutsch، و Heute lerne ich Deutsch، نفس المعنى بالظبط. اللي بدأ الجملة هو اللي بيزق الفاعل لورا. جرب انت تبدا بكلمة heute وقول جملتك.",
        table:{headers:["الموضع 1","الموضع 2 (الفعل)","باقي الجملة"],rows:[
          ["Lina","isst","morgens Müsli."],
          ["Morgens","isst","Lina Müsli."],
          ["Ich","kaufe","den Käse im Supermarkt."],
          ["Im Supermarkt","kaufe","ich den Käse."]
        ]},
-       note:"لو بدأنا الجملة بـ Morgens، يعني في الصباح، فهي خدت المكان الأول. والفعل isst لازم يفضل في الموضع التاني، فالفاعل Lina بييجي بعده: Morgens isst Lina ein Brot. ما ينفعش الفاعل ييجي قبل الفعل هنا."},
+       note:"لو بدأت الجملة بكلمة زي Morgens، يعني في الصباح، فهي خدت المكان الأول لوحدها. والفعل isst لازم يفضل في الموضع التاني، فمفيش مكان للفاعل غير بعده. Morgens isst Lina ein Brot. لو قلت Lina قبل الفعل، الترتيب يبوظ. جرب انت تبدا بوقت وتشوف الفاعل بيروح فين."},
       {tag:"W-Fragen",title:"أسئلة W تساعد في فهم النصوص",
        rules:[
          {de:"Wer? = من؟",ar:"Wer arbeitet hier? — مين بيشتغل هنا؟"},

@@ -220,23 +220,23 @@ const GR_DATA11 = [
     title:"Welcher? / dieser — السؤال والإشارة",
     sections:[
       {tag:"القاعدة",title:"Interrogativartikel: Welcher? Welches? Welche?",
-       content:"Welcher وWelches وWelche بنسأل بيهم عن حاجة معينة من نوع معروف، زي أنهي بنطلون؟ الشكل حسب جنس الاسم: Welcher للمذكر، وWelches للمحايد، وWelche للمؤنث والجمع. إحنا عارفين النوع وعايزين نحدد واحد بعينه.",
+       content:"لو عايز تسأل أنهي واحد بالظبط من نوع انت عارفه، استخدم Welcher. والشكل بيتبع جنس الاسم، Welcher للمذكر، و Welches للمحايد، و Welche للمؤنث والجمع. يعني انت عارف النوع، بس عايز تحدد واحد بعينه. جرب تسألني أنهي واحد أنا عايزه.",
        table:{headers:["","Nominativ","Akkusativ","Dativ"],rows:[
          ["der Mantel","Welcher?","Welchen?","Welchem?"],
          ["das Kleid","Welches?","Welches?","Welchem?"],
          ["die Jacke","Welche?","Welche?","Welcher?"],
          ["die Schuhe (Pl.)","Welche?","Welche?","Welchen?"]
        ]},
-       note:"شوف الأمثلة: Welcher Mantel gefällt dir؟ لأن Mantel مذكر. وWelches T-Shirt kaufst du؟ لأن T-Shirt محايد. وWelche Jacke findest du gut؟ لأن Jacke مؤنث. الأداة بتتغير حسب جنس الاسم بعدها."},
+       note:"بص على الأمثلة، وهتفهم من غير شرح. Welcher Mantel gefällt dir؟ لأن Mantel مذكر. و Welches T-Shirt kaufst du؟ لأن T-Shirt محايد. و Welche Jacke findest du gut؟ لأن Jacke مؤنث. الأداة بتتغير مع جنس الاسم اللي بعدها، مش أكتر. جرب تسأل سؤال زي دول عن حاجة عندك."},
       {tag:"القاعدة",title:"Demonstrativartikel: dieser / dieses / diese",
-       content:"dieser وdieses وdiese بنشاور بيهم على حاجة معينة، زي البنطلون ده. الشكل حسب جنس الاسم: dieser للمذكر، وdieses للمحايد، وdiese للمؤنث والجمع.",
+       content:"dieser و dieses و diese بنشاور بيهم على حاجة معينة، زي البنطلون ده بالظبط. والشكل برضه بيتبع جنس الاسم، dieser للمذكر، و dieses للمحايد، و diese للمؤنث والجمع. يعني انت حاطط ايدك على الحاجة. جرب انت تشاور على حاجة قريبة منك وتقولها.",
        table:{headers:["","Nominativ","Akkusativ","Dativ"],rows:[
          ["der",  "dieser","diesen","diesem"],
          ["das",  "dieses","dieses","diesem"],
          ["die",  "diese", "diese", "dieser"],
          ["die (Pl.)","diese","diese","diesen"]
        ]},
-       note:"أمثلة كاملة: Dieser Mantel ist toll، يعني المعطف ده رائع. وIch finde diese Jacke hier daneben viel besser، يعني الجاكيت اللي جمبه أحلى بكتير. وMit diesem T-Shirt kannst du nichts falsch machen، ولاحظ diesem في Dativ عشان قبلها mit."}
+       note:"تعال نشوفهم في جمل كاملة. Dieser Mantel ist toll، يعني المعطف ده رائع. و Ich finde diese Jacke hier daneben viel besser، يعني الجاكيت اللي جمبه أحلى بكتير. و Mit diesem T-Shirt kannst du nichts falsch machen، ولاحظ diesem، جت في Dativ عشان قبلها mit. جرب انت تمدح حاجة عندك بالطريقة دي."}
     ],
     quiz:[
       {"type": "mc", "cat": "اختيار من متعدد", "q": "___ Mantel gefällt dir? (der Mantel)", "opts": ["Welcher", "Welches", "Welche", "Welchen"], "ans": 0, "explain": "der Mantel في Nominativ → Welcher Mantel?"},
@@ -255,7 +255,7 @@ const GR_DATA11 = [
          ["ich","mir"],["du","dir"],["er / es","ihm"],["sie","ihr"],
          ["wir","uns"],["ihr","euch"],["sie / Sie","ihnen / Ihnen"]
        ]},
-       note:"دي نفس ضمائر Dativ اللي اتعلمناها، زي mir وdir وihm وihr وuns وeuch، بس هنا بنستخدمهم مع أفعال اللبس والتسوق. مثال: Die Jacke gefällt mir، يعني الجاكيت عاجبني. القاعدة قديمة والسياق جديد."},
+       note:"دي نفس ضمائر Dativ اللي خدناها، زي mir و dir و ihm و ihr و uns و euch. بس هنا بنستخدمهم مع أفعال اللبس والتسوق. زي Die Jacke gefällt mir، يعني الجاكيت عاجبني. القاعدة قديمة، اللي جديد هو الموقف بس. جرب تقول حاجة عاجبتك بالشكل ده."},
       {tag:"أمثلة",title:"أفعال بتحتاج Dativ: gefallen، stehen، passen، helfen",
        rules:[
          {de:"Der Pullover gefällt mir nicht.",ar:"البلوفر مش عاجبني."},
@@ -278,7 +278,7 @@ const GR_DATA11 = [
     title:"Partizip II — Verben mit Präfix",
     sections:[
       {tag:"القاعدة",title:"الأفعال المنفصلة (trennbare Verben)",
-       content:"الفعل المنفصل بياخد ge في النص، بين البادئة والجذر، مش في الأول خالص. مثال: einkaufen بتبقى eingekauft، وaufstehen بتبقى aufgestanden.",
+       content:"الفعل المنفصل عنده مكان غريب للـ ge. ge بتيجي في النص، بين البادئة والجذر، مش في الأول خالص. einkaufen بتبقى eingekauft، و aufstehen بتبقى aufgestanden. البادئة قدام، و ge وراها، والجذر في الآخر. جرب تقولها مع فعل منفصل انت عارفه.",
        table:{headers:["الفعل","Partizip II"],rows:[
          ["ankommen","ist angekommen"],
          ["umtauschen","hat umgetauscht"],
@@ -286,9 +286,9 @@ const GR_DATA11 = [
          ["ausziehen","hat ausgezogen"],
          ["anprobieren","hat anprobiert"]
        ]},
-       note:"البادئات المنفصلة المشهورة: ab وan وauf وaus وein وmit وzu وzurück، وبننطقها بالضغط عليها. وفي الماضي ge بتيجي بين البادئة والجذر، زي eingekauft. وخلي بالك: anprobieren ما بياخدش ge لأنه بينتهي بـ ieren، فصيغته anprobiert. قاعدة ieren بتكسب حتى مع الفعل المنفصل."},
+       note:"البادئات المنفصلة المشهورة، ab و an و auf و aus و ein و mit و zu و zurück. وبننطقها بالضغط عليها، عشان كده بتحب تنفصل. وفي الماضي ge بتيجي بين البادئة والجذر، زي eingekauft. وخد بالك من anprobieren، ما بتاخدش ge لأنها بتنتهي بـ ieren، فصيغتها anprobiert. قاعدة ieren بتكسب حتى مع الفعل المنفصل. جرب تقول anprobieren في الماضي."},
       {tag:"القاعدة",title:"الأفعال الغير منفصلة (nicht trennbare Verben)",
-       content:"الفعل غير المنفصل ما بياخدش ge خالص في Partizip II، زي besucht وerklärt. لو البادئة غير منفصلة، شيل ge من حسابك.",
+       content:"الفعل غير المنفصل ما بياخدش ge خالص في Partizip II. زي besucht، و erklärt. البادئة بتبقى ملزوقة في الفعل، ومفيش حاجة بتفصلها، عشان كده مفيش مكان لـ ge. فلو البادئة غير منفصلة، شيل ge من حسابك. جرب تقول فعلين من دول في جملة.",
        table:{headers:["الفعل","Partizip II"],rows:[
          ["bestellen","hat bestellt"],
          ["empfehlen","hat empfohlen"],
@@ -297,7 +297,7 @@ const GR_DATA11 = [
          ["verstehen","hat verstanden"],
          ["bezahlen","hat bezahlt"]
        ]},
-       note:"البادئات غير المنفصلة: be وempf وent وer وge وver وzer. الأفعال اللي بتبدأ بيها ما بتاخدش ge إضافية في Partizip II، زي verstanden وbezahlt. احفظ البادئات دي وهتريحك في أفعال كتير."}
+       note:"البادئات الغير منفصلة، be و empf و ent و er و ge و ver و zer. الأفعال اللي بتبدا بواحدة منهم ما بتاخدش ge زيادة في Partizip II. زي verstanden، و bezahlt. احفظ البادئات دي مرة واحدة، وهتريحك في أفعال كتير بعد كده. جرب تلاقي فعل في جملة وانت تعرف."}
     ],
     quiz:[
       {"type": "mc", "cat": "اختيار من متعدد", "q": "إيه Partizip II لـ 'ankommen'؟", "opts": ["geankommen", "angekommen", "ankommt", "angekommt"], "ans": 1, "explain": "فعل منفصل: an + ge + kommen → angekommen"},

@@ -211,30 +211,31 @@ function grExplainRefresh() {
   avaIndexesReady().then(show); // egy1 index may still be loading on first open
 }
 function grExplainStop() {
-  if(!_grExplainPlaying) { grExplainAva(false); return; }
   _grExplainPlaying = false;
   _grExplainGen++; // no next segment may start after stop
-  avaStop(); // pauses the clip; next tap restarts from the first segment
   grExplainAva(false);
+  if(typeof explainStageIsOpen === 'function' && explainStageIsOpen()) explainStageClose();
+  else avaStop();
   grExplainRefresh();
 }
 function grExplainToggle() {
+  // One explainStage component (Instinct spec): اشرحلي opens the full-screen
+  // stage; the avatar walks to centre and explains there. While it plays
+  // the button is وقف; stopping closes the stage, next tap restarts from
+  // the first segment.
   if(_grExplainPlaying) { grExplainStop(); return; }
   const btn = document.getElementById('gr-explain-btn');
   const segs = grExplainSegments(grCurrent);
   if(!segs.length || !segs.every(t => !!avaArabicClip(t))) { if(btn) btn.style.display = 'none'; return; }
+  if(typeof explainStageIsOpen === 'function' && explainStageIsOpen()) explainStageClose();
   const myGen = ++_grExplainGen;
   _grExplainPlaying = true;
   if(btn) { btn.textContent = 'وقف ⏹'; btn.setAttribute('aria-label', 'وقف الشرح'); }
-  const fig = document.getElementById('gr-ava-fig');
-  let i = 0;
-  const done = () => { _grExplainPlaying = false; grExplainAva(false); grExplainRefresh(); };
-  const next = () => {
-    if(myGen !== _grExplainGen) return;
-    if(i >= segs.length) { done(); return; }
-    const seg = segs[i++];
-    grExplainAva(true, seg); // face on page, bubble shows the segment spoken
-    if(!avaPlayArabicClip(seg, fig, next, done)) done();
-  };
-  next();
+  const opened = explainStageOpen({
+    segments: segs,
+    pose: 'idle',
+    onDone: () => { if(myGen === _grExplainGen) { _grExplainPlaying = false; grExplainRefresh(); } },
+    onClose: () => { if(myGen === _grExplainGen) { _grExplainPlaying = false; grExplainRefresh(); } },
+  });
+  if(!opened) { _grExplainPlaying = false; grExplainRefresh(); }
 }

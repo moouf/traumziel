@@ -33,6 +33,7 @@
 <link rel="stylesheet" href="src/styles/account.css">
 <link rel="stylesheet" href="src/styles/install-prompt.css">
 <link rel="stylesheet" href="src/styles/avatar-review.css">
+<link rel="stylesheet" href="src/styles/explain-stage.css">
 <link rel="stylesheet" href="src/styles/compete.css">
 <link rel="stylesheet" href="src/styles/lessons.css">
 <link rel="stylesheet" href="src/styles/book-quiz.css">
@@ -162,6 +163,15 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
   <div class="avm-tabs" id="avm-tabs"></div>
   <div class="avm-opts" id="avm-opts"></div>
   <div class="avm-foot"><button type="button" class="wlc-btn" onclick="vibe(); avmSave()">حفظ الأفتار ✓</button></div>
+</div>
+<div id="explain-stage" class="explain-stage" role="dialog" aria-label="شرح الأفتار" onclick="explainStageBackdrop(event)">
+  <button type="button" class="explain-stage-x" aria-label="إغلاق" onclick="event.stopPropagation();vibe();explainStageClose()">✕</button>
+  <div class="explain-stage-inner">
+    <div class="explain-stage-bubble" id="explain-stage-bubble" aria-live="polite"></div>
+    <div class="explain-stage-figwrap"><div class="explain-stage-fig" id="explain-stage-fig"></div></div>
+    <div class="explain-stage-ground"></div>
+    <div class="explain-stage-actions" id="explain-stage-actions"></div>
+  </div>
 </div>
 <div id="buddy" class="buddy" aria-live="polite" onclick="buddyHide()">
   <div class="buddy-fig" id="buddy-fig"></div>
@@ -1905,6 +1915,7 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
 <script src="src/pages/avatar-maker.js"></script>
 <script src="src/pages/account.js"></script>
 <script src="src/pages/install-prompt.js"></script>
+<script src="src/pages/explain-stage.js"></script>
 <script src="src/pages/avatar-review.js"></script>
 <script src="src/pages/buddy.js"></script>
 <script src="src/pages/compete.js"></script>

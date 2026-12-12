@@ -250,14 +250,14 @@ var GR_DATA7 = [
     title:"Dativ — Artikel والصفات",
     sections:[
       {tag:"القاعدة",title:"الـ Artikel في حالة Dativ",
-       content:"في حالة Dativ الأدوات بتتغير بشكل مختلف عن Nominativ وAkkusativ: dem للمذكر والمحايد، وder للمؤنث، وden للجمع. خلي بالك، der هنا للمؤنث مش للمذكر، ودي نقطة بتلخبط ناس كتير في الأول.",
+       content:"حالة Dativ أدواتها ماشية بطريقة تانية خالص، مش زي Nominativ ولا Akkusativ. dem للمذكر والمحايد، و der للمؤنث، و den للجمع. وخد بالك من حاجة بتلخبط كتير، der هنا للمؤنث، مش للمذكر زي ما انت متعود. جرب تحط أداة Dativ على اسم مؤنث، وشوف هتقول إيه.",
        table:{headers:["الجنس","Nominativ","Dativ"],rows:[
          ["مذكر","der/ein Freund","dem/einem Freund"],
          ["محايد","das/ein Taxi","dem/einem Taxi"],
          ["مؤنث","die/eine Freundin","der/einer Freundin"],
          ["جمع","die/– Mitarbeiter","den/– Mitarbeitern"]
        ]},
-       note:"في الجمع مع Dativ، الاسم نفسه بياخد n في آخره لو ما كانش بينتهي بيها أصلًا. مثال Mitarbeiter بتبقى Mitarbeitern. يعني التغيير مش في الأداة بس، الاسم كمان بيتغير، فخلي بالك وانت بتتكلم أو بتكتب."},
+       note:"في الجمع مع Dativ، مش الأداة بس هي اللي بتتغير. الاسم نفسه بياخد n في آخره، لو ما كانش بينتهي بيها أصلًا. Mitarbeiter بتبقى Mitarbeitern. يعني التغيير بيحصل في مكانين، فخد بالك وانت بتتكلم أو بتكتب. جرب تجمع كلمة وتستخدمها في Dativ."},
       {tag:"mit + Dativ",title:"حرف الجر mit بياخد Dativ دايماً",
        rules:[
          {de:"Mit wem fährt Laura?",ar:"لورا مسافرة مع مين؟"},
@@ -316,14 +316,14 @@ var GR_DATA7 = [
     title:"Sätze verbinden — und / oder / aber",
     sections:[
       {tag:"القاعدة",title:"ربط جملتين ببعض",
-       content:"عشان نربط جملتين: und معناها و، وoder معناها أو، وaber معناها لكن ولازم فاصلة قبلها. والحلو إن ترتيب الجملة بعدهم بيفضل عادي، الفعل في الموضع التاني زي ما هو.",
+       content:"عشان تربط جملتين، عندك تلات كلمات صغيرة. und معناها و، و oder معناها أو، و aber معناها لكن. aber ليها عادة، بتحب فاصلة قبلها. والحلو إن ترتيب الجملة بعدهم ما بيتلخبطش، الفعل بيفضل في الموضع التاني. جرب تربط جملتين بـ aber.",
        table:{headers:["الجملة الأولى","الرابط","الجملة الثانية"],rows:[
          ["Ich bin in Köln.","+","Ich mache ein Praktikum."],
          ["Ich bin in Köln","und","(ich) mache ein Praktikum."],
          ["Ich telefoniere","oder","(ich) arbeite am Computer."],
          ["Die Firma ist klein,","aber","sie hat viele Kunden."]
        ]},
-       note:"قبل aber لازم دايمًا فاصلة، والفاصلة بالألماني اسمها Komma. أما مع und وoder فغالبًا من غير فاصلة لما بنربط جملتين قصيرين. افتكر: aber بتحب الفاصلة قبلها، والباقي غالبًا من غير."},
+       note:"قبل aber لازم فاصلة، دايمًا. والفاصلة بالألماني اسمها Komma، هتشوفها كده في الكتابة. أما und و oder، فغالبًا من غير فاصلة لما بنربط جملتين قصيرين. افتكر، aber بتحب الفاصلة قبلها، والباقي بيمشي ساده. جرب تكتب جملتين وتشوف الفاصلة مكانها."},
       {tag:"أمثلة",title:"جمل مركبة",
        rules:[
          {de:"Marco kommt oft spät in die Arbeit, aber heute kommt er schon um acht.",ar:"ماركو بييجي متأخر كتير، لكن النهارده هيجي الساعة 8."},
@@ -345,13 +345,13 @@ var GR_DATA7 = [
     title:"Antworten auf Ja-/Nein-Fragen — ja / nein / doch",
     sections:[
       {tag:"القاعدة",title:"إزاي ترد على سؤال Ja/Nein",
-       content:"السؤال الإيجابي بنرد عليه بـ Ja أو Nein عادي. لكن لو السؤال فيه نفي، زي nicht أو kein، وعايز ترد بالإيجاب، يعني العكس هو الصح، بنستخدم Doch بدل Ja. مثال: Hast du keinen Hunger؟ والرد Doch، يعني لأ، أنا جعان فعلًا.",
+       content:"لو السؤال عادي، بترد Ja أو Nein، خلاص. لكن لو السؤال فيه نفي، زي nicht أو kein، وعايز تقول إن العكس هو الصح، هنا Ja مش كفاية، بتقول Doch. Hast du keinen Hunger؟ والرد Doch، يعني لأ، أنا جعان فعلًا. جرب انت تسألني سؤال منفي وأنا أرد.",
        table:{headers:["السؤال","إجابة إيجابية 👍","إجابة سلبية 👎"],rows:[
          ["Hast du einen Termin?","Ja.","Nein."],
          ["Hast du keinen Termin?","Doch.","Nein."],
          ["Kommst du nicht mit?","Doch.","Nein."]
        ]},
-       note:"Doch بتتقال بس لما السؤال يكون فيه نفي، nicht أو kein، وانت عايز تقول إن العكس هو الصحيح. يعني هي رد إيجابي على سؤال منفي، ودي وظيفتها الوحيدة، فما تستخدمهاش في أي رد وخلاص."},
+       note:"Doch ليها شرط واحد، من غيره ما تنفعش. السؤال لازم يكون فيه نفي، nicht أو kein، وانت عايز تقول إن العكس هو الصحيح. يعني هي رد إيجابي على سؤال منفي، ودي وظيفتها الوحيدة. ما ترميهاش في أي رد وخلاص. جرب تلاحظها في حوار ألماني."},
       {tag:"أمثلة",title:"استخدامات شائعة",
        rules:[
          {de:"Hast du keinen Termin? – Doch!",ar:"معندكش ميعاد؟ — بلى عندي!"},
