@@ -223,7 +223,7 @@ var GR_DATA6 = [
     title:"Ordinalzahlen & Datum — الأرقام الترتيبية والتاريخ",
     sections:[
       {tag:"القاعدة",title:"إزاي نقول التاريخ",
-       content:"الأرقام الترتيبية (الأول، التاني، الثالث...) بتتكون بإضافة -ten أو -sten\nمن 1 لـ 19: -ten\nمن 20 وأكتر: -sten",
+       content:"الأرقام الترتيبية، زي الأول والتاني والتالت، بنستخدمها خصوصًا في التواريخ. من واحد لتسعتاشر غالبًا بنزود ten، زي vierten. ومن عشرين وطالع بنزود sten، زي zwanzigsten. شوف الرقم صغير ولا كبير واختار النهاية.",
        table:{headers:["الرقم","الترتيبي","الرقم","الترتيبي"],rows:[
          ["1.","ersten","9.","neunten"],
          ["2.","zweiten","10.","zehnten"],
@@ -234,7 +234,7 @@ var GR_DATA6 = [
          ["7.","siebten","21.","einundzwanzigsten"],
          ["8.","achten","30.","dreißigsten"]
        ]},
-       note:"لاحظ الاستثناءات: dritten (مش drei+ten)، siebten (مش sieben+ten)، achten (مش acht+ten)"},
+       note:"فيه تلات استثناءات في الأرقام الترتيبية: التالت dritten مش drei وبعدها ten، والسابع siebten مش sieben وبعدها ten، والتامن achten مش acht وبعدها ten. دي أشكال مختصرة، احفظها زي ما هي."},
       {tag:"استخدام التاريخ",title:"Wann? Am ...",
        rules:[
          {de:"Ich habe am 15.11. Geburtstag.",ar:"عيد ميلادي يوم 15/11."},
@@ -256,7 +256,7 @@ var GR_DATA6 = [
     title:"Präteritum: haben & sein — الماضي البسيط",
     sections:[
       {tag:"القاعدة",title:"استخدام الماضي البسيط للحكي عن حدث فات",
-       content:"في الألماني بنستخدم Präteritum لـ haben و sein عشان نحكي عن حاجة حصلت في الماضي — بدل Perfekt اللي بيستخدم لباقي الأفعال في الكلام",
+       content:"في الكلام عن الماضي، أغلب الأفعال بنستخدم معاها Perfekt، لكن haben وsein بنستخدم معاهم Präteritum، الماضي البسيط. فبنقول Ich war gestern krank، وبنقول Ich hatte keine Zeit. دول هتسمعهم وتستخدمهم كتير جدًا، فاحفظ أشكالهم كويس من دلوقتي.",
        table:{headers:["الضمير","haben (كان عنده)","sein (كان)"],rows:[
          ["ich","hatte","war"],
          ["du","hattest","warst"],
@@ -299,7 +299,7 @@ var GR_DATA6 = [
          ["ihr","euch"],
          ["sie/Sie","sie/Sie"]
        ]},
-       note:"لاحظ: es و sie ما بيتغيروش، لكن ich→mich، du→dich، er→ihn، wir→uns، ihr→euch كلهم بيتغيروا"},
+       note:"ضمائر المفعول به شكلها مختلف: es وsie ما بيتغيروش، لكن ich بتبقى mich، وdu بتبقى dich، وer بتبقى ihn، وwir بتبقى uns، وihr بتبقى euch. مثال: Ich sehe dich، يعني أنا شايفك."},
       {tag:"für + Akkusativ",title:"حرف الجر für بياخد Akkusativ دايماً",
        rules:[
          {de:"Für wen ist das Wasser?",ar:"المياه دي لمين؟"},
@@ -325,7 +325,7 @@ var GR_DATA6 = [
     title:"Trennbare Verben — الأفعال المنفصلة",
     sections:[
       {tag:"القاعدة",title:"البادئة بتنفصل وتروح آخر الجملة",
-       content:"بعض الأفعال الألمانية عندها بادئة (Präfix) بتنفصل عن الفعل في الجملة العادية وتروح آخر الجملة",
+       content:"بعض الأفعال عندها بادئة Präfix بتنفصل عنها في الجملة العادية وبتروح آخر الجملة. مثال aufstehen: بنقول Ich stehe um sieben Uhr auf، فكلمة auf انفصلت وراحت الآخر. يعني الفعل اتقسم حتتين حوالين الجملة.",
        rules:[
          {de:"einladen → Sie laden die Freunde ein.",ar:"يدعو → بتدعي الأصحاب."},
          {de:"abholen → Sie wollen Sofia abholen.",ar:"يستلم → عايزين يستلموا صوفيا."},

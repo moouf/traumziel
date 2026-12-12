@@ -409,7 +409,7 @@ var GR_DATA2 = [
       {
         tag:"القاعدة الأساسية",
         title:"الفعل يتغير مع كل ضمير",
-        content:"في الألماني الفعل يغيّر نهايته حسب الضمير.\nمحتاج تحفظ النهاية مع كل ضمير.",
+        content:"الفعل في الألماني نهايته بتتغير حسب الضمير، زي ich lerne وdu lernst وer lernt، رغم إن المعنى واحد. عشان كده احفظ النهاية مع كل ضمير، مش شكل واحد للفعل.",
         rules:[
           {de:"ich koche",ar:"أنا أطبخ"},
           {de:"du kochst",ar:"أنت تطبخ"},
@@ -444,7 +444,7 @@ var GR_DATA2 = [
             ["wir","lesen"],["ihr","lest"],["sie/Sie","lesen"]
           ]
         },
-        note:"مع du و er: e تصبح ie\ndu liest ✔ — du lesst ✗"
+        note:"في فعل lesen، مع du وer حرف e بيبقى ie، فنقول du liest وer liest. خلي بالك، ما نقولش du lesst، الصح هو liest."
       },
       {
         tag:"sprechen — يتحدث",
@@ -456,7 +456,7 @@ var GR_DATA2 = [
             ["wir","sprechen"],["ihr","sprecht"],["sie/Sie","sprechen"]
           ]
         },
-        note:"مع du و er: e تصبح i\ndu sprichst ✔ — du sprechst ✗"
+        note:"في فعل sprechen، مع du وer حرف e بيبقى i، فنقول du sprichst وer spricht. خلي بالك، ما نقولش du sprechst، الصح هو sprichst."
       },
       {
         tag:"arbeiten — يعمل",
@@ -468,7 +468,7 @@ var GR_DATA2 = [
             ["wir","arbeiten"],["ihr","arbeitet"],["sie/Sie","arbeiten"]
           ]
         },
-        note:"لأن الفعل ينتهي بـ t — يُضاف e للنطق السهل\ndu arbeitest / er arbeitet"
+        note:"جذر arbeiten بينتهي بـ t، فبنزود e قبل النهاية عشان النطق ما يبقاش تقيل، فنقول du arbeitest وer arbeitet. حرف e هنا بيساعد في النطق بس."
       }
     ],
     quiz:[
@@ -491,7 +491,7 @@ var GR_DATA2 = [
       {
         tag:"القاعدة",
         title:"الفعل يأتي أولًا في السؤال",
-        content:"في سؤال نعم/لا:\nالفعل + الفاعل + باقي الجملة\n\nفي الجملة العادية:\nالفاعل + الفعل + باقي الجملة",
+        content:"سؤال نعم أو لا بيبدأ بالفعل، وبعده الفاعل، وبعدين باقي الجملة، زي Kommst du aus Ägypten؟ أما الجملة العادية فبتبدأ بالفاعل، وبعده الفعل، وبعدين الباقي، زي Du kommst aus Ägypten.",
         rules:[
           {de:"Wohnst du in Berlin?",ar:"هل تسكن في برلين؟"},
           {de:"Kommst du aus Ägypten?",ar:"هل أنت من مصر؟"},
@@ -538,7 +538,7 @@ var GR_DATA2 = [
       {
         tag:"القاعدة",
         title:"كل اسم في الألماني له جنس",
-        content:"الألماني عنده 3 أجناس للأسماء:\nمذكر → der\nمؤنث → die\nمحايد → das\nوالجمع دائمًا → die",
+        content:"كل اسم في الألماني له جنس بيحدد أداته: المذكر der، والمؤنث die، والمحايد das، والجمع دايمًا die. زي der Mann وdie Frau وdas Kind، وفي الجمع die Kinder. احفظ الأداة مع الاسم من الأول.",
         rules:[
           {de:"der Stift",ar:"القلم — مذكر"},
           {de:"die Tablette",ar:"الحبة / القرص — مؤنث"},
@@ -562,7 +562,7 @@ var GR_DATA2 = [
       {
         tag:"نصيحة مهمة",
         title:"احفظ الكلمة مع الـ Artikel",
-        content:"لا تحفظ: Buch فقط ❌\nاحفظ: das Buch ✔\n\nلا تحفظ: Stift فقط ❌\nاحفظ: der Stift ✔"
+        content:"ما تحفظش الاسم لوحده أبدًا، احفظه مع أداته: das Buch مش Buch بس، وder Stift مش Stift بس. كده هتفتكر جنس الكلمة على طول لما تستخدمها في جملة."
       }
     ],
     quiz:[
@@ -585,7 +585,7 @@ var GR_DATA2 = [
       {
         tag:"القاعدة",
         title:"الوحدات تأتي قبل العشرات",
-        content:"في الألماني الأرقام المركبة معكوسة!\nالوحدات أولًا + und + العشرات\n\nمثال: 45\nfünf (5) + und + vierzig (40)\n= fünfundvierzig",
+        content:"الأرقام المركبة معكوسة عندنا: بنقول الوحدات الأول، وبعدها und، وبعدين العشرات. مثال خمسة وأربعين: fünf وبعدها und وبعدها vierzig، فتبقى كلمة واحدة fünfundvierzig. يعني بنسمع الخمسة قبل الأربعين. ولاحظ إن واحد قبل und بتبقى ein، زي einundzwanzig.",
         rules:[
           {de:"21 = einundzwanzig",ar:"واحد وعشرون"},
           {de:"32 = zweiunddreißig",ar:"اثنان وثلاثون"},
@@ -681,7 +681,7 @@ var GR_DATA2 = [
       {
         tag:"تنبيه مهم",
         title:"sein و haben أفعال شاذة",
-        content:"لا يتبعان القواعد العادية للأفعال.\nلازم تحفظهم كما هم عن ظهر قلب!"
+        content:"فعلا sein وhaben شاذين، تصريفهم ما بيمشيش على القواعد العادية. عشان كده احفظهم زي ما هم عن ظهر قلب، زي ich bin وdu bist، وich habe وdu hast. دول هتستخدمهم كل يوم."
       }
     ],
     quiz:[

@@ -103,7 +103,7 @@ trUnit({
     { title: 'الساعة كام؟', sub: 'Saat kaç? · Saat kaçta?',
       sections: [
         { tag: 'القاعدة', title: 'السؤال عن الساعة',
-          content: 'Saat kaç? = الساعة كام دلوقتي؟ ← Saat üç. / Saat üç buçuk.\nSaat kaçta? = بيحصل الساعة كام؟ ← Saat üçte. / Saat üç buçukta.\n\nبعد الساعة: (الساعة + -ı) … geçiyor\nSaat beşi on geçiyor. = خمسة وعشرة.\nقبل الساعة: (الساعة + -a) … var\nSaat beşe on var. = خمسة إلا عشرة.\nربع = çeyrek: Saat ikiyi çeyrek geçiyor = اتنين وربع.',
+          content: 'خلي بالك: Saat kaç? يعني الساعة كام دلوقتي، وإجابتها Saat üç تلاتة، أو Saat üç buçuk تلاتة ونص. أما Saat kaçta? فمعناها الحاجة بتحصل الساعة كام، وإجابتها Saat üçte أو Saat üç buçukta. وبعد الساعة بدقايق، حط لاحقة المفعول على الرقم وبعدين الدقايق وgeçiyor، زي Saat beşi on geçiyor يعني خمسة وعشرة. وقبل الساعة، حط لاحقة الاتجاه وvar، زي Saat beşe on var يعني خمسة إلا عشرة. والربع اسمه çeyrek، زي Saat ikiyi çeyrek geçiyor يعني اتنين وربع.',
           table: { headers: ['الوقت', 'Saat kaç?', 'Saat kaçta?'], rows: [['3:00', 'Saat üç.', 'Saat üçte.'], ['3:30', 'Saat üç buçuk.', 'Saat üç buçukta.'], ['3:15', 'Üçü çeyrek geçiyor.', 'Üçü çeyrek geçe.'], ['2:45', 'Üçe çeyrek var.', 'Üçe çeyrek kala.']] } },
       ],
       quiz: [
@@ -114,7 +114,7 @@ trUnit({
     { title: 'الماضي -dı', sub: 'Dün ne yaptın?',
       sections: [
         { tag: 'القاعدة', title: 'شيل -mek وزوّد -dı',
-          content: '-dı / -di / -du / -dü (حسب التوافق)، وبعد ç f h k p s ş t بتبقى -tı / -ti / -tu / -tü.\nنهايات الشخص هنا قصيرة: -m، -n، —، -k، -nız، -lar.\ngitmek ← gittim = رحت\nyapmak ← yaptım = عملت\nالنفي: -me- / -ma-: gitmedim = مارحتش.\nالسؤال: gittin mi? = رحت؟',
+          content: 'الماضي البسيط بلاحقة dı أو di أو du أو dü حسب التوافق، وبعد الحروف القاسية ç وf وh وk وp وs وş وt بتبقى tı أو ti أو tu أو tü. نهايات الشخص قصيرة: m لأنا، وn لإنت، ومفيش نهاية مع هو أو هي، وk لإحنا، وnız أو niz أو nuz أو nüz لإنتوا، وlar أو ler لهم. مثال: gitmek بتبقى gittim يعني رحت، وyapmak بتبقى yaptım يعني عملت. النفي بـ ma أو me قبل اللاحقة، زي gitmedim يعني مارحتش. والسؤال بأداة منفصلة، زي gittin mi? يعني رحت؟',
           table: { headers: ['', 'gitmek', 'yapmak', 'okumak'], rows: [['ben', 'gittim', 'yaptım', 'okudum'], ['sen', 'gittin', 'yaptın', 'okudun'], ['o', 'gitti', 'yaptı', 'okudu'], ['biz', 'gittik', 'yaptık', 'okuduk'], ['siz', 'gittiniz', 'yaptınız', 'okudunuz'], ['onlar', 'gittiler', 'yaptılar', 'okudular']] },
           rules: [ { de: 'Dün sinemaya gittim.', ar: 'امبارح رحت السينما.' }, { de: 'Kahvaltı yaptın mı?', ar: 'فطرت؟' } ] },
       ],
@@ -126,9 +126,9 @@ trUnit({
     { title: 'قبل وبعد، والمفعول -ı', sub: 'yemekten önce · elmayı aldım',
       sections: [
         { tag: 'القاعدة', title: '-den önce / -den sonra',
-          content: 'قبل = (اسم + -den) önce: dersten önce = قبل الدرس\nبعد = (اسم + -den) sonra: kahvaltıdan sonra = بعد الفطار\nKahvaltıdan sonra işe gidiyorum. = بعد الفطار بروح الشغل.' },
+          content: 'كلمة önce معناها قبل، وكلمة sonra معناها بعد، بس الترتيب في التركي عكس العربي لأن الاسم بييجي الأول وبعده önce أو sonra. والاسم بياخد لاحقة dan أو den أو tan أو ten حسب التوافق وحرفه الأخير. مثال: dersten önce يعني قبل الدرس، وkahvaltıdan sonra يعني بعد الفطار. وفي جملة كاملة: Kahvaltıdan sonra işe gidiyorum يعني بعد الفطار بروح الشغل. فافتكر: الحاجة الأول بلاحقتها، وبعدين كلمة قبل أو بعد.' },
         { tag: 'المفعول', title: 'لاحقة -ı / -i / -u / -ü (حاجة معيّنة)',
-          content: 'لما المفعول حاجة معروفة ومحددة بنزوّد -ı (وبعد حرف متحرك -yı):\nBir elma aldım. = اشتريت تفاحة (أي تفاحة).\nElmayı aldım. = اشتريت التفاحة (المعروفة).\nBu kitabı okudum. = قريت الكتاب ده.\nSeni seviyorum. = بحبك.' },
+          content: 'لما المفعول يكون حاجة معروفة ومحددة بالذات، بنزوّد عليه لاحقة المفعول ı أو i أو u أو ü حسب التوافق، ولو الاسم آخره متحرك بنحط y قبلها فتبقى yı أو yi أو yu أو yü. قارن: Bir elma aldım يعني اشتريت تفاحة، أي تفاحة وخلاص. أما Elmayı aldım فمعناها اشتريت التفاحة المعروفة اللي عارفينها. ونفس الفكرة في Bu kitabı okudum يعني قريت الكتاب ده، ولاحظ إن p اتقلبت b. والضماير بتاخد اللاحقة دي، زي Seni seviyorum يعني بحبك.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«بعد الدرس»', opts: ['dersten sonra', 'derse sonra', 'derste sonra', 'ders sonra'], ans: 0, explain: '-den sonra' },

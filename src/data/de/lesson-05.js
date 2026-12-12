@@ -175,7 +175,7 @@ var GR_DATA5 = [
     title:"Uhrzeit — الوقت والساعة",
     sections:[
       {tag:"القاعدة",title:"طريقتين لقول الوقت",
-       content:"في الألماني فيه طريقتين:\n① inoffiziell (غير رسمي) — للحياة اليومية\n② offiziell (رسمي) — للمواعيد والجداول",
+       content:"فيه طريقتين لقول الوقت: inoffiziell غير رسمية للحياة اليومية مع الناس، زي halb acht. وoffiziell رسمية للمواعيد والجداول، زي sieben Uhr dreißig. المعنى واحد، والموقف هو اللي بيحدد الطريقة.",
        table:{headers:["الوقت","inoffiziell","offiziell"],rows:[
          ["14:45","Es ist Viertel vor drei.","Es ist vierzehn Uhr fünfundvierzig."],
          ["13:30","Es ist halb zwei.","Es ist dreizehn Uhr dreißig."],
@@ -211,7 +211,7 @@ var GR_DATA5 = [
     title:"Termine — المواعيد والاتفاقات",
     sections:[
       {tag:"القاعدة",title:"طلب موعد بأدب",
-       content:"في الألماني فيه درجات أدب مختلفة:\nغير مؤدب: Ich will einen Termin!\nمؤدب: Kann ich bitte einen Termin haben?\nمؤدب جداً: Ich hätte gern einen Termin.",
+       content:"درجة الأدب بتفرق لما تطلب موعد. Ich will einen Termin بتتسمع كأنها أمر ومش مؤدبة. الأحسن Kann ich bitte einen Termin haben؟ ولو عايز أدب أكتر، خصوصًا في الشغل أو عند الدكتور، قول Ich hätte gern einen Termin. كل ما الكلام بقى ألطف، الانطباع بقى أحسن.",
        rules:[
          {de:"Ich hätte gern einen Termin.",ar:"عايز ميعاد لو سمحت. (مؤدب جداً)"},
          {de:"Haben Sie am Montag einen Termin frei?",ar:"عندك ميعاد فاضي يوم الاتنين؟"},
@@ -238,7 +238,7 @@ var GR_DATA5 = [
     title:"Possessivartikel — ضمائر الملكية",
     sections:[
       {tag:"القاعدة",title:"mein/meine — بتاعي",
-       content:"ضمائر الملكية بتتغير حسب:\n① الضمير (ich/du/er...)\n② جنس الاسم (der/das/die)\n③ الحالة (Nominativ/Akkusativ)",
+       content:"ضمائر الملكية زي mein بتتغير حسب تلات حاجات: الضمير نفسه، ich أو du أو er، وجنس الاسم اللي بعدها، والحالة، Nominativ ولا Akkusativ. مثال: mein Vater وmeine Mutter، لأن الأب مذكر والأم مؤنث.",
        table:{headers:["الضمير","der (مذكر)","das (محايد)","die (مؤنث/جمع)"],rows:[
          ["ich","mein","mein","meine"],
          ["du","dein","dein","deine"],
@@ -253,7 +253,7 @@ var GR_DATA5 = [
          ["Nominativ","mein Sohn","mein Kind","meine Tochter"],
          ["Akkusativ","meinen Sohn","mein Kind","meine Tochter"]
        ]},
-       note:"بس المذكر بيتغير في Akkusativ:\nmein → meinen\nنفس قاعدة ein/kein اللي اتعلمناها قبل كده!"}
+       note:"في Akkusativ المذكر بس اللي بيتغير، فـ mein بتبقى meinen، زي Ich sehe meinen Vater. دي نفس قاعدة ein وkein اللي اتعلمناها قبل كده، يعني مفيش قاعدة جديدة، هي نفس الفكرة بتتكرر."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"Das ist ___ Bruder. (بتاعي، مذكر، Nominativ)",opts:["mein","meine","meinen","meiner"],ans:0,explain:"مذكر Nominativ → mein: Das ist mein Bruder."},
@@ -280,7 +280,7 @@ var GR_DATA5 = [
          ["sie/Sie","können","müssen","wollen"]
        ]}},
       {tag:"ترتيب الجملة",title:"Modalverben في Satzklammer",
-       content:"الفعل المساعد (Modalverb) بييجي في الموضع 2\nوالفعل الأساسي (Infinitiv) بييجي في آخر الجملة",
+       content:"الفعل المساعد Modalverb بييجي في الموضع التاني، والفعل الأساسي بيروح آخر الجملة بصيغته الأصلية Infinitiv من غير تصريف. مثال: Ich kann gut Deutsch sprechen. كأن الفعلين عاملين قوس حوالين الجملة.",
        rules:[
          {de:"Wir können nicht ins Kino gehen.",ar:"إحنا مش نقدر نروح السينما."},
          {de:"Wollen wir zum Yoga gehen?",ar:"عايزين نروح اليوجا؟"},

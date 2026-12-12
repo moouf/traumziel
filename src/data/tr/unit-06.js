@@ -89,7 +89,7 @@ trUnit({
     { title: 'بالأتوبيس · مع صاحبي: ile / -le', sub: 'otobüsle · arkadaşımla',
       sections: [
         { tag: 'القاعدة', title: 'ile = بـ / مع',
-          content: 'ile بتتكتب منفصلة أو بتلزق في الكلمة كـ -le / -la (وبعد حرف متحرك -yle / -yla):\notobüs ile = otobüsle = بالأتوبيس\ntren ile = trenle = بالقطر\ntaksi ile = taksiyle = بالتاكسي\narkadaşım ile = arkadaşımla = مع صاحبي\nNe ile? / Neyle? = بإيه؟' },
+          content: 'كلمة ile معناها بـ أو مع، وممكن تتكتب منفصلة بعد الاسم أو تلزق فيه على صورة la أو le حسب التوافق، ولو الاسم آخره متحرك بنحط y قبلها فتبقى yla أو yle. مثال: otobüs ile هي otobüsle يعني بالأتوبيس، وtren ile هي trenle يعني بالقطر، وtaksi ile هي taksiyle يعني بالتاكسي. ومع الأشخاص معناها مع، زي arkadaşım ile أو arkadaşımla يعني مع صاحبي. والسؤال عن الوسيلة Ne ile? أو Neyle? يعني بإيه؟' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«بالطيارة»', opts: ['uçakla', 'uçakle', 'uçağa', 'uçakta'], ans: 0, explain: 'a ← -la' },
@@ -99,7 +99,7 @@ trUnit({
     { title: 'اللي في …: -ki / -deki', sub: 'masadaki kitap · bugünkü hava',
       sections: [
         { tag: 'القاعدة', title: '-deki = اللي في',
-          content: 'المكان + -de/-da + -ki ← صفة قبل الاسم:\nmasadaki kitap = الكتاب اللي على الترابيزة\nİstanbul’daki otel = الفندق اللي في إسطنبول\nodadaki öğrenciler = الطلبة اللي في الأوضة\n\nومع الوقت: bugünkü hava = جو النهارده، yarınki sınav = امتحان بكره، dünkü ders = درس امبارح.\nمعلومة: -ki دايماً بالـ i ومش بتتغير.' },
+          content: 'لاحقة ki بتحوّل المكان أو الوقت لصفة، ومعناها اللي في أو اللي على. مع الأماكن بنحط لاحقة المكان الأول وبعدها ki، زي masadaki kitap يعني الكتاب اللي على الترابيزة، وİstanbul\'daki otel يعني الفندق اللي في إسطنبول، وodadaki öğrenciler يعني الطلبة اللي في الأوضة. ومع الوقت بنلزقها عليها، زي bugünkü hava يعني جو النهارده، وyarınki sınav يعني امتحان بكره، وdünkü ders يعني درس امبارح. وki غالباً ثابتة بحرف i، لكن bugünkü وdünkü استثناء بحرف ü.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«العربية اللي في الشارع»', opts: ['sokaktaki araba', 'sokakta araba', 'sokağın araba', 'sokakki araba'], ans: 0, explain: 'sokak + ta + ki' },
@@ -109,7 +109,7 @@ trUnit({
     { title: 'الأعداد الترتيبية -inci', sub: 'birinci · ikinci · üçüncü',
       sections: [
         { tag: 'القاعدة', title: 'الأول، التاني، التالت …',
-          content: 'الرقم + -(ı)ncı / -(i)nci / -(u)ncu / -(ü)ncü:\nbir ← birinci، iki ← ikinci، üç ← üçüncü، dört ← dördüncü (t ← d)، beş ← beşinci، altı ← altıncı، yedi ← yedinci، on ← onuncu.\nبالأرقام بنكتب نقطة: 1. = birinci، 3. kat = üçüncü kat.\nKaçıncı? = الكام؟ (Kaçıncı kattasınız? = إنتوا في الدور الكام؟)' },
+          content: 'الأعداد الترتيبية يعني الأول والتاني والتالت، وبنعملها بزيادة ıncı أو inci أو uncu أو üncü حسب التوافق، وبعد متحرك بنزوّد ncı أو nci. مثال: bir بتبقى birinci يعني الأول، وiki بتبقى ikinci التاني، وüç بتبقى üçüncü التالت، وdört بتبقى dördüncü الرابع ولاحظ إن t اتقلبت d، وبعدين beşinci وaltıncı وyedinci وonuncu العاشر. وبالأرقام بنحط نقطة بعد الرقم. والسؤال Kaçıncı? يعني الكام؟ زي Kaçıncı kattasınız? يعني إنتوا في الدور الكام؟' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«الدور التالت»', opts: ['üçüncü kat', 'üç kat', 'üçinci kat', 'üçte kat'], ans: 0, explain: 'üç + üncü' },

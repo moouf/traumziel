@@ -223,21 +223,21 @@ var GR_DATA8 = [
     title:"Imperativ — الأمر بالألماني",
     sections:[
       {tag:"القاعدة",title:"Imperativ mit du",
-       content:"لما نحول فعل من du للأمر، بنشيل \"du\" وبنشيل الـ -st من آخر الفعل",
+       content:"لأمر du بنشيل كلمة du وبنشيل نهاية st من الفعل: du kommst بتبقى Komm، وdu lernst بتبقى Lern. ولو الفعل فيه تغيير صوتي زي sprechen، بنقول Sprich.",
        table:{headers:["الفعل مع du","الأمر (Imperativ)"],rows:[
          ["du machst","Mach Sport!"],
          ["du stehst auf","Steh auf!"],
          ["du läufst","Lauf!"],
          ["du bist (شاذ!)","Sei aktiv!"]
        ]},
-       note:"⚠️ du bist شاذة: الأمر منها Sei! مش Bist!"},
+       note:"sein شاذة في الأمر: du bist أمرها Sei، مش Bist، زي Sei bitte pünktlich. احفظها زي ما هي."},
       {tag:"القاعدة",title:"Imperativ mit ihr و Sie",
        table:{headers:["المجموعة (ihr)","الرسمي (Sie)"],rows:[
          ["ihr macht → Macht weiter!","Sie machen → Machen Sie Sport!"],
          ["ihr steht auf → Steht auf!","Sie stehen auf → Stehen Sie auf!"],
          ["ihr seid → Seid aktiv!","Sie sind → Seien Sie ruhig!"]
        ]},
-       note:"مع ihr: بنشيل \"ihr\" بس وبنسيب الفعل زي هو.\nمع Sie: الفعل + Sie (زي السؤال بس من غير علامة استفهام)"},
+       note:"مع ihr بنشيل ihr بس وبنسيب الفعل زي ما هو، زي Kommt. ومع Sie الرسمية بنقول الفعل الأول وبعده Sie، زي Kommen Sie. الشكل شبه السؤال، بس من غير علامة استفهام، والمعنى طلب أو تعليمة."},
       {tag:"ترتيب الجملة",title:"Imperativsätze — ترتيب جملة الأمر",
        rules:[
          {de:"Geh früh ins Bett!",ar:"روح نام بدري!"},
@@ -245,7 +245,7 @@ var GR_DATA8 = [
          {de:"Steht auf!",ar:"قوموا!"},
          {de:"Trinken Sie viel Wasser!",ar:"اشرب مية كتير!"}
        ],
-       note:"الفعل دايماً في المكان الأول (Position 1) في جملة الأمر"}
+       note:"في جملة الأمر الفعل دايمًا في المكان الأول، Position eins، زي Komm bitte her. بنبدأ بيه على طول عشان الطلب يبقى واضح."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"حول 'du machst Sport' لأمر",opts:["Mach Sport!","Machst Sport!","Machen Sport!","Macht Sport!"],ans:0,explain:"du machst → نشيل du والـ -st → Mach Sport!"},
@@ -266,7 +266,7 @@ var GR_DATA8 = [
          {de:"Sie dürfen nicht baden. Baden ist verboten.",ar:"مسموحلكش تستحمى. الاستحمام ممنوع."},
          {de:"Sie dürfen duschen. Duschen ist erlaubt.",ar:"مسموحلك تاخد دش. الدش مسموح."}
        ],
-       note:"müssen = لازم (واجب) / dürfen nicht = ممنوع / dürfen = مسموح"},
+       note:"müssen يعني لازم، فيه واجب أو ضرورة. وdürfen nicht يعني ممنوع خالص. وdürfen لوحدها يعني مسموح، عندك إذن. الفرق هو كلمة nicht، فخلي بالك."},
       {tag:"تصريف dürfen",title:"تصريف الفعل dürfen",
        table:{headers:["الضمير","dürfen"],rows:[
          ["ich","darf"],
@@ -285,7 +285,7 @@ var GR_DATA8 = [
          ["ihr","sollt"],
          ["sie/Sie","sollen"]
        ]},
-       note:"sollen بنستخدمه لما حد تاني (زي الدكتور) بيقولنا نعمل حاجة:\nDie Ärztin sagt: \"Wechseln Sie den Verband!\"\nFrau Pohn erzählt: \"Ich soll den Verband wechseln.\""}
+       note:"sollen بنستخدمه لما حد تاني، زي الدكتور، بيقولنا نعمل حاجة، يعني التعليمات جاية من بره مش من رغبتنا. مثال: Die Ärztin sagt: Wechseln Sie den Verband! وبعدين Frau Pohn erzählt: Ich soll den Verband wechseln. يعني هي بتحكي إنها المفروض تغير الرباط بناء على كلام الدكتورة."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"Ich habe Fieber, ich ___ im Bett bleiben.",opts:["darf","dürfen","muss","sollt"],ans:2,explain:"واجب / لازم → müssen: ich muss"},

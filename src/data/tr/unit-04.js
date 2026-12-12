@@ -75,7 +75,7 @@ trUnit({
     { title: 'فين؟ — yanında · karşısında', sub: 'bankanın yanında',
       sections: [
         { tag: 'القاعدة', title: 'تركيبة المكان',
-          content: 'المكان المرجعي + -(n)ın / -(n)in ثم الكلمة + -(s)ında:\nbanka ← bankanın yanında = جنب البنك\npark ← parkın karşısında = قدام البارك\nmasa ← masanın üstünde / altında = على / تحت الترابيزة\nX ile Y arasında = بين X و Y.',
+          content: 'عشان توصف مكان حاجة بالنسبة لحاجة تانية، التركيبة من جزئين: المكان المرجعي بياخد لاحقة nın أو nin أو nun أو nün، وكلمة المكان بتاخد نهاية ملكية وبعدها لاحقة المكان. مثال: bankanın yanında يعني جنب البنك، وparkın karşısında يعني قدام البارك، وmasanın üstünde يعني على الترابيزة، وmasanın altında يعني تحت الترابيزة. ولو الحاجة بين حاجتين بنقول arasında، زي ev ile okul arasında يعني بين البيت والمدرسة. الترتيب دايماً المرجع الأول وبعده كلمة المكان.',
           table: { headers: ['الكلمة', 'المعنى'], rows: [['yanında', 'جنب'], ['karşısında', 'قدام (في الناحية التانية)'], ['önünde', 'قدام'], ['arkasında', 'ورا'], ['içinde', 'جوه'], ['üstünde', 'فوق'], ['altında', 'تحت'], ['arasında', 'بين']] } },
       ],
       quiz: [
@@ -86,9 +86,9 @@ trUnit({
     { title: 'وصف الطريق: الأمر و «لحد»', sub: 'düz gidin · ışıklara kadar',
       sections: [
         { tag: 'القاعدة', title: 'الأمر',
-          content: 'للشخص اللي بتكلمه بدون رسميات: شيل -mek بس: git! = روح، dön! = لف، gel! = تعالى.\nبأدب (حضرتك / إنتوا): زوّد -(y)in / -(y)ın: gidin، dönün، gelin، bekleyin.\nالنفي: gitme! / gitmeyin.\nيلا نعمل: -(y)elim: gidelim = يلا نروح.' },
+          content: 'الأمر بيختلف حسب بتكلم مين. لو شخص واحد بدون رسميات، استخدم جذر الفعل لوحده بعد شيل mek أو mak، زي git يعني روح، وdön يعني لف، وgel يعني تعالى. ولو بأدب مع حضرتك أو مجموعة، زوّد ın أو in أو un أو ün، ولو الجذر آخره متحرك حط y قبلها، زي gidin وdönün وgelin وbekleyin يعني استنوا. النفي بـ ma أو me، زي gitme يعني ما تروحش، وgitmeyin بصيغة الأدب. ويلا نعمل كذا بنزوّد elim أو alım، زي gidelim يعني يلا نروح.' },
         { tag: 'من … لحد', title: '-den … -e kadar',
-          content: 'Evden okula kadar yürüyorum. = بمشي من البيت لحد المدرسة.\nSaat dokuzdan beşe kadar çalışıyorum. = بشتغل من 9 لحد 5.\nPazartesiden cumaya kadar = من الاتنين للجمعة.' },
+          content: 'عشان تقول من مكان لحد مكان، التركيبة ثابتة: البداية بتاخد لاحقة dan أو den، والنهاية بتاخد لاحقة a أو e وبعدها كلمة kadar ومعناها لحد. مثال: Evden okula kadar yürüyorum يعني بمشي من البيت لحد المدرسة. وبتشتغل مع الوقت كمان، زي Saat dokuzdan beşe kadar çalışıyorum يعني بشتغل من تسعة لحد خمسة. ومع الأيام، زي Pazartesiden cumaya kadar يعني من الاتنين للجمعة.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«لف يمين» (بأدب)', opts: ['Sağa dönün.', 'Sağa dön.', 'Sağda dönün.', 'Sağa dönüyor.'], ans: 0, explain: 'dön + ün' },
@@ -98,7 +98,7 @@ trUnit({
     { title: 'المستقبل -ecek', sub: 'Yarın ne yapacaksın?',
       sections: [
         { tag: 'القاعدة', title: '-ecek / -acak = هـ',
-          content: 'شيل -mek وزوّد -(y)ecek / -(y)acak وبعدها نهاية الشخص:\ngitmek ← gideceğim = هروح (t ← d)\nyapmak ← yapacağım = هعمل\nk ← ğ قبل حرف متحرك: gideceğim، yapacağız.\nالنفي: gitmeyeceğim = مش هروح.\nالسؤال: gelecek misin? = هتيجي؟',
+          content: 'المستقبل من جذر الفعل وبنزوّد ecek أو acak حسب التوافق، ولو الجذر آخره متحرك بنحط y قبلها فتبقى yecek أو yacak، وبعدين نهاية الشخص. مثال: gitmek بتبقى gideceğim يعني هروح، ولاحظ إن t اتقلبت d. وyapmak بتبقى yapacağım يعني هعمل. وحرف k في آخر اللاحقة بيبقى ğ لما ييجي بعده متحرك من نهاية الشخص، زي gideceğim وyapacağız يعني هنعمل. النفي بـ me أو ma قبل اللاحقة، زي gitmeyeceğim يعني مش هروح. والسؤال زي gelecek misin? يعني هتيجي؟',
           table: { headers: ['', 'gitmek', 'yapmak'], rows: [['ben', 'gideceğim', 'yapacağım'], ['sen', 'gideceksin', 'yapacaksın'], ['o', 'gidecek', 'yapacak'], ['biz', 'gideceğiz', 'yapacağız'], ['siz', 'gideceksiniz', 'yapacaksınız'], ['onlar', 'gidecekler', 'yapacaklar']] } },
       ],
       quiz: [

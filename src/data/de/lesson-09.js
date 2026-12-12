@@ -209,14 +209,14 @@ var GR_DATA9 = [
     title:"sein + Adjektiv — وصف الشقة",
     sections:[
       {tag:"القاعدة",title:"sein + صفة لوصف حاجة",
-       content:"بنستخدم sein + صفة عشان نوصف الشقة أو أي حاجة، وممكن نضيف كلمات زي nicht / sehr / zu قبل الصفة عشان نغير الدرجة",
+       content:"بنستخدم sein وبعدها صفة عشان نوصف الشقة أو أي حاجة، زي Die Wohnung ist groß. وممكن نزود قبل الصفة nicht للنفي، أو sehr بمعنى جدًا، أو zu بمعنى أكتر من اللازم، عشان نغير الدرجة من غير ما نغير الصفة نفسها.",
        rules:[
          {de:"Die Wohnung ist teuer.",ar:"الشقة غالية."},
          {de:"Die Wohnung ist nicht billig.",ar:"الشقة مش رخيصة."},
          {de:"Die Wohnung ist sehr teuer.",ar:"الشقة غالية جداً."},
          {de:"Die Wohnung ist zu teuer.",ar:"الشقة غالية أوي (زيادة عن اللزوم)."}
        ],
-       note:"sehr teuer = غالية جداً (وصف عادي) / zu teuer = غالية أكتر من اللازم (فيها مشكلة)"}
+       note:"sehr teuer يعني غالية جدًا، وده وصف عادي للدرجة. أما zu teuer فمعناها غالية أكتر من اللازم، يعني السعر بقى مشكلة ومش مناسب. كلمة zu دايمًا فيها إحساس إن الحاجة زادت عن حدها."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"الشقة غالية أوي بشكل مبالغ فيه — إزاي نقولها؟",opts:["Die Wohnung ist sehr teuer.","Die Wohnung ist zu teuer.","Die Wohnung ist nicht teuer.","Die Wohnung ist billig."],ans:1,explain:"zu teuer = غالية أكتر من اللازم، فيها مشكلة"},
@@ -236,20 +236,20 @@ var GR_DATA9 = [
          ["Wohin stellen wir die Küchensachen?","In die Küche."],
          ["Wohin stellen wir die Bücher?","In die Regale."]
        ]},
-       note:"Wohin? = رايح فين؟ (في اتجاه/حركة) → in + Akkusativ"},
+       note:"Wohin يعني رايح فين، وفيها اتجاه وحركة من مكان لمكان، فحرف in بياخد Akkusativ. مثال: Ich gehe in den Park. الحركة هي العلامة."},
       {tag:"القاعدة",title:"Wo? → in + Dativ",
        table:{headers:["السؤال","المثال"],rows:[
          ["Wo steht der Schrank?","Im Flur. (in + dem)"],
          ["Wo ist die Waschmaschine?","Im Bad. (in + dem)"],
          ["Wo sind die Bücher?","In den Regalen."]
        ]},
-       note:"Wo? = فين؟ (مكان ثابت) → in + Dativ"},
+       note:"Wo يعني فين، لمكان ثابت، فحرف in بياخد Dativ. مثال: Ich bin im Park. الثبات هو العلامة."},
       {tag:"الأشكال المختصرة",title:"Kurzformen",
        table:{headers:["الأصل","المختصر"],rows:[
          ["in + dem","im"],
          ["in + das","ins"]
        ]},
-       note:"نفس القاعدة بتتطبق كمان مع: an, auf, hinter, neben, über, unter, vor, zwischen"}
+       note:"نفس القاعدة مع حروف تانية: an وauf وhinter وneben وüber وunter وvor وzwischen. كلها بتاخد Akkusativ مع الحركة والاتجاه، وDativ مع المكان الثابت. اسأل نفسك: فيه حركة ولا ثبات؟"}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"Wohin stellen wir den Stuhl? — In ___ Flur.",opts:["der","den","dem","die"],ans:1,explain:"Wohin + Akkusativ، مذكر → den: In den Flur."},
@@ -265,14 +265,14 @@ var GR_DATA9 = [
     title:"Wo genau? — حروف جر المكان (an/auf/hinter/in/neben/über/unter/vor/zwischen)",
     sections:[
       {tag:"القاعدة",title:"حروف جر تحديد المكان + Dativ",
-       content:"كل الحروف دي بتجاوب على سؤال 'Wo?' (فين بالظبط؟) وبتاخد Dativ لما تكون بتوصف مكان ثابت",
+       content:"الحروف دي بتجاوب على سؤال Wo، يعني فين بالظبط، وبتوصف مكان الحاجة بدقة. ولما المكان يكون ثابت، الحاجة موجودة هناك ومش بتتحرك، الحروف دي بتاخد Dativ. افتكر: مكان ثابت يعني Dativ.",
        rules:[
          {de:"Wo ist das Bild? — Über dem Fernseher.",ar:"فين اللوحة؟ — فوق التلفزيون."},
          {de:"Der Schlüssel ist hinter dem Schrank.",ar:"المفتاح ورا الدولاب."},
          {de:"Die Katze ist unter dem Tisch.",ar:"القطة تحت الترابيزة."},
          {de:"Der Schlüssel ist zwischen den Büchern.",ar:"المفتاح بين الكتب."}
        ],
-       note:"an=على/جمب / auf=فوق (ملاصق) / hinter=ورا / in=جوه / neben=جمب / über=فوق (معلق) / unter=تحت / vor=قدام / zwischen=بين"}
+       note:"راجع معاني حروف المكان: an على سطح عمودي أو جمب، وauf فوق وملاصق للسطح، وhinter ورا، وin جوه، وneben جمب، وüber فوق بس معلق ومش لامس، وunter تحت، وvor قدام، وzwischen بين حاجتين. مثال: Das Buch liegt auf dem Tisch."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"اللوحة فوق التلفزيون (معلقة) — أنهي حرف جر؟",opts:["auf","über","unter","an"],ans:1,explain:"über = فوق حاجة من غير ما تلمسها (معلقة)"},

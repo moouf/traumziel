@@ -485,7 +485,7 @@ var GR_DATA = [
       {
         tag: "القاعدة الأساسية",
         title: "ترتيب الجملة في الألماني",
-        content: "في السؤال: أداة السؤال + الفعل + الضمير\nفي الإجابة: الضمير + الفعل + باقي الجملة",
+        content: "في السؤال بنبدأ بأداة السؤال، وبعدها الفعل، وبعدها الضمير، زي Wo wohnst du؟ وفي الإجابة بنبدأ بالضمير، وبعده الفعل، وبعدين باقي الجملة، زي Ich wohne in Kairo.",
         rules: [
           { de: "Wie heißt du?",    ar: "ما اسمك؟" },
           { de: "Ich heiße Jan.",   ar: "أنا اسمي يان." },
@@ -510,7 +510,7 @@ var GR_DATA = [
       {
         tag: "حروف الجر",
         title: "in vs. aus",
-        note: "مع الأماكن التي تسكن فيها ← in\nمع بلد أو مدينة أصلك ← aus",
+        note: "المكان اللي ساكن فيه بنستخدم معاه in، زي Ich wohne in Berlin. أما أصلك، بلدك أو مدينتك، فبنستخدم معاه aus، زي Ich komme aus Ägypten.",
         rules: [
           { de: "Ich wohne in Berlin.",       ar: "أنا أسكن في برلين." },
           { de: "Ich komme aus Ägypten.",     ar: "أنا من مصر." },
@@ -529,7 +529,7 @@ var GR_DATA = [
             ["kommen", "komme",  "kommst"]
           ]
         },
-        note: "مع du ← الفعل ينتهي بـ st\nمع ich ← نحذف n من آخر الفعل"
+        note: "مع du الفعل بينتهي بـ st، زي du lernst. ومع ich بنحذف n من آخر الفعل، فـ lernen تبقى ich lerne. النهاية بتدل على الضمير."
       }
     ],
     quiz: [

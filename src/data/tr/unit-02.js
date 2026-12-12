@@ -98,7 +98,7 @@ trUnit({
     { title: 'الضماير ونهايات «أنا …»', sub: 'ben öğrenciyim · biz Mısırlıyız',
       sections: [
         { tag: 'القاعدة', title: 'الضماير الشخصية',
-          content: 'ben = أنا، sen = إنت، o = هو/هي، biz = إحنا، siz = إنتوا/حضرتك، onlar = هم.\n\nفي التركي «أنا طالب» = Ben öğrenciyim. يعني بنحط نهاية على الكلمة بدل فعل «يكون».\nوالضمير نفسه ممكن يتشال لأن النهاية بتقول مين: Öğrenciyim = أنا طالب.' },
+          content: 'الضماير هي ben يعني أنا، وsen يعني إنت، وo يعني هو أو هي لأن التركي مفيهوش مذكر ومؤنث، وbiz يعني إحنا، وsiz يعني إنتوا أو حضرتك، وonlar يعني هم. الفكرة المهمة إن مفيش فعل يكون في المضارع، وبداله بنحط نهاية على الكلمة بتدل على الشخص، فبنقول Ben öğrenciyim يعني أنا طالب. والضمير ممكن يتشال لأن النهاية بتقول مين المقصود، فكلمة Öğrenciyim لوحدها معناها أنا طالب. ولو بتكلم اللي قدامك قول Sen öğrencisin يعني إنت طالب.' },
         { tag: 'الجدول', title: 'نهايات الشخص (بتمشي مع التوافق الصوتي)',
           table: { headers: ['الضمير', 'öğrenci', 'Türk', 'mutlu'], rows: [
             ['ben', 'öğrenciyim', 'Türküm', 'mutluyum'], ['sen', 'öğrencisin', 'Türksün', 'mutlusun'], ['o', 'öğrenci', 'Türk', 'mutlu'],
@@ -113,10 +113,10 @@ trUnit({
     { title: 'الملكية: annem · evim', sub: 'أمي · بيتي · بيتنا',
       sections: [
         { tag: 'القاعدة', title: 'نهايات الملكية',
-          content: 'عشان تقول «بتاعي / بتاعك …» بنحط نهاية على الاسم:\nbenim ← -(I)m · senin ← -(I)n · onun ← -(s)I · bizim ← -(I)mIz · sizin ← -(I)nIz · onların ← -lArI\n\nبعد حرف متحرك: anne ← annem، annen، annesi.\nبعد حرف ساكن: ev ← evim، evin، evi.\n\nk في الآخر بتبقى ğ قبل حرف متحرك: çocuk ← çocuğum، sokak ← sokağımız.',
+          content: 'لتقول بتاعي وبتاعك، بنحط نهاية ملكية على الاسم حسب التوافق. مع benim النهاية m، ومع senin النهاية n، ومع onun النهاية sı أو si أو su أو sü، ومع bizim النهاية mız أو miz أو muz أو müz، ومع sizin النهاية nız أو niz أو nuz أو nüz، ومع onların النهاية ları أو leri. بعد متحرك بنلزقها على طول، زي anne بتبقى annem وannen وannesi. وبعد ساكن بنحط متحرك قبلها، زي ev بتبقى evim وevin وevi. ولو آخره k بتتقلب ğ، زي çocuk بتبقى çocuğum وsokak بتبقى sokağımız.',
           table: { headers: ['', 'anne', 'ev', 'oda'], rows: [['benim', 'annem', 'evim', 'odam'], ['senin', 'annen', 'evin', 'odan'], ['onun', 'annesi', 'evi', 'odası'], ['bizim', 'annemiz', 'evimiz', 'odamız'], ['sizin', 'anneniz', 'eviniz', 'odanız']] } },
         { tag: 'المِلك', title: 'var / yok مع الملكية',
-          content: 'عندي = (benim) … -(I)m var.\nİki kardeşim var. = عندي اتنين إخوات.\nArabam yok. = معنديش عربية.\nKaç kardeşin var? = عندك كام أخ؟' },
+          content: 'عشان تقول عندي حاجة، بنستخدم نهاية الملكية مع كلمة var، يعني الحاجة بتاعتي وموجودة فعلاً. مثال: İki kardeşim var يعني عندي اتنين إخوات. والنفي بيكون بكلمة yok، زي Arabam yok يعني معنديش عربية. ولو بتسأل عن العدد قول Kaç kardeşin var? يعني عندك كام أخ؟ ولو سؤال أيوه أو لأ قول Evin var mı? يعني عندك بيت؟' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«أبويا»', opts: ['babam', 'baban', 'babası', 'babamız'], ans: 0, explain: 'benim ← -m' },
@@ -127,10 +127,10 @@ trUnit({
     { title: 'المضارع المستمر -iyor و «إلى / من»', sub: 'okula gidiyorum · evden geliyorum',
       sections: [
         { tag: 'القاعدة', title: '-iyor = بـ / عمّال',
-          content: 'شيل -mek / -mak من الفعل وزوّد -ıyor / -iyor / -uyor / -üyor (حسب آخر حرف متحرك)، وبعدها نهاية الشخص.\ngelmek ← geliyorum = أنا جاي\nokumak ← okuyorum = بقرا\nلو الفعل آخره حرف متحرك بيتشال: izlemek ← izliyorum، yemek ← yiyorum.\nالنفي: -m- قبل -iyor: gelmiyorum = مش جاي.\nالسؤال: geliyor musun? = إنت جاي؟',
+          content: 'المضارع المستمر للي بيحصل دلوقتي: شيل mek أو mak من الفعل، وزوّد ıyor أو iyor أو uyor أو üyor حسب آخر متحرك، وبعدها نهاية الشخص. مثال: gelmek بتبقى geliyorum يعني أنا جاي، وokumak بتبقى okuyorum يعني بقرا دلوقتي. لو الجذر آخره a أو e الحرف بيتحول، زي izlemek بتبقى izliyorum وyemek بتبقى yiyorum. النفي بحرف m قبل اللاحقة، زي gelmiyorum يعني مش جاي. والسؤال بأداة منفصلة، زي geliyor musun? يعني إنت جاي؟ ونهاية الشخص بتيجي في الآخر خالص بعد اللاحقة.',
           table: { headers: ['', 'gelmek', 'okumak'], rows: [['ben', 'geliyorum', 'okuyorum'], ['sen', 'geliyorsun', 'okuyorsun'], ['o', 'geliyor', 'okuyor'], ['biz', 'geliyoruz', 'okuyoruz'], ['siz', 'geliyorsunuz', 'okuyorsunuz'], ['onlar', 'geliyorlar', 'okuyorlar']] } },
         { tag: 'الاتجاه', title: '-e / -a = إلى · -den / -dan = من',
-          content: 'Nereye? ← okula، eve، İstanbul’a (بعد حرف متحرك: -ya / -ye: Ankara’ya).\nNereden? ← okuldan، evden، işten (بعد الحروف الساكنة القاسية: -tan / -ten).\nNerede? ← okulda، evde (الدرس الأول).',
+          content: 'عندنا تلات أسئلة عن المكان وكل واحد ليه لاحقة مختلفة، فخلي بالك ما تخلطش بينهم. سؤال Nereye? معناه رايح فين أو إلى أين، وإجابته بلاحقة a أو e، زي okula يعني إلى المدرسة وeve يعني إلى البيت، ولو الاسم آخره متحرك بنحط y قبلها، زي Ankara\'ya. وسؤال Nereden? معناه منين، وإجابته بلاحقة dan أو den، زي okuldan من المدرسة وevden من البيت، وبعد الحروف القاسية بتبقى tan أو ten، زي işten من الشغل. أما Nerede? فمعناها فين، وإجابتها okulda أو evde.',
           rules: [ { de: 'Okuldan eve gidiyorum.', ar: 'رايح من المدرسة للبيت.' }, { de: 'Ankara’ya gidiyoruz.', ar: 'إحنا رايحين أنقرة.' } ] },
       ],
       quiz: [

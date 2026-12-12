@@ -211,7 +211,7 @@ var GR_DATA10 = [
          ["arbeiten","gearbeitet"],
          ["warten","gewartet"]
        ]},
-       note:"القاعدة: ge + جذر الفعل + t"},
+       note:"المنتظم: ge، وبعدها الجذر، وt في الآخر، زي gelernt وgemacht."},
       {tag:"القاعدة",title:"الأفعال اللي بتنتهي بـ -ieren",
        table:{headers:["الفعل","Partizip II"],rows:[
          ["recherchieren","recherchiert"],
@@ -219,7 +219,7 @@ var GR_DATA10 = [
          ["studieren","studiert"],
          ["trainieren","trainiert"]
        ]},
-       note:"الأفعال دي من غير ge- في الأول، بس بتاخد -t في الآخر: recherchieren → recherchiert"},
+       note:"الأفعال اللي بتنتهي بـ ieren ما بتاخدش ge في الأول، بس بتاخد t في الآخر: recherchieren بتبقى recherchiert، وstudieren بتبقى studiert. شيل ge من حسابك مع الأفعال دي وحط t بس."},
       {tag:"القاعدة",title:"الأفعال الشاذة (unregelmäßige Verben)",
        table:{headers:["الفعل","Partizip II"],rows:[
          ["finden","gefunden"],
@@ -235,7 +235,7 @@ var GR_DATA10 = [
          ["denken","gedacht"],
          ["wissen","gewusst"]
        ]},
-       note:"القاعدة: ge + جذر متغير + en (لازم تحفظها، مفيش قاعدة ثابتة)"}
+       note:"الشاذ: ge في الأول، وجذر متغير، وen في الآخر، زي gesehen وgetrunken. مفيش قاعدة ثابتة للجذر، فالأشكال دي لازم تتحفظ."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"إيه Partizip II لـ 'machen'؟",opts:["gemacht","machte","gemachen","machst"],ans:0,explain:"فعل منتظم: ge + machen + t → gemacht"},
@@ -256,9 +256,9 @@ var GR_DATA10 = [
          ["Tina","hat","für ein Seminar recherchiert."],
          ["Was","hast du heute","gemacht?"]
        ]},
-       note:"أغلب الأفعال بتاخد haben في الـ Perfekt"},
+       note:"أغلب الأفعال في Perfekt بتاخد haben، زي Ich habe gelernt. لو شاكك، اختارها."},
       {tag:"ترتيب الجملة",title:"Satzklammer — القوس الفعلي",
-       content:"haben/sein بييجي في المكان التاني، و Partizip II بييجي في آخر الجملة",
+       content:"في Perfekt، الفعل المساعد haben أو sein بييجي في المكان التاني، وPartizip II بيروح آخر الجملة خالص، زي Ich habe gestern Deutsch gelernt. كأنهم قوس بيحضن الجملة.",
        rules:[
          {de:"Der Professor hat immer nur geredet.",ar:"الدكتور كان بيتكلم بس طول الوقت."},
          {de:"Daniel hat sechs Stunden gelernt.",ar:"دانيال ذاكر 6 ساعات."}
@@ -282,9 +282,9 @@ var GR_DATA10 = [
          ["kommen","ist gekommen","Felix ist nach Berlin gekommen."],
          ["fliegen","ist geflogen","Lea ist nach Spanien geflogen."]
        ]},
-       note:"! bleiben → ist geblieben (شاذة، مش حركة بس بتاخد sein)\n! passieren → ist passiert (شاذة برضو)"},
+       note:"فعلان شاذان بياخدوا sein في الماضي رغم إنهم مش حركة: bleiben وصيغتها ist geblieben، وpassieren وصيغتها ist passiert. دول استثناءات، احفظهم زي ما هم وما تطبقش عليهم قاعدة الحركة."},
       {tag:"القاعدة",title:"متى نستخدم sein؟",
-       content:"بنستخدم sein بدل haben مع:\n1. أفعال الحركة من مكان لمكان (A → B): fahren, gehen, kommen, fliegen, laufen\n2. أفعال التغيير: aufstehen, einschlafen\n3. استثناءات: bleiben, passieren, sein, werden"}
+       content:"بنستخدم sein بدل haben مع تلات مجموعات: أفعال الحركة من مكان لمكان، زي fahren وgehen وkommen وfliegen وlaufen. وأفعال تغيير الحالة، زي aufstehen وeinschlafen. واستثناءات تتحفظ: bleiben وpassieren وsein وwerden. مثال: Ich bin nach Berlin gefahren، وIch bin um sieben Uhr aufgestanden. لو فيه انتقال أو تغيير، فكر في sein الأول."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"Claudia ___ zwei Stunden zur Arbeit gefahren.",opts:["hat","ist","war","hatte"],ans:1,explain:"fahren = حركة → ist gefahren"},

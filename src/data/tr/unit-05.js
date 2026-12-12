@@ -82,7 +82,7 @@ trUnit({
     { title: 'إضافة الأسماء: Türkçe öğretmeni', sub: 'okulun bahçesi · otobüs şoförü',
       sections: [
         { tag: 'القاعدة', title: 'نوعين من الإضافة',
-          content: '1) إضافة عامة (نوع الحاجة): الكلمة التانية بس بتاخد -(s)ı:\nTürkçe öğretmeni = مدرّس تركي\notobüs şoförü = سواق أتوبيس\ninşaat mühendisi = مهندس مدني\n\n2) إضافة محددة (بتاع مين بالظبط): الأولى بتاخد -(n)ın والتانية -(s)ı:\nokulun bahçesi = جنينة المدرسة\nAyşe’nin annesi = أم عائشة\nbenim kitabım = الكتاب بتاعي',
+          content: 'إضافة الأسماء نوعين والفرق مهم. الأول إضافة عامة بتقول نوع الحاجة أو وظيفتها، وفيها الكلمة التانية بس بتاخد نهاية الملكية، زي Türkçe öğretmeni يعني مدرّس تركي، وotobüs şoförü يعني سواق أتوبيس، وinşaat mühendisi يعني مهندس مدني. التاني إضافة محددة بتقول الحاجة بتاعة مين بالظبط، وفيها الأولى بتاخد nın أو nin والتانية نهاية الملكية، زي okulun bahçesi يعني جنينة المدرسة، وAyşe\'nin annesi يعني أم عائشة. وعن نفسك قول benim kitabım يعني الكتاب بتاعي.',
           rules: [ { de: 'Annem bir Türkçe öğretmeni.', ar: 'أمي مدرّسة تركي.' }, { de: 'Esra’nın mesleği ne?', ar: 'إسراء شغلتها إيه؟' } ] },
       ],
       quiz: [
@@ -93,9 +93,9 @@ trUnit({
     { title: 'عايز وبحب: -mek istemek · -meyi sevmek', sub: 'doktor olmak istiyorum',
       sections: [
         { tag: 'القاعدة', title: 'istemek + المصدر',
-          content: 'المصدر (-mek / -mak) + istemek = عايز أعمل:\nDoktor olmak istiyorum. = عايز أبقى دكتور.\nTürkiye’ye gitmek istiyoruz. = عايزين نروح تركيا.\nNe olmak istiyorsun? = عايز تبقى إيه؟' },
+          content: 'عشان تقول عايز أعمل حاجة، بنحط الفعل في صورة المصدر وهي mek أو mak، وبعده فعل istemek ومعناه عايز أو يريد، وهو اللي بيتصرف حسب الشخص والزمن. مثال: Doktor olmak istiyorum معناها عايز أبقى دكتور، وTürkiye\'ye gitmek istiyoruz معناها عايزين نروح تركيا. ولو عايز تسأل حد عن حلمه أو خطته قول Ne olmak istiyorsun? يعني عايز تبقى إيه؟ خلي بالك إن المصدر بييجي الأول وفعل العايز بييجي بعده في آخر الجملة، عكس ترتيب العربي تماماً.' },
         { tag: 'القاعدة', title: 'sevmek + المصدر + -ı',
-          content: 'مع sevmek المصدر بياخد -ı: -meyi / -mayı:\nYüzmeyi seviyorum. = بحب العوم.\nKitap okumayı severim. = بحب قراية الكتب.\nErken kalkmayı sevmiyorum. = مابحبش أصحى بدري.' },
+          content: 'مع فعل sevmek ومعناه يحب، المصدر بياخد لاحقة المفعول فبيبقى meyi أو mayı حسب التوافق، وده فرق مهم عن istemek. مثال: Yüzmeyi seviyorum يعني بحب العوم، وKitap okumayı severim يعني بحب قراية الكتب. والنفي على فعل sevmek نفسه، زي Erken kalkmayı sevmiyorum يعني مابحبش أصحى بدري. فافتكر: مع عايز بنقول gitmek istiyorum، لكن مع بحب بنقول gitmeyi seviyorum.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«عايز أبقى طيار»', opts: ['Pilot olmak istiyorum.', 'Pilot olmayı istiyorum.', 'Pilot istiyorum olmak.', 'Pilot olacağım istiyorum.'], ans: 0, explain: 'olmak + istiyorum' },
@@ -105,7 +105,7 @@ trUnit({
     { title: 'المضارع البسيط -ir / -er', sub: 'Doktor hastanede çalışır',
       sections: [
         { tag: 'القاعدة', title: 'للعادات والحقايق',
-          content: 'بنستعمله للحاجات اللي بتحصل عادة أو للحقايق:\nDoktor hastanede çalışır. = الدكتور بيشتغل في المستشفى (عموماً).\nHer sabah çay içerim. = كل يوم الصبح بشرب شاي.\n\nالشكل: فعل حرفه الأخير متحرك ← -r: okur، dinler.\nفعل من مقطع واحد غالباً ← -ar / -er: yapar، içer، gider.\nأكتر من مقطع ← -ır / -ir / -ur / -ür: çalışır، gelir (gelmek استثناء)، oturur.\nالنفي: -mez / -maz: içmem، içmezsin، içmez.',
+          content: 'المضارع البسيط للعادات والحقايق، مش للي بيحصل دلوقتي. مثال: Doktor hastanede çalışır يعني الدكتور بيشتغل في المستشفى عموماً، وHer sabah çay içerim يعني كل يوم الصبح بشرب شاي. الشكل حسب الفعل: لو الجذر آخره متحرك بنزوّد r بس، زي okur وdinler. ولو الفعل مقطع واحد غالباً بنزوّد ar أو er، زي yapar وiçer وgider. ولو أكتر من مقطع بنزوّد ır أو ir أو ur أو ür، زي çalışır وoturur، وكلمة gelir استثناء مشهور. النفي بـ maz أو mez، زي içmem وiçmezsin وiçmez.',
           table: { headers: ['', 'içmek', 'okumak', 'çalışmak'], rows: [['ben', 'içerim', 'okurum', 'çalışırım'], ['sen', 'içersin', 'okursun', 'çalışırsın'], ['o', 'içer', 'okur', 'çalışır'], ['biz', 'içeriz', 'okuruz', 'çalışırız']] } },
       ],
       quiz: [

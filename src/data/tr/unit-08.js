@@ -73,9 +73,9 @@ trUnit({
     { title: 'من إمتى؟ -den beri · -dir', sub: 'sabahtan beri · iki yıldır',
       sections: [
         { tag: 'القاعدة', title: 'من وقت معيّن: -den beri',
-          content: 'بداية الوقت + -den/-dan beri (والفعل عادة بالمضارع المستمر):\nSabahtan beri çalışıyorum. = بشتغل من الصبح.\n2020’den beri İstanbul’da oturuyorum. = ساكن في إسطنبول من 2020.\nNe zamandan beri? = من إمتى؟' },
+          content: 'عشان تقول حاجة بدأت من وقت معين ولسه مكملة، حط بداية الوقت واخدة لاحقة dan أو den وبعدها كلمة beri، والفعل عادة في المضارع المستمر. مثال: Sabahtan beri çalışıyorum يعني بشتغل من الصبح، ولاحظ إن اللاحقة بقت tan عشان h حرف قاسي. ومثال تاني: 2020\'den beri İstanbul\'da oturuyorum يعني ساكن في إسطنبول من سنة ألفين وعشرين. والسؤال Ne zamandan beri? يعني من إمتى؟ فافتكر إن beri مع نقطة بداية محددة.' },
         { tag: 'القاعدة', title: 'بقالي مدة: -dir',
-          content: 'المدة + -dır / -dir / -dur / -dür (وبعد الحروف القاسية -tır / -tir …):\nİki yıldır Türkçe öğreniyorum. = بقالي سنتين بتعلم تركي.\nÜç gündür hastayım. = بقالي 3 أيام عيان.\nBir saattir bekliyorum. = بقالي ساعة مستني.\nKaç yıldır? = بقالك كام سنة؟' },
+          content: 'لو عايز تقول بقالي مدة كذا، حط المدة وبنزوّد عليها dır أو dir أو dur أو dür حسب التوافق، وبعد الحروف القاسية بتبقى tır أو tir أو tur أو tür. مثال: İki yıldır Türkçe öğreniyorum يعني بقالي سنتين بتعلم تركي، وÜç gündür hastayım يعني بقالي تلات أيام عيان، وBir saattir bekliyorum يعني بقالي ساعة مستني ولاحظ إن اللاحقة بقت tir عشان saat آخرها t. والسؤال Kaç yıldır? يعني بقالك كام سنة؟ والفرق إن beri مع نقطة البداية، أما اللاحقة دي فمع طول المدة نفسها.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«من امبارح»', opts: ['dünden beri', 'dünde beri', 'düne beri', 'dün beri'], ans: 0, explain: '-den beri' },
@@ -85,7 +85,7 @@ trUnit({
     { title: 'مراجعة الأزمنة', sub: 'gidiyorum · gittim · gideceğim · giderim',
       sections: [
         { tag: 'المراجعة', title: 'الأزمنة اللي اتعلمتها في المستوى ده',
-          content: 'المضارع المستمر (دلوقتي): gidiyorum = أنا رايح\nالماضي: gittim = رحت\nالمستقبل: gideceğim = هروح\nالمضارع البسيط (عادة / طلب): giderim = بروح عادة · gider misin? = تروح لو سمحت؟\nالأمر: git / gidin · يلا: gidelim',
+          content: 'مراجعة سريعة للأزمنة على فعل gitmek يعني يروح. المضارع المستمر لدلوقتي: gidiyorum يعني أنا رايح دلوقتي. الماضي للي خلص: gittim يعني رحت. المستقبل للي لسه هيحصل: gideceğim يعني هروح. المضارع البسيط للعادة والطلب المهذب: giderim يعني بروح عادة، وgider misin? يعني تروح لو سمحت؟ والأمر: git يعني روح، وgidin بصيغة الأدب أو الجمع، وgidelim يعني يلا نروح. اربط كل زمن بكلمة وقت: دلوقتي مع المستمر، وامبارح مع الماضي، وبكره مع المستقبل، وكل يوم مع البسيط.',
           table: { headers: ['الزمن', 'ben', 'biz', 'النفي (ben)'], rows: [['-iyor', 'geliyorum', 'geliyoruz', 'gelmiyorum'], ['-di', 'geldim', 'geldik', 'gelmedim'], ['-ecek', 'geleceğim', 'geleceğiz', 'gelmeyeceğim'], ['-ir', 'gelirim', 'geliriz', 'gelmem']] },
           rules: [ { de: 'Dün sinemaya gittim, yarın tiyatroya gideceğim.', ar: 'امبارح رحت السينما، وبكره هروح المسرح.' } ] },
       ],
@@ -98,7 +98,7 @@ trUnit({
     { title: 'كان: -di و -ydi', sub: 'Tatil harikaydı · plajdaydık',
       sections: [
         { tag: 'القاعدة', title: 'كان / كانت مع الاسم والصفة',
-          content: 'عشان تقول «كان» مع اسم أو صفة: -dı / -di … (بعد حرف متحرك -ydı / -ydi):\nTatil harika ← Tatil harikaydı. = الإجازة كانت تحفة.\nHava sıcak ← Hava sıcaktı. = الجو كان حر.\nPlajda ← Plajdaydık. = كنا على البلاج.\nEvde değil ← Evde değildim. = ماكنتش في البيت.' },
+          content: 'لتقول كان أو كانت مع اسم أو صفة أو مكان، زوّد لاحقة الماضي dı أو di أو du أو dü على الكلمة، ولو آخرها متحرك حط y قبلها فتبقى ydı أو ydi أو ydu أو ydü، وبعد الحروف القاسية بتبدأ بـ t. مثال: Tatil harika بتبقى Tatil harikaydı يعني الإجازة كانت تحفة، وHava sıcak بتبقى Hava sıcaktı يعني الجو كان حر. ومع الأماكن والضماير بنحط نهاية الشخص، زي Plajdaydık يعني كنا على البلاج، وEvde değildim يعني ماكنتش في البيت. فالمضارع مفيهوش كان، والماضي باللاحقة دي.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«الجو كان برد»', opts: ['Hava soğuktu.', 'Hava soğukdu.', 'Hava soğuk.', 'Hava soğuyor.'], ans: 0, explain: 'بعد k ← -tu' },

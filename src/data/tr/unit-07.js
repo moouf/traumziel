@@ -77,7 +77,7 @@ trUnit({
     { title: 'الرأي: bence · -e göre', sub: 'bence · bana göre · sence?',
       sections: [
         { tag: 'القاعدة', title: 'إزاي تقول رأيك',
-          content: 'bence = في رأيي، sence = في رأيك، bizce = في رأينا.\nأو: (ضمير/اسم) + -e göre: bana göre، sana göre، öğretmene göre، habere göre = حسب الخبر.\nBence bu film çok güzel. = في رأيي الفيلم ده حلو جداً.\nSence hangisi daha iyi? = في رأيك أنهي أحسن؟\nHava durumuna göre yarın yağmur yağacak. = حسب النشرة بكره هتمطر.' },
+          content: 'لتقول رأيك عندك طريقتين. الأولى كلمات: bence في رأيي، وsence في رأيك، وbizce في رأينا. والتانية تركيبة göre، وفيها الشخص أو الحاجة بتاخد لاحقة الاتجاه a أو e وبعدها göre، زي bana göre في رأيي، وsana göre في رأيك، وöğretmene göre حسب كلام المدرّس، وhabere göre حسب الخبر. مثال: Bence bu film çok güzel يعني في رأيي الفيلم حلو أوي. وSence hangisi daha iyi? يعني في رأيك أنهي أحسن؟ وHava durumuna göre yarın yağmur yağacak يعني حسب النشرة بكره هتمطر.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«في رأيي»', opts: ['bence', 'sence', 'benim', 'bana'], ans: 0, explain: 'ben + ce' },
@@ -87,9 +87,9 @@ trUnit({
     { title: 'المقارنة -den daha والأفضلية en', sub: 'trenden daha hızlı · en hızlı',
       sections: [
         { tag: 'القاعدة', title: 'أكتر من …',
-          content: 'X, Y + -den/-dan daha + صفة = X أكتر من Y:\nUçak trenden daha hızlı. = الطيارة أسرع من القطر.\nAhmet benden daha uzun. = أحمد أطول مني.\nكلمة daha ممكن تتشال: Uçak trenden hızlı.' },
+          content: 'المقارنة تركيبتها ثابتة: الحاجة الأولى، وبعدين الحاجة التانية واخدة لاحقة dan أو den، وبعدين كلمة daha ومعناها أكتر، وفي الآخر الصفة. مثال: Uçak trenden daha hızlı يعني الطيارة أسرع من القطر، وAhmet benden daha uzun يعني أحمد أطول مني. خلي بالك إن الحاجة اللي بنقارن بيها هي اللي بتاخد لاحقة من. وكلمة daha ممكن تتشال والمعنى يفضل زي ما هو، فتقول Uçak trenden hızlı وتفضل معناها الطيارة أسرع من القطر.' },
         { tag: 'القاعدة', title: 'الأكتر = en',
-          content: 'en + صفة = أفعل حاجة:\nen hızlı = الأسرع، en güzel = الأجمل، en iyi = الأحسن.\nTürkiye’nin en büyük şehri İstanbul. = أكبر مدينة في تركيا إسطنبول.\nSınıfın en çalışkan öğrencisi Elif. = أشطر طالبة في الفصل أليف.' },
+          content: 'عشان تقول الأكتر أو الأفضل على الإطلاق، حط كلمة en قبل الصفة على طول من غير ما تغيّر الصفة نفسها. مثال: en hızlı يعني الأسرع، وen güzel يعني الأجمل، وen iyi يعني الأحسن. ولو عايز تحدد المجموعة اللي بنقارن جواها، استخدم الإضافة المحددة، زي Türkiye\'nin en büyük şehri İstanbul يعني أكبر مدينة في تركيا هي إسطنبول، وSınıfın en çalışkan öğrencisi Elif يعني أشطر طالبة في الفصل هي أليف. ولاحظ إن الاسم بعد الصفة بياخد نهاية الملكية.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«القطر أبطأ من الطيارة»', opts: ['Tren uçaktan daha yavaş.', 'Tren uçak daha yavaş.', 'Tren uçağa daha yavaş.', 'Uçaktan tren yavaş daha.'], ans: 0, explain: 'uçak + tan daha' },
@@ -99,7 +99,7 @@ trUnit({
     { title: 'سؤال بأدب: -ir misin?', sub: 'Numaranı verir misin?',
       sections: [
         { tag: 'القاعدة', title: 'طلب مؤدب بالمضارع البسيط',
-          content: 'عشان تطلب حاجة بأدب: الفعل + -ir/-er + mi + نهاية الشخص:\nNumaranı verir misin? = ممكن تديني رقمك؟\nBana yardım eder misiniz? = ممكن تساعدني (حضرتك)؟\nKapıyı açar mısın? = تفتح الباب لو سمحت؟\nوالإجابة: Tabii! / Tabii ki! = طبعاً!' },
+          content: 'عشان تطلب حاجة بأدب، استخدم المضارع البسيط مع أداة السؤال ونهاية الشخص، وده ألطف بكتير من الأمر المباشر. الفعل بياخد لاحقة المضارع البسيط، وبعدها أداة السؤال منفصلة وملزوق فيها نهاية الشخص. مثال: Numaranı verir misin? يعني ممكن تديني رقمك؟ وBana yardım eder misiniz? يعني ممكن تساعدني يا حضرتك؟ وKapıyı açar mısın? يعني تفتح الباب لو سمحت؟ وأداة السؤال بتتغير مع التوافق فتبقى mısın أو misin أو musun أو müsün. والإجابة Tabii أو Tabii ki يعني طبعاً.' },
       ],
       quiz: [
         { type: 'mc', cat: 'اختيار', q: '«ممكن تكلمني بكره؟»', opts: ['Beni yarın arar mısın?', 'Beni yarın arıyor musun?', 'Beni yarın aradın mı?', 'Beni yarın ara mı?'], ans: 0, explain: 'arar + mısın' },

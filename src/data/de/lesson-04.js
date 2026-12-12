@@ -199,7 +199,7 @@ var GR_DATA4 = [
     title:"Nominativ & Akkusativ — الحالة الفاعلية والمفعولية",
     sections:[
       {tag:"القاعدة",title:"الـ Artikel بيتغير في الـ Akkusativ",
-       content:"في الألماني عندنا حالتين:\n① Nominativ (فاعل): der/die/das/die\n② Akkusativ (مفعول به): den/die/das/die\n\nبس المذكر بيتغير: der → den",
+       content:"عندنا حالتين: Nominativ للفاعل، وأدواتها der وdie وdas وdie للجمع. وAkkusativ للمفعول به، وأدواتها den وdie وdas وdie للجمع. لاحظ إن المذكر بس اللي بيتغير، der بتبقى den، والباقي زي ما هو. مثال: Ich sehe den Mann.",
        table:{headers:["الجنس","Nominativ","Akkusativ","مثال Akkusativ"],rows:[
          ["مذكر","der Käse","den Käse","Ich kaufe den Käse."],
          ["محايد","das Brot","das Brot","Ich kaufe das Brot."],
@@ -213,7 +213,7 @@ var GR_DATA4 = [
          ["مؤنث","eine Gurke / keine Gurke","eine Gurke / keine Gurke"],
          ["جمع","– / keine Tomaten","– / keine Tomaten"]
        ]},
-       note:"بس المذكر بيتغير:\nein → einen\nkein → keinen\nder → den"}
+       note:"في Akkusativ المذكر بس اللي بيتغير: ein بتبقى einen، وkein بتبقى keinen، وder بتبقى den. المؤنث والمحايد زي ما هم."}
     ],
     quiz:[
       {type:"mc",cat:"اختيار من متعدد",q:"Ich kaufe ___ Käse. (مذكر، مجهول)",opts:["ein","einen","der","den"],ans:1,explain:"مذكر Akkusativ مجهول → einen: Ich kaufe einen Käse."},
@@ -241,7 +241,7 @@ var GR_DATA4 = [
          ["ihr","mögt","أنتم بتحبوا"],
          ["sie/Sie","mögen","هم/حضرتك بيحبوا"]
        ]},
-       note:"Ich esse gern Schokolade = Ich mag Schokolade.\nمعناهم واحد!"},
+       note:"طريقتين لمعنى بحب حاجة: Ich esse gern Schokolade، أو Ich mag Schokolade، والمعنى واحد تقريبًا. كلمة gern بعد الفعل بتدي معنى الحب والاستمتاع."},
       {tag:"möchten — يريد",title:"تصريف möchten (طلب شيء الآن)",
        table:{headers:["الضمير","التصريف","المعنى"],rows:[
          ["ich","möchte","أنا عايز"],
@@ -251,7 +251,7 @@ var GR_DATA4 = [
          ["ihr","möchtet","أنتم عايزين"],
          ["sie/Sie","möchten","هم/حضرتك عايز"]
        ]},
-       note:"möchten = طلب مؤدب الآن\nmögen = حب دائم"},
+       note:"möchten طلب مؤدب دلوقتي، زي Ich möchte einen Kaffee. وmögen حب دائم، زي Ich mag Kaffee."},
       {tag:"الفرق",title:"متى نستخدم كل واحد؟",
        rules:[
          {de:"Ich mag Kaffee.",ar:"أنا بحب القهوة. (عموماً)"},
@@ -276,7 +276,7 @@ var GR_DATA4 = [
     title:"Verben mit Akkusativ — أفعال المفعول به",
     sections:[
       {tag:"القاعدة",title:"أفعال بتحتاج Akkusativ",
-       content:"بعض الأفعال بتحتاج مفعول به مباشر (Akkusativ).\nالمفعول به بيجاوب على سؤال: wen? / was?",
+       content:"بعض الأفعال بتحتاج مفعول به مباشر في حالة Akkusativ. عشان تعرفه اسأل wen يعني مين، لو شخص، أو was يعني إيه، لو حاجة. مثال: Ich kaufe das Buch، فالكتاب هنا هو المفعول به.",
        rules:[
          {de:"brauchen — يحتاج",ar:"Wir brauchen einen Salat."},
          {de:"haben — يملك",ar:"Ich habe keinen Käse mehr."},
@@ -312,14 +312,14 @@ var GR_DATA4 = [
     title:"Positionen im Satz — ترتيب الجملة",
     sections:[
       {tag:"القاعدة",title:"الفعل دايماً في الموضع الثاني",
-       content:"في الجملة الألمانية:\nالفعل دايماً في الموضع 2\nالفاعل بييجي قبله أو بعده",
+       content:"الفعل المصرف دايمًا في الموضع التاني، والفاعل ممكن ييجي قبله أو بعده حسب بداية الجملة. زي Ich lerne heute Deutsch، أو Heute lerne ich Deutsch.",
        table:{headers:["الموضع 1","الموضع 2 (الفعل)","باقي الجملة"],rows:[
          ["Lina","isst","morgens Müsli."],
          ["Morgens","isst","Lina Müsli."],
          ["Ich","kaufe","den Käse im Supermarkt."],
          ["Im Supermarkt","kaufe","ich den Käse."]
        ]},
-       note:"لاحظ: لو بدأنا بـ Morgens\nالفعل (isst) لازم يبقى في الموضع 2\nوالفاعل (Lina) بييجي بعد الفعل!"},
+       note:"لو بدأنا الجملة بـ Morgens، يعني في الصباح، فهي خدت المكان الأول. والفعل isst لازم يفضل في الموضع التاني، فالفاعل Lina بييجي بعده: Morgens isst Lina ein Brot. ما ينفعش الفاعل ييجي قبل الفعل هنا."},
       {tag:"W-Fragen",title:"أسئلة W تساعد في فهم النصوص",
        rules:[
          {de:"Wer? = من؟",ar:"Wer arbeitet hier? — مين بيشتغل هنا؟"},

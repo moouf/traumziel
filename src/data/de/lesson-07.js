@@ -250,14 +250,14 @@ var GR_DATA7 = [
     title:"Dativ — Artikel والصفات",
     sections:[
       {tag:"القاعدة",title:"الـ Artikel في حالة Dativ",
-       content:"في الألماني، حالة Dativ بتتغير فيها الـ Artikel بشكل مختلف عن Nominativ و Akkusativ",
+       content:"في حالة Dativ الأدوات بتتغير بشكل مختلف عن Nominativ وAkkusativ: dem للمذكر والمحايد، وder للمؤنث، وden للجمع. خلي بالك، der هنا للمؤنث مش للمذكر، ودي نقطة بتلخبط ناس كتير في الأول.",
        table:{headers:["الجنس","Nominativ","Dativ"],rows:[
          ["مذكر","der/ein Freund","dem/einem Freund"],
          ["محايد","das/ein Taxi","dem/einem Taxi"],
          ["مؤنث","die/eine Freundin","der/einer Freundin"],
          ["جمع","die/– Mitarbeiter","den/– Mitarbeitern"]
        ]},
-       note:"مهم جداً: في الجمع بحالة Dativ، الاسم بياخد -n في الآخر (لو مكانش عنده أصلاً)\nMitarbeiter → Mitarbeitern"},
+       note:"في الجمع مع Dativ، الاسم نفسه بياخد n في آخره لو ما كانش بينتهي بيها أصلًا. مثال Mitarbeiter بتبقى Mitarbeitern. يعني التغيير مش في الأداة بس، الاسم كمان بيتغير، فخلي بالك وانت بتتكلم أو بتكتب."},
       {tag:"mit + Dativ",title:"حرف الجر mit بياخد Dativ دايماً",
        rules:[
          {de:"Mit wem fährt Laura?",ar:"لورا مسافرة مع مين؟"},
@@ -316,14 +316,14 @@ var GR_DATA7 = [
     title:"Sätze verbinden — und / oder / aber",
     sections:[
       {tag:"القاعدة",title:"ربط جملتين ببعض",
-       content:"عشان نربط جملتين، بنستخدم:\nund = و\noder = أو\naber = لكن (لازم فاصلة قبلها!)",
+       content:"عشان نربط جملتين: und معناها و، وoder معناها أو، وaber معناها لكن ولازم فاصلة قبلها. والحلو إن ترتيب الجملة بعدهم بيفضل عادي، الفعل في الموضع التاني زي ما هو.",
        table:{headers:["الجملة الأولى","الرابط","الجملة الثانية"],rows:[
          ["Ich bin in Köln.","+","Ich mache ein Praktikum."],
          ["Ich bin in Köln","und","(ich) mache ein Praktikum."],
          ["Ich telefoniere","oder","(ich) arbeite am Computer."],
          ["Die Firma ist klein,","aber","sie hat viele Kunden."]
        ]},
-       note:"⚠️ قاعدة مهمة: قبل aber لازم دايماً فاصلة (Komma)!\nمع und و oder غالباً من غير فاصلة"},
+       note:"قبل aber لازم دايمًا فاصلة، والفاصلة بالألماني اسمها Komma. أما مع und وoder فغالبًا من غير فاصلة لما بنربط جملتين قصيرين. افتكر: aber بتحب الفاصلة قبلها، والباقي غالبًا من غير."},
       {tag:"أمثلة",title:"جمل مركبة",
        rules:[
          {de:"Marco kommt oft spät in die Arbeit, aber heute kommt er schon um acht.",ar:"ماركو بييجي متأخر كتير، لكن النهارده هيجي الساعة 8."},
@@ -345,13 +345,13 @@ var GR_DATA7 = [
     title:"Antworten auf Ja-/Nein-Fragen — ja / nein / doch",
     sections:[
       {tag:"القاعدة",title:"إزاي ترد على سؤال Ja/Nein",
-       content:"لما السؤال إيجابي، بترد بـ Ja أو Nein عادي.\nلكن لما السؤال يكون فيه نفي (nicht/kein)، وعايز ترد بالإيجاب، بتستخدم Doch بدل Ja!",
+       content:"السؤال الإيجابي بنرد عليه بـ Ja أو Nein عادي. لكن لو السؤال فيه نفي، زي nicht أو kein، وعايز ترد بالإيجاب، يعني العكس هو الصح، بنستخدم Doch بدل Ja. مثال: Hast du keinen Hunger؟ والرد Doch، يعني لأ، أنا جعان فعلًا.",
        table:{headers:["السؤال","إجابة إيجابية 👍","إجابة سلبية 👎"],rows:[
          ["Hast du einen Termin?","Ja.","Nein."],
          ["Hast du keinen Termin?","Doch.","Nein."],
          ["Kommst du nicht mit?","Doch.","Nein."]
        ]},
-       note:"⚠️ Doch بتستخدم بس لما السؤال يبقى فيه نفي (nicht أو kein) وعايز ترد إن العكس صحيح"},
+       note:"Doch بتتقال بس لما السؤال يكون فيه نفي، nicht أو kein، وانت عايز تقول إن العكس هو الصحيح. يعني هي رد إيجابي على سؤال منفي، ودي وظيفتها الوحيدة، فما تستخدمهاش في أي رد وخلاص."},
       {tag:"أمثلة",title:"استخدامات شائعة",
        rules:[
          {de:"Hast du keinen Termin? – Doch!",ar:"معندكش ميعاد؟ — بلى عندي!"},
