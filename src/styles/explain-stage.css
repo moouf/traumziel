@@ -24,7 +24,7 @@
 html[data-theme="dark"] .explain-stage-btn{color:#c7d2fe}
 html[data-theme="dark"] .explain-stage-btn.pri{color:#fff}
 @media (max-height:700px){.explain-stage-bubble{max-height:24vh}}
-@media (max-height:520px){.explain-stage-figwrap{height:32vh;min-height:0}.explain-stage-inner{padding-bottom:calc(112px + 32vh + env(safe-area-inset-bottom))}.explain-stage-bubble{max-width:calc(100% - 132px)}}
+@media (max-height:520px){.explain-stage-figwrap{height:32vh;min-height:0}.explain-stage-inner{padding-bottom:calc(135px + 32vh + env(safe-area-inset-bottom))}.explain-stage-bubble{max-width:calc(100% - 132px)}}
 /* Speech bubble out of the mouth: only the segment being spoken, tail pointing down at the head */
 .explain-stage-bubble{position:relative;overflow:visible;margin-bottom:0;display:flex;flex-direction:column;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .explain-stage-bubble.empty{visibility:hidden}
