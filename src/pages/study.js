@@ -256,7 +256,7 @@ function studyAvaRender(w) {
   _studyAvaSaidKey = key; // never reopen for the same card render
   const opened = explainStageOpen({
     bubbleText: 'قولها ورايا: ' + w.de + ' 🎤',
-    pose: 'idle',
+    pose: 'explain',
     speak: (fig, done) => avaSpeakWordPrompt(w, fig,
       () => { _studyAvaText(true); done(); }, _studyAvaHooks()),
     actions: [

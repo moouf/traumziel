@@ -139,8 +139,8 @@ function avaDraw(cfg, opt) {
   // ── Arms: shoulder → elbow → wrist. Drawn last (over the head) so raised hands stay visible.
   //    Each arm is a group that rotates at the shoulder; the forearm is a nested group that rotates at the elbow.
   //    Coordinates are for the left arm; the right arm mirrors them. ──
-  const AP = { hang: [[35.5, 124], [35, 139]], up: [[25, 97], [17, 77]], wave: [[23, 103], [16, 82]], thumb: [[25.5, 125], [30, 109]] };
-  const armKinds = { idle: ['hang', 'hang'], cheer: ['up', 'up'], wave: ['hang', 'wave'], thumb: ['hang', 'thumb'], sad: ['hang', 'hang'] }[pose] || ['hang', 'hang'];
+  const AP = { hang: [[35.5, 124], [35, 139]], up: [[25, 97], [17, 77]], wave: [[23, 103], [16, 82]], thumb: [[25.5, 125], [30, 109]], point: [[33, 97], [25.5, 84]] };
+  const armKinds = { idle: ['hang', 'hang'], cheer: ['up', 'up'], wave: ['hang', 'wave'], thumb: ['hang', 'thumb'], sad: ['hang', 'hang'], explain: ['hang', 'point'] }[pose] || ['hang', 'hang'];
   const arm = (i, kind) => {
     const m = x => i ? 120 - x : x, sx = m(42), sy = 109, ex = m(AP[kind][0][0]), ey = AP[kind][0][1], hx = m(AP[kind][1][0]), hy = AP[kind][1][1];
     const len = Math.hypot(hx - ex, hy - ey), ux = (hx - ex) / len, uy = (hy - ey) / len;

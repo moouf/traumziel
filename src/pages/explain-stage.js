@@ -53,7 +53,7 @@ function explainStageOpen(opts) {
   _stageOpen = true; _stageSkip = null; _stageSetPaused(false);
   _stageOnClose = o.onClose || null;
   _stageActions = o.actions || [];
-  fig.innerHTML = avaFigure(o.pose || 'idle');
+  fig.innerHTML = avaFigure(o.pose || 'explain'); // teacher stance: one hand points up at the bubble
   fig.classList.remove('talk'); delete fig.dataset.mouth;
   if(window.avaAnim) avaAnim.reset(fig); // fresh entrance every opening
   _stageBubble(o.bubbleText != null ? o.bubbleText : (o.segments && o.segments[0]) || '');

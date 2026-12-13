@@ -11,7 +11,8 @@
 .explain-stage-figwrap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));height:42vh;min-height:240px}
 .explain-stage-fig{height:100%;aspect-ratio:120/225}
 .explain-stage-fig svg{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 16px rgba(0,0,0,.3))}
-.explain-stage-fig.talk > *{animation:avaSpeak .45s ease infinite;transform-origin:50% 100%}
+/* Teacher at the board: the body stands still while talking (no squash bounce); only the mouth moves */
+.explain-stage .explain-stage-fig.talk > *{animation:none}
 /* Walk-in: from off-screen right (+60vw) to centre in .9s ease-out, with the
    leg/body motion from avatar-anim.css (.aa-walk). No scale-pop anywhere. */
 .explain-stage-fig.aa-enter{animation:explainWalkIn .9s ease-out both}
@@ -32,11 +33,12 @@ html[data-theme="dark"] .explain-stage-btn.pri{color:#fff}
 .explain-stage-bubble::after{content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%) rotate(45deg);width:18px;height:18px;background:var(--card-bg);border-radius:3px}
 .explain-stage-fig{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .explain-stage.paused .explain-stage-bubble{opacity:.82}
-/* Life while talking: slow head tilt + small hand raise, reusing the SVG groups (no new art, transform only) */
-.explain-stage-fig.aa-talking .ava-hd{animation:stageTilt 3.2s ease-in-out infinite;transform-box:view-box;transform-origin:60px 98px}
-.explain-stage-fig.aa-talking .ava-arm1.ava-a-hang .ava-fore{animation:stageHand 2.6s ease-in-out infinite}
-@keyframes stageTilt{0%,100%{transform:rotate(0deg)}30%{transform:rotate(-3deg)}65%{transform:rotate(2.2deg)}}
-@keyframes stageHand{0%,100%{transform:rotate(0deg)}40%,60%{transform:rotate(calc(var(--d,1) * -22deg))}}
+/* Calm teacher: no arm sway, no head tilt. Only blink + a light breath stay
+   (from avatar.css), and the pointing hand makes a slow small presenting move while talking. */
+.explain-stage .explain-stage-fig .ava-a-hang{animation:none}
+.explain-stage .explain-stage-fig .ava-hd{animation:none}
+.explain-stage .explain-stage-fig.aa-talking .ava-a-point .ava-fore{animation:stagePresent 4.2s ease-in-out infinite}
+@keyframes stagePresent{0%,100%{transform:rotate(0deg)}50%{transform:rotate(calc(var(--d,1) * 7deg))}}
 @media (prefers-reduced-motion: reduce){
-  .explain-stage-fig.aa-enter,.explain-stage-fig.talk > *,.explain-stage-fig.aa-talking .ava-hd,.explain-stage-fig.aa-talking .ava-fore{animation:none !important}
+  .explain-stage-fig.aa-enter,.explain-stage-fig.talk > *,.explain-stage-fig.aa-talking .ava-fore{animation:none !important}
 }

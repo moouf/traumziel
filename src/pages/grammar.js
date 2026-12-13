@@ -233,7 +233,7 @@ function grExplainToggle() {
   if(btn) { btn.textContent = 'وقف ⏹'; btn.setAttribute('aria-label', 'وقف الشرح'); }
   const opened = explainStageOpen({
     segments: segs,
-    pose: 'idle',
+    pose: 'explain',
     onDone: () => { if(myGen === _grExplainGen) { _grExplainPlaying = false; grExplainRefresh(); } },
     onClose: () => { if(myGen === _grExplainGen) { _grExplainPlaying = false; grExplainRefresh(); } },
   });
