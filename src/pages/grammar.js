@@ -235,6 +235,7 @@ function grExplainToggle() {
     segments: segs,
     board: grCurrent, // the avatar writes each section on a chalkboard while it explains
     pose: 'explain',
+    autoClose: 1500, // closes by itself when the explanation ends
     onDone: () => { if(myGen === _grExplainGen) { _grExplainPlaying = false; grExplainRefresh(); } },
     onClose: () => { if(myGen === _grExplainGen) { _grExplainPlaying = false; grExplainRefresh(); } },
   });

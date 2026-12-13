@@ -50,6 +50,7 @@ function explainStageSetText(text) { _stageBubble(text); }
 //   actions: [{label, cls, fn}]  buttons under the ground line
 //   onClose                 called once when the stage closes
 //   onDone                  called when playback finishes (stage stays open)
+//   autoClose               ms after the end to close the stage by itself (grammar explanation)
 // }
 function explainStageOpen(opts) {
   const o = opts || {};
@@ -93,7 +94,12 @@ function explainStageOpen(opts) {
   // Speech starts once the avatar has settled (walk .9s), or at once when
   // the user prefers reduced motion. Mouth follows the clip via avaAnim.
   const settle = (window.avaAnim && avaAnim.reducedMotion && avaAnim.reducedMotion()) ? 0 : 120; // the walk-in still runs ~900ms; the voice starts with it
-  const done = () => { if(gen === _stageGen && o.onDone) { try { o.onDone(); } catch(e) {} } };
+  const done = () => {
+    if(gen !== _stageGen) return;
+    if(o.onDone) { try { o.onDone(); } catch(e) {} }
+    // like a video: when the explanation is over the stage closes itself
+    if(o.autoClose != null) setTimeout(() => { if(gen === _stageGen && _stageOpen) explainStageClose(); }, o.autoClose);
+  };
   setTimeout(() => {
     if(gen !== _stageGen || !_stageOpen) return;
     if(typeof o.speak === 'function') { _stageSkip = done; if(o.speak(fig, done) === false) done(); return; }
