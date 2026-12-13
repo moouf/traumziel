@@ -21,7 +21,8 @@ const BD_AUX = /^(ist|sind|bin|bist|seid|hat|habe|hast|haben|habt|wird|werden)$/
 
 function bdEsc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function bdBidi(s) { return typeof avaBidiHtml === 'function' ? avaBidiHtml(bdEsc(s)) : bdEsc(s); }
-function bdIsGerman(s) { return BD_LAT_RE.test(s) && !BD_AR_RE.test(s); }
+// Arabic punctuation (؟ ، ؛ « ») may stick to a German word ("du؟"): it does not make it Arabic
+function bdIsGerman(s) { const t = String(s == null ? "" : s).replace(/[،؛؟«»٫٬]/g, ""); return BD_LAT_RE.test(t) && !BD_AR_RE.test(t); }
 function bdCore(w) { return String(w == null ? '' : w).replace(BD_EDGE_RE, ''); }
 function bdKey(w) { return bdCore(w).toLowerCase(); }
 function bdWords(s) { return String(s == null ? '' : s).trim().split(/\s+/).filter(Boolean); }
