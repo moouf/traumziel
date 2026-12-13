@@ -282,6 +282,7 @@ function studyAvaRender(w) {
 // No recogniser / mic refused = the old «قلتها ✓» button. Feedback is
 // text only: Arabic is never spoken by the device voice.
 let _sayTok = 0, _sayTries = 0;
+const SAY_PRAISE = ['برافو!', 'برافو عليك!', 'أيوه كده!', 'جامد جداً!', 'عاش! كمّل كده', 'ممتاز!', 'الله ينوّر!', 'في الجون!']; // all have egy1 clips
 function _sayEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
 function _sayHtml(w) {
   _sayTok++; _sayTries = 0;
@@ -316,16 +317,20 @@ function sayListen() {
   const live = () => tok === _sayTok && explainStageIsOpen() && sesW[si] === w;
   _runSpeech(w.de, (ok, said) => {
     if(!live()) return;
+    const fig = document.getElementById('explain-stage-fig');
     if(ok) {
-      _saySet('ok', 'برافو! نطقك مظبوط 👏');
-      if(typeof playSfx === 'function') playSfx('cor');
-      const fig = document.getElementById('explain-stage-fig');
+      // The avatar who asked is the one who praises (recorded egy1 line); the
+      // corner buddy stays away while the stage is open (buddyBlocked).
+      const praise = sh(SAY_PRAISE)[0];
+      _saySet('ok', praise + ' 👏');
       if(fig) fig.innerHTML = avaFigure('cheer');
-      setTimeout(() => { if(live()) studyAvaSaid(); }, 1700);
+      const close = () => { if(live()) studyAvaSaid(); };
+      if(!avaPlayArabicClip(praise, fig, () => setTimeout(close, 500), () => setTimeout(close, 1500))) setTimeout(close, 1700);
       return;
     }
     _sayTries++;
-    _saySet('bad', 'قريب! جرب تاني');
+    _saySet('bad', 'قرّبت! جرّب تاني');
+    avaPlayArabicClip('قرّبت! جرّب تاني 💫', fig, null, null);
     if(_sayTries >= 2) _sayShow('sy-next', true);
   }, code => {
     if(!live()) return;

@@ -7,7 +7,7 @@ const B_STREAK = { 3: '3 صح ورا بعض! مولّع 🔥', 5: '5 ورا بع
 let _bTimer = 0, _bStreak = 0, _bKey = '', _bSeq = 0, _bBubbleText = '', _bWatch = 0, _bScreen = '', _bResultKey = '', _bResultAt = 0;
 function buddyBlocked() { // Not on top of the avatar review, the avatar maker or the welcome screen
   const on = id => { const e = document.getElementById(id); return !!e && e.classList.contains('on'); };
-  return on('rv-sheet') || on('ava-maker') || on('s-welcome') || !!document.getElementById('splash');
+  return on('rv-sheet') || on('ava-maker') || on('s-welcome') || on('explain-stage') || !!document.getElementById('splash'); // the big avatar on the stage does its own praising
 }
 function buddySay(text, sub, pose, big) {
   const el = document.getElementById('buddy');
