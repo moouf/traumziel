@@ -93,7 +93,7 @@ function rdGetAllLines(){
 }
 function rdPlayFrom(startIdx){
   var pb=document.getElementById("rd-pause-btn");
-  if(pb){pb.disabled=false;pb.style.opacity="1";}
+  if(pb){pb.disabled=false;pb.style.opacity="1";pb.style.display="";} // shown only while playing or paused
   var allLines=rdGetAllLines();
   var i=startIdx, run=++_rdRun;
   function nxt(){
@@ -163,7 +163,7 @@ function rdStopPlay(){
   window.speechSynthesis.cancel();
   if(_rdTmr){clearTimeout(_rdTmr);_rdTmr=null;}
   var pb=document.getElementById("rd-pause-btn");
-  if(pb){pb.textContent="⏸";}
+  if(pb){pb.textContent="⏸";pb.style.display="none";}
   var ws=document.querySelectorAll(".rd-w.playing");
   for(var i=0;i<ws.length;i++)ws[i].classList.remove("playing");
   _rdPaused=false;

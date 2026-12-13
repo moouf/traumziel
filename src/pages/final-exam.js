@@ -1,6 +1,26 @@
 // Placement exam for the whole level.
 
+// The intro card is filled from the active course's exam and lessons (Turkish and Japanese have none yet)
+const FE_INTRO_SKILLS = {
+  wortschatz: ['📚 المفردات', ''], grammatik: ['📘 القواعد', ''], lesen: ['📖 القراءة', 'نص + '],
+  hoeren: ['🎧 الاستماع', 'حوار + '], sprechen: ['🗣️ التحدث', '', ' مواقف'], schreiben: ['✍️ الكتابة', ''],
+};
+function feQCount(n) { return n === 1 ? 'سؤال واحد' : n === 2 ? 'سؤالين' : n <= 10 ? n + ' أسئلة' : n + ' سؤال'; }
+function renderFeIntro() {
+  const count = {};
+  FINAL_EXAM.forEach(q => { count[q.skill] = (count[q.skill] || 0) + 1; });
+  const scope = document.getElementById('fe-intro-scope');
+  if(scope) scope.textContent = LESSONS.length > 1 ? `امتحان شامل على كل الدروس (1-${LESSONS.length})` : 'امتحان شامل على كل الدروس';
+  const skills = document.getElementById('fe-intro-skills');
+  if(skills) skills.innerHTML = Object.keys(count).map(sk => {
+    const [label, pre, post] = FE_INTRO_SKILLS[sk] || [FE_SKILL_LABELS[sk] || sk, ''];
+    return `<div>${label} — ${pre}${feQCount(count[sk])}${post || ''}</div>`;
+  }).join('');
+  const total = document.getElementById('fe-intro-total');
+  if(total) total.textContent = `إجمالي ${feQCount(FINAL_EXAM.length)} — خد وقتك وركّز 💪`;
+}
 function startFinalExam() {
+  if(!FINAL_EXAM.length) { goTo('s-lesson'); return; } // this course has no placement exam yet
   feStep = Object.keys(feAnswered).length < FINAL_EXAM.length ? Object.keys(feAnswered).length : 0;
   renderFinalExam();
   goTo('s-final-exam');

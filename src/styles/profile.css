@@ -90,8 +90,8 @@ html[data-theme="dark"] .pd-hero{background:linear-gradient(135deg,#4f46e5 0%,#6
 .pd-les-n{font-size:12px;font-weight:900;color:var(--text-secondary)}
 .pd-les-pct{font-size:12px;font-weight:900;color:var(--text-primary);direction:ltr}
 .pd-les.done .pd-les-pct{color:var(--ok-text)}
-.pd-les-t{font-size:13px;font-weight:800;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pd-les-bar{height:6px;border-radius:99px;background:var(--border-soft);overflow:hidden}
+.pd-les-t{font-size:13px;font-weight:800;line-height:1.45;color:var(--text-primary);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.pd-les-bar{height:6px;border-radius:99px;background:var(--border-soft);overflow:hidden;margin-top:auto}
 .pd-les-bar i{display:block;height:100%;border-radius:99px}
 /* Settings */
 .pd-section-title{font-size:14px;font-weight:800;color:var(--text-secondary);margin:6px 4px 10px}
