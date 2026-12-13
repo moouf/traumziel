@@ -41,9 +41,16 @@ function _runSpeech(targetDe, onSuccess, onFail) {
     }
   }, 8000);
 
+  let answered = false;
   r.onresult = (e) => {
+    // One recording = one answer. Chrome can keep the mic open and send more
+    // results after the first (even hearing the app's own praise): take the
+    // first, then close the mic.
+    if (answered) return;
+    answered = true;
     resultFired = true;
     clearTimeout(timeout);
+    try { r.abort(); } catch(err) {}
     const transcripts = Array.from(e.results[0]).map(a => speechNorm(a.transcript)).filter(t => t.length > 0);
     if (!transcripts.length) { onFail('no-result'); return; }
     // The word as written, and for Japanese also its kana reading (the recogniser may answer in either)
@@ -66,6 +73,7 @@ function _runSpeech(targetDe, onSuccess, onFail) {
 
   r.onerror = (e) => {
     clearTimeout(timeout);
+    if (answered) return; // the abort after the answer is not a failure
     resultFired = true; // prevent double-fire
     const fatal = ['not-allowed', 'service-not-available', 'audio-capture'];
     if (fatal.includes(e.error)) {
