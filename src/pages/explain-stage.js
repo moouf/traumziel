@@ -15,14 +15,19 @@
 // removed so the next opening walks in again. Mobile safe-area respected,
 // RTL untouched. Never inside a quiz/book test/placement exam.
 
-let _stageOpen = false, _stageGen = 0, _stageOnClose = null, _stageActions = [];
+let _stageOpen = false, _stageGen = 0, _stageOnClose = null, _stageActions = [], _stageSkip = null, _stagePaused = false;
 const STAGE_BUSY = /^s-(quiz|artikel-challenge|bookquiz\d*|course-bq|final-exam|grammar-quiz)$/;
 
 function explainStageIsOpen() { return _stageOpen; }
 function _stageFig() { return document.getElementById('explain-stage-fig'); }
 function _stageBubble(text) {
   const b = document.getElementById('explain-stage-bubble');
-  if(b && text != null) b.innerHTML = avaBidiHtml(String(text).replace(/\n/g, '<br>'));
+  if(b && text != null) {
+    // Only the words being spoken now: the bubble is replaced, never appended to
+    const t = String(text);
+    b.innerHTML = t.trim() ? `<div class="explain-stage-bubble-txt">${avaBidiHtml(t.replace(/\n/g, '<br>'))}</div>` : '';
+    b.classList.toggle('empty', !t.trim());
+  }
   return b;
 }
 function explainStageSetText(text) { _stageBubble(text); }
@@ -45,7 +50,7 @@ function explainStageOpen(opts) {
   const fig = _stageFig();
   if(!stage || !fig) return false;
   const gen = ++_stageGen;
-  _stageOpen = true;
+  _stageOpen = true; _stageSkip = null; _stageSetPaused(false);
   _stageOnClose = o.onClose || null;
   _stageActions = o.actions || [];
   fig.innerHTML = avaFigure(o.pose || 'idle');
@@ -71,13 +76,14 @@ function explainStageOpen(opts) {
   else fig.classList.add('aa-enter');
   // Speech starts once the avatar has settled (walk .9s), or at once when
   // the user prefers reduced motion. Mouth follows the clip via avaAnim.
-  const settle = (window.avaAnim && avaAnim.reducedMotion && avaAnim.reducedMotion()) ? 0 : 900;
+  const settle = (window.avaAnim && avaAnim.reducedMotion && avaAnim.reducedMotion()) ? 0 : 120; // the walk-in still runs ~900ms; the voice starts with it
   const done = () => { if(gen === _stageGen && o.onDone) { try { o.onDone(); } catch(e) {} } };
   setTimeout(() => {
     if(gen !== _stageGen || !_stageOpen) return;
-    if(typeof o.speak === 'function') { if(o.speak(fig, done) === false) done(); return; }
+    if(typeof o.speak === 'function') { _stageSkip = done; if(o.speak(fig, done) === false) done(); return; }
     const segs = o.segments || [];
     let i = 0;
+    _stageSkip = () => next();
     const next = () => {
       if(gen !== _stageGen || !_stageOpen) return;
       if(i >= segs.length) { done(); return; } // clip ended: stop and wait
@@ -98,6 +104,7 @@ function explainStageClose() {
   if(!_stageOpen) return;
   _stageOpen = false;
   _stageGen++; // no segment may start after close
+  _stageSkip = null; _stageSetPaused(false);
   const stage = document.getElementById('explain-stage');
   if(stage) stage.classList.remove('on');
   avaStop(_stageFig());
@@ -111,9 +118,69 @@ function explainStageClose() {
   if(cb) { try { cb(); } catch(e) {} }
 }
 // Backdrop tap closes; taps on the avatar/bubble/actions do not (point 6).
+// The inner layout box covers the whole stage, so "backdrop" = anything that
+// is not the bubble, the avatar, the buttons or the X.
 function explainStageBackdrop(ev) {
-  if(ev && ev.target && ev.target.id === 'explain-stage') explainStageClose();
+  const t = ev && ev.target;
+  if(!t || !t.closest) return;
+  if(t.closest('.explain-stage-bubble, .explain-stage-fig, .explain-stage-actions, .explain-stage-x')) return;
+  explainStageClose();
 }
+// ── Interactive while it talks: tap the bubble or the avatar = pause / resume
+// the clip; long press = skip to the next segment. ──
+function _stageSetPaused(on) {
+  _stagePaused = !!on;
+  const st = document.getElementById('explain-stage');
+  if(st) st.classList.toggle('paused', _stagePaused);
+}
+function explainStageTogglePause() {
+  if(!_stageOpen) return;
+  const el = typeof _clipEl !== 'undefined' ? _clipEl : null, fig = _stageFig();
+  if(!el || !el.src) return;
+  if(_stagePaused) {
+    _stageSetPaused(false);
+    Promise.resolve(el.play()).then(() => { if(fig && window.avaAnim) avaAnim.talkStart(fig, el); }).catch(() => {});
+  } else if(!el.paused && !el.ended) {
+    el.pause();
+    _stageSetPaused(true);
+    if(fig && window.avaAnim) avaAnim.talkStop(fig);
+    if(fig) { fig.classList.remove('talk'); delete fig.dataset.mouth; }
+  }
+}
+function explainStageSkip() {
+  if(!_stageOpen || !_stageSkip) return;
+  const go = _stageSkip;
+  // Silence the current clip without letting its onended fire (sequence bump)
+  if(typeof _clipSeq !== 'undefined') _clipSeq++;
+  try { if(_clipEl) _clipEl.pause(); } catch(e) {}
+  const fig = _stageFig();
+  if(fig && window.avaAnim) avaAnim.talkStop(fig);
+  if(fig) { fig.classList.remove('talk'); delete fig.dataset.mouth; }
+  _stageSetPaused(false);
+  go();
+}
+(function() {
+  const LONG = 550;
+  let timer = 0, longFired = false, startX = 0, startY = 0;
+  const target = e => e.target && e.target.closest && e.target.closest('.explain-stage-bubble, .explain-stage-fig');
+  document.addEventListener('pointerdown', e => {
+    if(!_stageOpen || !target(e)) return;
+    longFired = false; startX = e.clientX; startY = e.clientY;
+    clearTimeout(timer);
+    timer = setTimeout(() => { longFired = true; if(typeof vibe === 'function') vibe(); explainStageSkip(); }, LONG);
+  }, true);
+  document.addEventListener('pointermove', e => { // a scroll inside a long bubble is not a press
+    if(timer && (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10)) { clearTimeout(timer); timer = 0; longFired = true; }
+  }, true);
+  ['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(timer); timer = 0; }, true));
+  document.addEventListener('click', e => {
+    if(!_stageOpen || !target(e)) return;
+    e.stopPropagation();
+    if(longFired) { longFired = false; return; }
+    explainStageTogglePause();
+  }, true);
+  document.addEventListener('contextmenu', e => { if(_stageOpen && target(e)) e.preventDefault(); }, true);
+})();
 document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && _stageOpen) { e.preventDefault(); e.stopPropagation(); explainStageClose(); }
 }, true);

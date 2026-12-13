@@ -6,7 +6,7 @@
 .explain-stage{position:fixed;inset:0;z-index:1200;display:none;background:rgba(15,17,35,.55);direction:rtl}
 .explain-stage.on{display:block}
 .explain-stage-x{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:14px;width:44px;height:44px;border:0;border-radius:50%;background:var(--card-bg);color:var(--text-primary);font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.25);z-index:2}
-.explain-stage-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
+.explain-stage-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:calc(16px + env(safe-area-inset-top)) 16px calc(120px + max(42vh, 240px) + env(safe-area-inset-bottom))}
 .explain-stage-bubble{max-width:88%;max-height:34vh;overflow-y:auto;padding:14px 18px;border-radius:22px;border-bottom-right-radius:6px;background:var(--card-bg);color:var(--text-primary);box-shadow:0 14px 34px rgba(0,0,0,.28);direction:rtl;text-align:start;font-size:16px;font-weight:700;line-height:1.7;margin-bottom:14px}
 .explain-stage-figwrap{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + env(safe-area-inset-bottom));height:42vh;min-height:240px}
 .explain-stage-fig{height:100%;aspect-ratio:120/225}
@@ -23,6 +23,20 @@
 .explain-stage-btn.ghost{background:rgba(255,255,255,.14);color:#fff}
 html[data-theme="dark"] .explain-stage-btn{color:#c7d2fe}
 html[data-theme="dark"] .explain-stage-btn.pri{color:#fff}
+@media (max-height:700px){.explain-stage-bubble{max-height:24vh}}
+@media (max-height:520px){.explain-stage-figwrap{height:32vh;min-height:0}.explain-stage-inner{padding-bottom:calc(120px + 32vh + env(safe-area-inset-bottom))}.explain-stage-bubble{max-width:calc(100% - 132px)}}
+/* Speech bubble out of the mouth: only the segment being spoken, tail pointing down at the head */
+.explain-stage-bubble{position:relative;overflow:visible;display:flex;flex-direction:column;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.explain-stage-bubble.empty{visibility:hidden}
+.explain-stage-bubble-txt{min-height:0;overflow-y:auto}
+.explain-stage-bubble::after{content:"";position:absolute;bottom:-9px;left:50%;transform:translateX(-50%) rotate(45deg);width:18px;height:18px;background:var(--card-bg);border-radius:3px}
+.explain-stage-fig{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.explain-stage.paused .explain-stage-bubble{opacity:.82}
+/* Life while talking: slow head tilt + small hand raise, reusing the SVG groups (no new art, transform only) */
+.explain-stage-fig.aa-talking .ava-hd{animation:stageTilt 3.2s ease-in-out infinite;transform-box:view-box;transform-origin:60px 98px}
+.explain-stage-fig.aa-talking .ava-arm1.ava-a-hang .ava-fore{animation:stageHand 2.6s ease-in-out infinite}
+@keyframes stageTilt{0%,100%{transform:rotate(0deg)}30%{transform:rotate(-3deg)}65%{transform:rotate(2.2deg)}}
+@keyframes stageHand{0%,100%{transform:rotate(0deg)}40%,60%{transform:rotate(calc(var(--d,1) * -22deg))}}
 @media (prefers-reduced-motion: reduce){
-  .explain-stage-fig.aa-enter,.explain-stage-fig.talk > *{animation:none !important}
+  .explain-stage-fig.aa-enter,.explain-stage-fig.talk > *,.explain-stage-fig.aa-talking .ava-hd,.explain-stage-fig.aa-talking .ava-fore{animation:none !important}
 }

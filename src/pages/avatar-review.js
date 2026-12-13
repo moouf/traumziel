@@ -25,6 +25,7 @@ function rvBuild(w) {
   return { w, type: 'de2ar', ans: w.ar, opts: sh([w.ar, ...rvOthers(w, 'ar', 3)]) };
 }
 let _rvBubbleText = '';
+const RV_GREETING_SPOKEN = 'وحشتني! عامل إيه؟ يلا نراجع شوية من اللي ذاكرته؟';
 function rvSay(html, pose, opts) { // The standing avatar talks. pose: wave / idle / cheer / thumb / sad
   // opts: a function (onend) or { onend }. No listen button: the bubble tries
   // to speak as soon as it appears; if the browser refuses autoplay, the
@@ -38,7 +39,9 @@ function rvSay(html, pose, opts) { // The standing avatar talks. pose: wave / id
   const o = typeof opts === 'function' ? { onend: opts } : (opts || {});
   const tmp = document.createElement('div'); tmp.innerHTML = html;
   _rvBubbleText = tmp.textContent || '';
-  return avaSpeak(_rvBubbleText, { fig: f, onend: o.onend, greeting: !!o.greeting });
+  // The greeting bubble has the user's name and a random count, so no clip can match it:
+  // speak one fixed recorded sentence instead (audio/egy1/105uckgsuhc.mp3)
+  return avaSpeak(o.greeting ? RV_GREETING_SPOKEN : _rvBubbleText, { fig: f, onend: o.onend, greeting: !!o.greeting });
 }
 function rvDots() { return `<div class="rv-dots">${_rv.qs.map((_, k) => `<i class="${k < _rv.i ? (_rv.res[k] ? 'ok' : 'bad') : k === _rv.i ? 'on' : ''}"></i>`).join('')}</div>`; }
 function rvSpeak() { if(!_rv || !_rv.qs[_rv.i]) return; spkWord(_rv.qs[_rv.i].w); }
@@ -63,7 +66,7 @@ function rvMaybeStart(tries) {
   const hiAr = ({ tr: 'أهلاً', ja: 'أهلاً' })[COURSE.id] || ''; // its Arabic meaning, so the greeting is never a bare foreign word
   const hello = /[؀-ۿ]/.test(userName) ? `${hi1} ${rvEsc(userName)}!` : `<bdi dir="ltr">${hi1} ${rvEsc(userName)}!</bdi>`;
   rvSay(`${hello}${hiAr ? ` <span style="font-size:13px;color:var(--text-secondary)">(${hiAr})</span>` : ''} 👋 ${hi}<small>يلا نراجع شوية؟ ${_pdQs(n)} بس من اللي ذاكرته 💪</small>`, 'wave', { greeting: true }); // speaks on appearance; pending until first tap if autoplay is refused; rvClose never cuts it
-  document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvExplain()">اشرحلي 🔊</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
+  document.getElementById('rv-body').innerHTML = `<button class="wlc-btn" onclick="vibe(); rvNext()">يلا بينا 🚀</button><button class="ava-sheet-close" onclick="vibe(); rvClose()">مش دلوقتي</button>`;
   document.getElementById('rv-sheet').classList.add('on');
   tzTrack('avatar_review_shown', { questions: n });
 }
