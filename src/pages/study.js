@@ -32,15 +32,17 @@ function _playCurrentAudio(isManualClick, onend) {
     // Only a card whose back is a sentence turns by itself; letter cards,
     // verb tables and cards without a sentence wait for the learner's flip.
     const ex = w.ex && ttsClean(w.ex);
-    const autoTurn = !isLetterCard(w) && !(w.conj && w.conj.length) && !!ex && ex !== ttsClean(_spkWordText(w, false));
+    const autoTurn = _cardTurnsItself(w);
     const cin0 = document.getElementById('cin');
     if(!autoTurn || (cin0 && cin0.classList.contains('fl'))) { // just the face shown
       if(cin0 && cin0.classList.contains('fl') && ex) { if(!tzClipPlay(ex, finish, finish)) finish(); }
       else spkWord(w, false, finish);
       return;
     }
+    let wordDone = false, guard = 0;
     const afterWord = () => {
-      if(chain !== _playChainSeq) return;
+      if(wordDone || chain !== _playChainSeq) return;
+      wordDone = true; clearTimeout(guard);
       setTimeout(() => { // a beat after the word, then the card turns
         if(chain !== _playChainSeq) return;
         const cin = document.getElementById('cin');
@@ -51,9 +53,12 @@ function _playCurrentAudio(isManualClick, onend) {
         setTimeout(() => { // the turn is seen, then the sentence
           if(chain !== _playChainSeq) return;
           if(!tzClipPlay(ex, finish, finish)) finish();
-        }, 600);
-      }, 700);
+        }, 900);
+      }, 1300); // the word gets its moment before the card turns (Mohamed, 2026-12-14)
     };
+    // Safety: a word without a recorded clip uses the device voice, whose
+    // end event some phones never send — the card must still turn.
+    guard = setTimeout(afterWord, 3000 + 150 * _spkWordText(w, false).length);
     spkWord(w, false, afterWord);
     return;
   }
@@ -74,6 +79,21 @@ function _playCurrentAudio(isManualClick, onend) {
   if(isFlipped) {
     audioDelayTimer = setTimeout(()=>{ if(chain !== _playChainSeq) return; if(w.ex) spk(w.ex, null, onend); else spkWord(w, false, onend); },1000);
   } else spkWord(w, false, onend);
+}
+// A card whose back is a sentence turns by itself after its word (on
+// appearance and on استمع); letter cards, verb tables and cards without a
+// sentence wait for the learner's flip.
+function _cardTurnsItself(w) {
+  const ex = w && w.ex && ttsClean(w.ex);
+  return !!w && !isLetterCard(w) && !(w.conj && w.conj.length) && !!ex && ex !== ttsClean(_spkWordText(w, false));
+}
+// New card on screen: word → the card turns → sentence (Mohamed, 2026-12-14),
+// the same sequence as استمع; tapping استمع while it runs stops it.
+function _cardAutoPlay() {
+  const w = sesW[si]; if(!w) return;
+  _listenPlaying = false; _playChainSeq++; // the previous card's sequence is over
+  if(_cardTurnsItself(w)) _playCurrentAudio(true, null);
+  else playCurrentAudio(false);
 }
 function renderCard() {
   if(si>=sesW.length) return;
@@ -139,7 +159,7 @@ function renderCard() {
   studyAvaRender(w);
   // The avatar prompt for THIS card owns the audio (frame + word clips);
   // otherwise the card word auto-plays as before.
-  if(!studyAvaPending()) playCurrentAudio(false);
+  if(!studyAvaPending()) _cardAutoPlay();
   clearTimeout(flipTimer);
 }
 function flipCard(manual=false) {
@@ -384,7 +404,7 @@ function studyAvaDismiss() { // مش دلوقتي: hide for this session only, p
   if(typeof explainStageIsOpen === 'function' && explainStageIsOpen()) explainStageClose();
   studyAvaHide();
   avaStop(document.getElementById('study-ava-fig'));
-  if(sesW[si]) playCurrentAudio(false); // card audio resumes
+  if(sesW[si]) _cardAutoPlay(); // card audio resumes: word → turn → sentence
 }
 function studyAvaHide() {
   clearTimeout(_studyAvaTimer);
