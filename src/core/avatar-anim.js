@@ -35,7 +35,18 @@
     return analyser;
   }
 
+  // Apple (iPhone/iPad Safari, every iOS browser, Mac Safari): never route the
+  // shared clip element through Web Audio. Once bound, WebKit sends its sound
+  // only through the AudioContext, which iOS keeps suspended or mutes with the
+  // silent switch — every word and sentence went silent (2026-12-14). There
+  // the mouth uses the gentle talk pulse instead of the real amplitude.
+  function isApple() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ||
+      /^Apple/.test(navigator.vendor || '');
+  }
   function bind(media) {
+    if (isApple() && !media.__avaSrc) return false;
     var c = audioCtx();
     if (!c) return false;
     try {

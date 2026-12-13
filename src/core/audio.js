@@ -4,6 +4,11 @@
 // AUDIO
 // ────────────────────────────────────────────
 let audioCtx = null;
+// iPhone/iPad (Safari 16.4+): this is a learning app — its sound must play
+// even with the silent switch on, like a video. 'playback' also stops the
+// switch from muting the short sound effects (Web Audio).
+try { if(navigator.audioSession) navigator.audioSession.type = 'playback'; } catch(e) {}
+function _appleAudio() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /^Apple/.test(navigator.vendor || ''); }
 function initAudio() { if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }
 function playSfx(type) {
   if(!soundEnabled) return;
@@ -121,7 +126,7 @@ function avaMouthStart(fig, el) {
   if(!fig || _avaReducedMotion()) return;
   _avaMouthFig = fig; fig.classList.add('talk');
   if(window.avaAnim && el) return; // motion module drives the mouth (--mo) from the same clip
-  if(el) { // recorded file: drive the mouth from real amplitude, one reused chain
+  if(el && !_appleAudio()) { // recorded file: drive the mouth from real amplitude, one reused chain (never on Apple: see avatar-anim.js bind)
     try {
       initAudio();
       if(audioCtx.state === 'suspended') audioCtx.resume();
