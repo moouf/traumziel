@@ -29,22 +29,32 @@ function _playCurrentAudio(isManualClick, onend) {
     // playCurrentAudio is suppressed in this path (flag), so the back-face
     // clip never plays twice. Sentence is recorded-clip only: no clip =
     // silent, never speechSynthesis.
+    // Only a card whose back is a sentence turns by itself; letter cards,
+    // verb tables and cards without a sentence wait for the learner's flip.
+    const ex = w.ex && ttsClean(w.ex);
+    const autoTurn = !isLetterCard(w) && !(w.conj && w.conj.length) && !!ex && ex !== ttsClean(_spkWordText(w, false));
+    const cin0 = document.getElementById('cin');
+    if(!autoTurn || (cin0 && cin0.classList.contains('fl'))) { // just the face shown
+      if(cin0 && cin0.classList.contains('fl') && ex) { if(!tzClipPlay(ex, finish, finish)) finish(); }
+      else spkWord(w, false, finish);
+      return;
+    }
     const afterWord = () => {
       if(chain !== _playChainSeq) return;
-      const cin = document.getElementById('cin');
-      if(cin && !cin.classList.contains('fl')) {
-        _flipSuppressAudio = true;
-        try { flipCard(false); } finally { _flipSuppressAudio = false; }
-      }
-      setTimeout(() => {
+      setTimeout(() => { // a beat after the word, then the card turns
         if(chain !== _playChainSeq) return;
-        const ex = w.ex && ttsClean(w.ex);
-        if(!ex || ex === ttsClean(_spkWordText(w, false))) { finish(); return; }
-        if(!tzClipPlay(ex, finish, finish)) finish();
-      }, 250); // 200-300ms gap so the flip is seen
+        const cin = document.getElementById('cin');
+        if(cin && !cin.classList.contains('fl')) {
+          _flipSuppressAudio = true;
+          try { flipCard(false); } finally { _flipSuppressAudio = false; }
+        }
+        setTimeout(() => { // the turn is seen, then the sentence
+          if(chain !== _playChainSeq) return;
+          if(!tzClipPlay(ex, finish, finish)) finish();
+        }, 600);
+      }, 700);
     };
-    if(isLetterCard(w)) spkWord(w, false, afterWord);
-    else spkWord(w, false, afterWord);
+    spkWord(w, false, afterWord);
     return;
   }
   const chain = ++_playChainSeq;
@@ -170,7 +180,7 @@ function _studyAvaSeen(w) {
   return (st.c || 0) + (st.w || 0) + (avaRepeatedMap()[w.de] || 0);
 }
 function _studyAvaSave() {
-  try { sessionStorage.setItem(progressKey('ava_study_sample_' + _studyAvaSectionKey),
+  try { sessionStorage.setItem(progressKey('ava_study_say_' + _studyAvaSectionKey),
     JSON.stringify({ words: _studyAvaSample || [], done: [...(_studyAvaDone || [])] })); } catch(e) {}
 }
 // C fix (Instinct review 2026-12-12): the ~5 sample is drawn from the
@@ -188,14 +198,15 @@ function _studyAvaBuildSample() {
   if(!_egyClips || !_clips) return false; // indexes still loading
   _studyAvaSectionKey = sectionId;
   let stored = null;
-  try { stored = JSON.parse(sessionStorage.getItem(progressKey('ava_study_sample_' + sectionId)) || 'null'); } catch(e) {}
+  try { stored = JSON.parse(sessionStorage.getItem(progressKey('ava_study_say_' + sectionId)) || 'null'); } catch(e) {}
   if(stored && Array.isArray(stored.words) && stored.words.length) {
     _studyAvaSample = stored.words;
     _studyAvaDone = new Set(stored.done || []);
     return true;
   }
   const pool = (sesW || []).filter(w => !isLetterCard(w) && w.ar && avaPromptableWord(w));
-  _studyAvaSample = avaSampleWords(pool, 5, _studyAvaSeen).map(w => w.de);
+  // Only one or two words per section (Mohamed, 2026-12-13): two when the section has many words
+  _studyAvaSample = avaSampleWords(pool, (sesW || []).length >= 10 ? 2 : 1, _studyAvaSeen).map(w => w.de);
   _studyAvaDone = new Set();
   _studyAvaSave();
   return true;
@@ -257,16 +268,84 @@ function studyAvaRender(w) {
   const opened = explainStageOpen({
     bubbleText: 'قولها ورايا: ' + w.de + ' 🎤',
     pose: 'explain',
+    say: _sayHtml(w),
     speak: (fig, done) => avaSpeakWordPrompt(w, fig,
       () => { _studyAvaText(true); done(); }, _studyAvaHooks()),
-    actions: [
-      { label: 'تاني', fn: () => studyAvaAgain() },
-      { label: 'قلتها ✓', cls: 'pri', fn: () => studyAvaSaid() },
-      { label: 'مش دلوقتي', cls: 'ghost', fn: () => studyAvaDismiss() },
-    ],
-    onClose: () => { _studyAvaActive = false; _studyAvaText(true); },
+    onClose: () => { _studyAvaActive = false; _sayTok++; _studyAvaText(true); },
   });
   if(!opened) { _studyAvaActive = false; _studyAvaText(true); }
+}
+// ── Say-it prompt (Mohamed, 2026-12-13): the avatar walks in and says
+// «قولها ورايا»; below it only a big mic and «مش دلوقتي». The app checks the pronunciation (speech recognition in the course's
+// language, the same fuzzy match as the speaking questions). Right = the
+// avatar cheers and the prompt closes; wrong = a short «جرب تاني».
+// No recogniser / mic refused = the old «قلتها ✓» button. Feedback is
+// text only: Arabic is never spoken by the device voice.
+let _sayTok = 0, _sayTries = 0;
+function _sayEsc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+function _sayHtml(w) {
+  _sayTok++; _sayTries = 0;
+  const mic = supportsSpeechRecognition();
+  return `<div class="sy" data-state="idle">
+    <div class="sy-ctl">
+      <div class="sy-status" id="sy-status" aria-live="polite"></div>
+      ${mic ? `<button type="button" class="sy-mic" id="sy-mic" aria-label="دوس واتكلم" onclick="event.stopPropagation();vibe();sayListen()"><span class="sy-ring"></span>${MIC_ICON}</button>` : ''}
+      <div class="sy-links">
+        <button type="button" class="sy-said${mic ? ' sy-hide' : ''}" id="sy-said" onclick="event.stopPropagation();vibe();studyAvaSaid()">قلتها ✓</button>
+        <button type="button" class="sy-next sy-hide" id="sy-next" onclick="event.stopPropagation();vibe();studyAvaLater()">كمّل</button>
+        <button type="button" class="sy-skip" onclick="event.stopPropagation();vibe();studyAvaDismiss()">مش دلوقتي</button>
+      </div>
+    </div>
+  </div>`;
+}
+function _saySet(state, msg) {
+  const root = document.querySelector('#explain-stage-say .sy');
+  if(!root) return;
+  root.dataset.state = state;
+  const st = document.getElementById('sy-status');
+  if(st && msg != null) st.innerHTML = msg;
+}
+function _sayShow(id, on) { const b = document.getElementById(id); if(b) b.classList.toggle('sy-hide', !on); }
+function sayListen() {
+  const w = sesW[si];
+  const root = document.querySelector('#explain-stage-say .sy');
+  if(!w || !root || root.dataset.state === 'listen' || root.dataset.state === 'ok') return;
+  const tok = ++_sayTok;
+  avaStop(); try { window.speechSynthesis.cancel(); } catch(e) {} // the mic must not hear the app
+  _saySet('listen', 'بسمعك…');
+  const live = () => tok === _sayTok && explainStageIsOpen() && sesW[si] === w;
+  _runSpeech(w.de, (ok, said) => {
+    if(!live()) return;
+    if(ok) {
+      _saySet('ok', 'برافو! نطقك مظبوط 👏');
+      if(typeof playSfx === 'function') playSfx('cor');
+      const fig = document.getElementById('explain-stage-fig');
+      if(fig) fig.innerHTML = avaFigure('cheer');
+      setTimeout(() => { if(live()) studyAvaSaid(); }, 1700);
+      return;
+    }
+    _sayTries++;
+    _saySet('bad', 'قريب! جرب تاني');
+    if(_sayTries >= 2) _sayShow('sy-next', true);
+  }, code => {
+    if(!live()) return;
+    if(code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || code === 'no-api' || code === 'start-failed') {
+      _saySet('err', 'محتاج إذن المايك');
+      _sayShow('sy-said', true);
+      return;
+    }
+    _sayTries++;
+    _saySet('bad', 'مسمعتش، جرب تاني');
+    if(_sayTries >= 2) { _sayShow('sy-next', true); _sayShow('sy-said', true); }
+  });
+}
+function studyAvaLater() { // كمّل: leave this word for now without recording it
+  const w = sesW[si];
+  if(w && _studyAvaDone) { _studyAvaDone.add(w.de); _studyAvaSave(); }
+  _studyAvaSaidKey = _studyAvaCardKey;
+  _studyAvaActive = false;
+  if(explainStageIsOpen()) explainStageClose();
+  _studyAvaText(true);
 }
 function studyAvaAgain() { // تاني: the foreign word clip only, no Arabic frame
   const w = sesW[si];

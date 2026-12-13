@@ -58,5 +58,5 @@ function startRevSes(type) {
   sesW=shWeighted(pool); si=0; sesType=type;
   appState.sessionType='review'; appState.entryPoint='review'; appState.hasMistakes=false;
   document.getElementById('study-bk').onclick=()=>{ vibe(); goTo('s-review'); };
-  renderCard(); goTo('s-study');
+  goTo('s-study'); renderCard(); // screen first: the screen change stops audio, so the first card's word must start after it
 }

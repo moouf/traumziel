@@ -68,7 +68,7 @@ function startCatStudy() {
   sesW = shWeighted(words); si=0; sesType='new';
   appState.sessionType='study'; appState.entryPoint='lesson'; appState.hasMistakes=false;
   document.getElementById('study-bk').onclick = ()=>{ vibe(); goTo('s-catdetail'); };
-  renderCard(); goTo('s-study');
+  goTo('s-study'); renderCard(); // screen first: the screen change stops audio, so the first card's word must start after it
 }
 function startCatQuiz() {
   const words = getActiveW().filter(w => w.cat === currentCatKey);

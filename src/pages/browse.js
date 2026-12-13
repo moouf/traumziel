@@ -74,6 +74,6 @@ function startStudyFromBrowse() {
   sesW=shWeighted(fullWordPool().filter(w=>selW.has(w.de))); si=0; sesType='new';
   appState.sessionType='study'; appState.entryPoint='browse'; appState.hasMistakes=false;
   document.getElementById('study-bk').onclick=()=>{ vibe(); goTo('s-browse'); };
-  renderCard(); goTo('s-study');
+  goTo('s-study'); renderCard(); // screen first: the screen change stops audio, so the first card's word must start after it
 }
 function togSelRev(de) { selRevW.has(de)?selRevW.delete(de):selRevW.add(de); renderRevTab(); }

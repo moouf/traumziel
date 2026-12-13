@@ -46,6 +46,7 @@ function explainStageSetText(text) { _stageBubble(text); }
 //   speak(fig, done)        custom playback (study word prompt, review line)
 //   bubbleText              initial bubble text (defaults to segments[0])
 //   board                   grammar topic: teach it on the chalkboard
+//   say                     HTML of the say-it panel (study word prompt with the mic check)
 //   pose                    avatar pose (default 'idle')
 //   actions: [{label, cls, fn}]  buttons under the ground line
 //   onClose                 called once when the stage closes
@@ -66,6 +67,9 @@ function explainStageOpen(opts) {
   const boardEl = document.getElementById('explain-stage-board');
   const useBoard = steps.length > 0 && !!boardEl;
   stage.classList.toggle('board', useBoard);
+  stage.classList.toggle('say', !useBoard && !!o.say);
+  const sayBox = document.getElementById('explain-stage-say');
+  if(sayBox) sayBox.innerHTML = (!useBoard && o.say) || '';
   _stageOnClose = o.onClose || null;
   _stageActions = o.actions || [];
   // teacher stance: one hand points up at the bubble; at the board he points with the hand on the board's side
@@ -130,7 +134,9 @@ function explainStageClose() {
   _stageSkip = null; _stageSetPaused(false);
   _bdStop();
   const stage = document.getElementById('explain-stage');
-  if(stage) stage.classList.remove('on', 'board');
+  if(stage) stage.classList.remove('on', 'board', 'say');
+  const sayBox = document.getElementById('explain-stage-say');
+  if(sayBox) sayBox.innerHTML = '';
   if(typeof bdClear === 'function') bdClear(document.getElementById('explain-stage-board'));
   avaStop(_stageFig());
   const fig = _stageFig();
@@ -148,7 +154,7 @@ function explainStageClose() {
 function explainStageBackdrop(ev) {
   const t = ev && ev.target;
   if(!t || !t.closest) return;
-  if(t.closest('.explain-stage-bubble, .explain-stage-board, .explain-stage-fig, .explain-stage-actions, .explain-stage-x')) return;
+  if(t.closest('.explain-stage-bubble, .explain-stage-board, .explain-stage-say, .explain-stage-fig, .explain-stage-actions, .explain-stage-x')) return;
   explainStageClose();
 }
 // ── Interactive while it talks: tap the bubble or the avatar = pause / resume

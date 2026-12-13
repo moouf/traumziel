@@ -147,3 +147,42 @@ html[data-theme="dark"] .explain-stage-btn.pri{color:#fff}
   .eb-to{opacity:1}
   .explain-stage.board .explain-stage-fig.bd-show .ava-fore{animation:none !important}
 }
+
+/* ── Say-it prompt (study word, mic check) ──
+   The avatar walks in and says «قولها ورايا»; under him only the mic and
+   «مش دلوقتي». A short status shows only after the mic is used. */
+.explain-stage-say{display:none}
+.explain-stage.say .explain-stage-say{display:block;position:absolute;left:0;right:0;bottom:0;pointer-events:none;z-index:2}
+.explain-stage.say .explain-stage-bubble{position:absolute !important;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+.explain-stage.say .explain-stage-actions{display:none}
+.explain-stage.say .explain-stage-figwrap{height:clamp(170px,40vh,360px);min-height:0;bottom:calc(178px + env(safe-area-inset-bottom))}
+.explain-stage.say .explain-stage-ground{bottom:calc(174px + env(safe-area-inset-bottom));width:min(60vw,300px)}
+.sy{display:flex;justify-content:center;padding:0 16px calc(18px + env(safe-area-inset-bottom));direction:rtl}
+.sy > *{pointer-events:auto}
+.sy-ctl{width:min(100%,400px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.sy-status{padding:5px 14px;border-radius:14px;font-size:14px;font-weight:800;text-align:center;color:#fff;background:rgba(15,17,35,.5);line-height:1.5}
+.sy-status:empty{visibility:hidden}
+.sy[data-state="ok"] .sy-status{background:#16a34a}
+.sy[data-state="bad"] .sy-status,.sy[data-state="err"] .sy-status{background:#d97706}
+.sy-mic{position:relative;width:76px;height:76px;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;background:linear-gradient(145deg,#818cf8,#4f46e5);box-shadow:0 10px 26px rgba(79,70,229,.55),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,background .3s}
+.sy-mic svg{width:32px;height:32px;position:relative}
+.sy-mic:active{transform:scale(.94)}
+.sy-ring{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+.sy[data-state="listen"] .sy-mic{background:linear-gradient(145deg,#f87171,#dc2626);box-shadow:0 10px 26px rgba(220,38,38,.5)}
+.sy[data-state="listen"] .sy-ring{animation:syPulse 1.2s ease-out infinite}
+.sy[data-state="ok"] .sy-mic{background:linear-gradient(145deg,#4ade80,#16a34a);box-shadow:0 10px 26px rgba(22,163,74,.5)}
+.sy-links{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.sy-links button{min-height:40px;padding:8px 16px;border-radius:14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.sy-said{border:0;background:#6366f1;color:#fff}
+.sy-next{border:0;background:#fff;color:#4f46e5}
+.sy-skip{border:1px solid rgba(255,255,255,.35);background:#2a2c52;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.sy-hide{display:none}
+@keyframes syPulse{0%{box-shadow:0 0 0 0 rgba(248,113,113,.7)}100%{box-shadow:0 0 0 22px rgba(248,113,113,0)}}
+@media (orientation:landscape) and (max-height:600px){
+  .explain-stage.say .explain-stage-figwrap{height:min(58vh,280px);bottom:calc(14px + env(safe-area-inset-bottom));left:38%}
+  .explain-stage.say .explain-stage-ground{bottom:calc(10px + env(safe-area-inset-bottom));left:38%;width:min(30vw,220px)}
+  .explain-stage.say .explain-stage-say{left:52%;top:0}
+  .sy{height:100%;align-items:center;padding:0 16px}
+  .sy-mic{width:66px;height:66px}
+}
+@media (prefers-reduced-motion: reduce){.sy[data-state="listen"] .sy-ring{animation:none}}
