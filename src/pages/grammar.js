@@ -233,6 +233,7 @@ function grExplainToggle() {
   if(btn) { btn.textContent = 'وقف ⏹'; btn.setAttribute('aria-label', 'وقف الشرح'); }
   const opened = explainStageOpen({
     segments: segs,
+    board: grCurrent, // the avatar writes each section on a chalkboard while it explains
     pose: 'explain',
     onDone: () => { if(myGen === _grExplainGen) { _grExplainPlaying = false; grExplainRefresh(); } },
     onClose: () => { if(myGen === _grExplainGen) { _grExplainPlaying = false; grExplainRefresh(); } },

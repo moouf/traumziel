@@ -166,6 +166,7 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
 </div>
 <div id="explain-stage" class="explain-stage" role="dialog" aria-label="شرح الأفتار" onclick="explainStageBackdrop(event)">
   <button type="button" class="explain-stage-x" aria-label="إغلاق" onclick="event.stopPropagation();vibe();explainStageClose()">✕</button>
+  <div class="explain-stage-board" id="explain-stage-board" aria-hidden="true"><div class="eb-surface"></div><div class="eb-tray"></div></div>
   <div class="explain-stage-inner">
     <div class="explain-stage-bubble" id="explain-stage-bubble" aria-live="polite"></div>
     <div class="explain-stage-figwrap"><div class="explain-stage-fig" id="explain-stage-fig"></div></div>
@@ -1915,6 +1916,7 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
 <script src="src/pages/avatar-maker.js"></script>
 <script src="src/pages/account.js"></script>
 <script src="src/pages/install-prompt.js"></script>
+<script src="src/pages/explain-board.js"></script>
 <script src="src/pages/explain-stage.js"></script>
 <script src="src/pages/avatar-review.js"></script>
 <script src="src/pages/buddy.js"></script>
