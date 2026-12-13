@@ -291,20 +291,13 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
     <div style="flex:1;overflow-y:auto;padding:20px 16px">
       <div class="gr-card" style="text-align:center;margin-bottom:16px">
         <div style="font-size:48px;margin-bottom:8px">📝</div>
-        <div style="font-size:18px;font-weight:900;color:var(--text-primary);margin-bottom:6px">امتحان شامل على كل الدروس (1-12)</div>
+        <div style="font-size:18px;font-weight:900;color:var(--text-primary);margin-bottom:6px" id="fe-intro-scope">امتحان شامل على كل الدروس</div>
         <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">الامتحان ده بيغطي كل المهارات: المفردات، القواعد، القراءة، الاستماع، التحدث والكتابة — وبيدّيك نتيجة من 100% مع تقييم مستواك وأهم حاجة محتاج تراجعها.</div>
       </div>
       <div class="gr-card" style="margin-bottom:16px">
         <div class="gr-rule-title" style="margin-bottom:10px">تفاصيل الامتحان</div>
-        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-quin)">
-          <div>📚 المفردات — 5 أسئلة</div>
-          <div>📘 القواعد — 5 أسئلة</div>
-          <div>📖 القراءة — نص + 5 أسئلة</div>
-          <div>🎧 الاستماع — حوار + 5 أسئلة</div>
-          <div>🗣️ التحدث — 5 أسئلة مواقف</div>
-          <div>✍️ الكتابة — 5 أسئلة</div>
-        </div>
-        <div style="margin-top:10px;font-size:12px;color:var(--text-tertiary)">إجمالي 30 سؤال — خد وقتك وركّز 💪</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--text-quin)" id="fe-intro-skills"></div>
+        <div style="margin-top:10px;font-size:12px;color:var(--text-tertiary)" id="fe-intro-total"></div>
       </div>
       <button class="btn btn-pri" style="width:100%" onclick="vibe();startFinalExam()">ابدأ الامتحان 🚀</button>
     </div>
@@ -480,7 +473,7 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
     </div>
     
     <div style="display:flex; justify-content:center; margin-bottom:10px">
-        <div id="art-streak" class="art-streak-box">🔥 Streak: 0</div>
+        <div id="art-streak" class="art-streak-box">صح ورا بعض: 0</div>
     </div>
 
     <div class="qbody" id="art-body"></div>
@@ -1724,7 +1717,7 @@ setTimeout(hideSplash,4500); // safety net: it must never stay on screen
     <button class="btn btn-pri" style="flex:1" id="rd-play-btn" onclick="vibe();rdPlayToggle()">
       ▶ اسمع المحادثة
     </button>
-    <button class="btn btn-sec" style="width:52px;min-width:52px;padding:0;font-size:18px" id="rd-pause-btn" onclick="vibe();rdPauseToggle()" title="إيقاف مؤقت">
+    <button class="btn btn-sec" style="width:52px;min-width:52px;padding:0;font-size:18px;display:none" id="rd-pause-btn" onclick="vibe();rdPauseToggle()" title="إيقاف مؤقت">
       ⏸
     </button>
   </div>

@@ -19,6 +19,11 @@
 .cp-col.p2 .cp-step{min-height:102px;background:linear-gradient(180deg,#e2e8f0,#94a3b8)}
 .cp-col.p3 .cp-step{min-height:84px;background:linear-gradient(180deg,#fed7aa,#ea8a3c)}
 .cp-col.me .cp-step{box-shadow:0 0 0 3px #6366f1}
+/* A podium place nobody holds yet, and the guest empty state */
+.cp-col.empty .cp-step{opacity:.35}
+.cp-empty{display:flex;flex-direction:column;align-items:center;gap:6px;margin:30px 16px 0;padding:24px 16px;border:2px dashed var(--border-soft);border-radius:22px;text-align:center;color:var(--text-secondary);font-size:14px;font-weight:700;line-height:1.7}
+.cp-empty b{font-size:17px;font-weight:900;color:var(--text-primary)}
+.cp-empty-ico{font-size:44px;line-height:1}
 .cp-num{font-size:24px;font-weight:900;line-height:1.15}
 .cp-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;font-weight:900}
 .cp-xp{font-size:12px;font-weight:800;white-space:nowrap}

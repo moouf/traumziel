@@ -23,7 +23,7 @@ function cpFig(e, pose) {
 }
 function cpXp(n) { return `<span class="cp-xp" dir="ltr">${(Number(n) || 0).toLocaleString('en')} XP</span>`; }
 function cpCol(e, place) {
-  if(!e) return `<div class="cp-col p${place}"><div class="cp-fig round"><span class="cp-ava cp-ava-txt">؟</span></div><div class="cp-step"><b class="cp-num">${place}</b><span class="cp-name">—</span></div></div>`;
+  if(!e) return `<div class="cp-col p${place} empty" aria-hidden="true"><div class="cp-step"><b class="cp-num">${place}</b></div></div>`; // nobody in this place yet
   return `<div class="cp-col p${place}${e.me ? ' me' : ''}">${place === 1 ? '<span class="cp-crown" aria-hidden="true">👑</span>' : ''}${cpFig(e, place === 1 ? 'cheer' : 'idle')}<div class="cp-step"><b class="cp-num">${e.rank}</b><bdi class="cp-name">${rvEsc(e.name)}</bdi>${cpXp(e.xp)}</div></div>`;
 }
 // Order from the right: second · first in the middle · third
@@ -38,7 +38,7 @@ function cpBoardHtml(d) {
     + `<div class="cp-list">${rows.slice(3).map(r => `<div class="cp-row${r.me ? ' me' : ''}"><span class="cp-rank">${r.rank}</span>${cpAva(r)}<bdi class="cp-name">${rvEsc(r.name)}${r.me ? ' (انت)' : ''}</bdi>${cpXp(r.xp)}</div>`).join('')}</div>`;
 }
 function cpGuestHtml() {
-  return cpPodium([])
+  return `<div class="cp-empty"><span class="cp-empty-ico" aria-hidden="true">🏆</span><b>المنافسة للي عندهم حساب</b><span>اتنافس مع اللي بيتعلموا معاك بالنقط (XP)</span></div>`
     + `<div class="cp-center" style="padding-top:8px">سجّل بالإيميل وشوف ترتيبك الكام 🔥<button class="wlc-btn" onclick="vibe(); cpJoin()">سجّل دلوقتي</button></div>`;
 }
 async function cpRender(force) {

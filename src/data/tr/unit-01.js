@@ -6,7 +6,7 @@ trUnit({
   topic: 'التعارف',
   cats: [
     ['greet', 'التحية والتعارف', 'Merhaba'],
-    ['letters', 'الحروف التركي الخاصة', 'Çç'],
+    ['letters', 'الحروف التركية الخاصة', 'Çç'],
     ['countries', 'البلاد والجنسيات', 'Türk'],
     ['numbers', 'الأرقام', '1-2-3'],
     ['class', 'في الفصل', 'Sınıf'],
@@ -172,7 +172,7 @@ trUnit({
       ['Resepsiyon', 'Teşekkürler. Oda numaranız on iki.', 'شكراً. أوضتك رقم 12.']]),
     trListen('4', 'Merhaba', '01', [['Merhaba!', 'أهلاً!'], ['Nasılsın?', 'إزيك؟'], ['İyiyim, teşekkürler.', 'كويس، شكراً.']]),
     trListen('5', 'Tanışalım — يلا نتعرف', '02', [['Adın ne?', 'اسمك إيه؟'], ['Benim adım Elif.', 'اسمي أليف.'], ['Memnun oldum.', 'تشرفنا.']]),
-    trListen('6', 'Alfabe öğreniyorum — بتعلم الحروف', '03', [['Türk alfabesinde yirmi dokuz harf var.', 'الحروف التركي فيها 29 حرف.'], ['Çay Ç ile, şeker Ş ile başlıyor.', '«çay» (شاي) بيبدأ بحرف Ç، و«şeker» (سكر) بيبدأ بحرف Ş.']]),
+    trListen('6', 'Alfabe öğreniyorum — بتعلم الحروف', '03', [['Türk alfabesinde yirmi dokuz harf var.', 'الحروف التركية 29 حرف.'], ['Çay Ç ile, şeker Ş ile başlıyor.', '«çay» (شاي) بيبدأ بحرف Ç، و«şeker» (سكر) بيبدأ بحرف Ş.']]),
     trListen('7', 'Milletler — الجنسيات', '04', [['Nerelisiniz?', 'حضرتك منين؟'], ['Ben Türküm, o Alman, sen Japonsun.', 'أنا تركي، هو ألماني، وإنت ياباني.']]),
     trListen('8', 'Kahvaltı — الفطار', '05', [['Kahvaltıda peynir, zeytin, ekmek ve çay var.', 'في الفطار فيه جبنة وزيتون وعيش وشاي.'], ['Afiyet olsun!', 'بالهنا والشفا!']]),
     trListen('9', 'Güle güle sana', '06', [['Hoşça kal!', 'سلام!'], ['Güle güle!', 'مع السلامة!']]),

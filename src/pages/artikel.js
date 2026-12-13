@@ -67,7 +67,7 @@ function renderArtikelQ() {
   qct.textContent = `${artQi+1}/${artW.length}`;
   
   const streakEl = document.getElementById('art-streak');
-  streakEl.textContent = currentStreak >= 3 ? `🔥 Streak: ${currentStreak}` : `Streak: ${currentStreak}`;
+  streakEl.textContent = currentStreak >= 3 ? `🔥 صح ورا بعض: ${currentStreak}` : `صح ورا بعض: ${currentStreak}`;
   if(currentStreak >= 3) streakEl.classList.add('high');
   else streakEl.classList.remove('high');
 
