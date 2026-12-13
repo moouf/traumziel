@@ -88,7 +88,7 @@ html[data-theme="dark"] .explain-stage-btn.pri{color:#fff}
 .eb-de{color:#bde3ff}
 .eb-work{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;justify-content:center;align-items:flex-start}
 .eb-body:not(.side) .eb-say + .eb-work{border-top:2px dashed rgba(255,255,255,.17);padding-top:8px}
-.eb-body.side .eb-work{flex:1 1 54%;border-inline-start:2px dashed rgba(255,255,255,.17);padding-inline-start:14px;align-items:center}
+.eb-body.side .eb-work{flex:1 1 54%;border-inline-start:2px dashed rgba(255,255,255,.17);padding-inline-start:14px;align-items:flex-start}
 .eb-work.scroll{overflow-y:auto;align-items:flex-start;scrollbar-width:none}
 .eb-work.scroll::-webkit-scrollbar{display:none}
 .eb-work-in{width:100%;font-size:calc(var(--eb-k,1) * 1em)}
@@ -113,7 +113,7 @@ html[data-theme="dark"] .explain-stage-btn.pri{color:#fff}
 .eb-row.on .eb-exar{animation:ebShow .4s ease-out .35s backwards}
 /* Chalk colours: yellow = new / what to notice, pink strike = what goes */
 .eb-add{display:inline-block;color:#ffe066}
-.eb-rm{background:linear-gradient(#ff9fb2,#ff9fb2) no-repeat 0 56%/0 2px}
+.eb-rm{background:linear-gradient(#ff9fb2,#ff9fb2) no-repeat 0 56%/0 3px}
 .eb-hl{color:#ffe066;background:linear-gradient(#ffe066,#ffe066) no-repeat 0 100%/0 2px}
 .eb-row.on .eb-hl{animation:ebUnder .45s ease-out .55s both}
 .eb-c,.eb-exde,.eb-w{transition:color .3s,text-shadow .3s}
@@ -123,15 +123,15 @@ html[data-theme="dark"] .explain-stage-btn.pri{color:#fff}
 .eb-from,.eb-to{grid-area:1/1;white-space:nowrap}
 .eb-to{opacity:0}
 .eb-row.on .eb-from .eb-rm{animation:ebStrike .35s ease-out calc(var(--md,0s) + .45s) both}
-.eb-row.on .eb-from{animation:ebFade .2s ease-in calc(var(--md,0s) + .95s) both}
-.eb-row.on .eb-to{animation:ebShow .2s ease-out calc(var(--md,0s) + 1s) both}
-.eb-row.on .eb-to .eb-add{animation:ebPop .5s cubic-bezier(.2,1.5,.4,1) calc(var(--md,0s) + 1.08s) both}
+.eb-row.on .eb-from{animation:ebFade .25s ease-in calc(var(--md,0s) + 1.75s) both}
+.eb-row.on .eb-to{animation:ebShow .25s ease-out calc(var(--md,0s) + 1.8s) both}
+.eb-row.on .eb-to .eb-add{animation:ebPop .5s cubic-bezier(.2,1.5,.4,1) calc(var(--md,0s) + 1.9s) both}
 .eb-row.on .eb-end{animation:ebPop .45s cubic-bezier(.2,1.5,.4,1) .4s both}
 @keyframes ebWriteL{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes ebWriteR{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
 @keyframes ebShow{from{opacity:0}to{opacity:1}}
 @keyframes ebFade{to{opacity:0}}
-@keyframes ebStrike{to{background-size:100% 2px;color:#ffb3c1}}
+@keyframes ebStrike{to{background-size:100% 3px;color:#ffb3c1}}
 @keyframes ebPop{from{opacity:0;transform:translateY(-.3em) scale(1.35)}to{opacity:1;transform:none}}
 @keyframes ebUnder{to{background-size:100% 2px}}
 @keyframes ebErase{from{transform:translateX(105%)}to{transform:translateX(-105%)}}

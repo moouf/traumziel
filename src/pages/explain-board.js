@@ -417,18 +417,27 @@ function bdLayout(board) {
   const surf = board && board.querySelector('.eb-surface'), body = surf && surf.querySelector('.eb-body');
   if(!body) return;
   const say = body.querySelector('.eb-say'), work = body.querySelector('.eb-work'), inner = work && work.querySelector('.eb-work-in');
-  const side = !!(say && work && surf.clientWidth >= 460 && surf.clientWidth >= surf.clientHeight * 1.25);
-  body.classList.toggle('side', side);
+  // One column (words above, table/examples below) whenever it fits; side by
+  // side only on a wide board where one column would overflow — otherwise
+  // half the board stays empty.
+  const canSide = !!(say && work && surf.clientWidth >= 460 && surf.clientWidth >= surf.clientHeight * 1.25);
+  body.classList.remove('side');
   if(say) say.style.maxHeight = '';
   if(!inner) return;
   work.classList.remove('scroll', 'wrap');
   inner.style.setProperty('--eb-k', '1');
-  if(say && !side) { // a short table leaves the words more room
+  const over = () => inner.scrollHeight > work.clientHeight + 1 || inner.scrollWidth > inner.clientWidth + 1;
+  if(say) { // a short table leaves the words more room
     const bodyH = body.clientHeight, need = inner.scrollHeight + 18;
     say.style.maxHeight = Math.max(bodyH * 0.48, bodyH - need) + 'px';
   }
-  const over = () => inner.scrollHeight > work.clientHeight + 1 || inner.scrollWidth > inner.clientWidth + 1;
+  if(canSide && (over() || (say && say.scrollHeight > say.clientHeight + 1))) {
+    body.classList.add('side');
+    say.style.maxHeight = '';
+  }
   let k = 1;
+  // Room to spare: the table/examples grow to fill the board (up to 1.6×)
+  while(!over() && k < 1.6) { k += 0.05; inner.style.setProperty('--eb-k', k.toFixed(2)); }
   while(over() && k > 0.75) { k -= 0.04; inner.style.setProperty('--eb-k', k.toFixed(2)); }
   if(inner.scrollWidth > inner.clientWidth + 1) work.classList.add('wrap');
   if(inner.scrollHeight > work.clientHeight + 1) work.classList.add('scroll');
