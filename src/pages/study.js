@@ -314,9 +314,14 @@ function sayListen() {
   const tok = ++_sayTok;
   avaStop(); try { window.speechSynthesis.cancel(); } catch(e) {} // the mic must not hear the app
   _saySet('listen', 'بسمعك…');
+  // One press = one answer. Android Chrome can deliver the same recording's
+  // result several times (and an error after it): only the first one counts,
+  // so the praise is never cut by a second praise or a late «جرّب تاني».
+  let settled = false;
   const live = () => tok === _sayTok && explainStageIsOpen() && sesW[si] === w;
+  const first = () => { if(settled || !live()) return false; settled = true; return true; };
   _runSpeech(w.de, (ok, said) => {
-    if(!live()) return;
+    if(!first()) return;
     const fig = document.getElementById('explain-stage-fig');
     if(ok) {
       // The avatar who asked is the one who praises (recorded egy1 line); the
@@ -333,7 +338,7 @@ function sayListen() {
     avaPlayArabicClip('قرّبت! جرّب تاني 💫', fig, null, null);
     if(_sayTries >= 2) _sayShow('sy-next', true);
   }, code => {
-    if(!live()) return;
+    if(!first()) return;
     if(code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || code === 'no-api' || code === 'start-failed') {
       _saySet('err', 'محتاج إذن المايك');
       _sayShow('sy-said', true);
